@@ -650,12 +650,28 @@ function drawMinimap(w) {
   return oy + GRID * (ch + gap) + pad;
 }
 
+// v0.70: cada texto (con su sombra) se dibuja una vez en un lienzo pequeño y luego solo se copia: escribir letras
+// es de lo más caro del dibujo, y el HUD y los números de daño repiten los mismos textos fotograma tras fotograma
+const TXT = new Map();
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => TXT.clear());   // al llegar las fuentes, se rehacen
 /** @param {CanvasTextAlign} [align] */
 function hudText(txt, x, y, size = 13, color = '#ece4cf', align = 'left', weight = 600, font = 'Chakra Petch') {
-  ctx.font = `${weight} ${size}px "${font}", ui-monospace, monospace`;
-  ctx.textAlign = align; ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillText(txt, x + 1, y + 1);
-  ctx.fillStyle = color; ctx.fillText(txt, x, y);
+  txt = String(txt);
+  const f = `${weight} ${size}px "${font}", ui-monospace, monospace`;
+  ctx.font = f; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  const m = ctx.getTransform(), s = Math.round(Math.hypot(m.a, m.b) * 4) / 4 || 1, key = txt + '|' + f + '|' + color + '|' + s;
+  let c = TXT.get(key);
+  if (!c) {
+    if (TXT.size > 500) TXT.clear();
+    const tw = ctx.measureText(txt).width, my = Math.ceil(size * .8) + 1;
+    c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil((tw + 3) * s)); c.height = Math.max(1, Math.ceil((my * 2 + 2) * s));
+    const g = c.getContext('2d'); g.scale(s, s); g.font = f; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(0,0,0,.7)'; g.fillText(txt, 1, my + 1);
+    g.fillStyle = color; g.fillText(txt, 0, my);
+    TXT.set(key, c = { c, tw, my, s });
+  }
+  const x0 = align === 'center' ? x - c.tw / 2 : align === 'right' ? x - c.tw : x;
+  ctx.drawImage(c.c, x0, y - c.my, c.c.width / c.s, c.c.height / c.s);
 }
 
 // barra de armas y habilidad (abajo). En un celular en vertical va a lo ancho y en formato compacto.
@@ -1134,10 +1150,7 @@ function render0() {
   }
   for (const t of G.texts) {
     ctx.globalAlpha = Math.min(1, t.life * 2);
-    ctx.font = `600 ${t.size}px "Chakra Petch", ui-monospace, monospace`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillText(t.txt, t.x + 1, t.y + 1);
-    ctx.fillStyle = t.color; ctx.fillText(t.txt, t.x, t.y);
+    hudText(t.txt, t.x, t.y, t.size, t.color, 'center');   // v0.70: texto guardado (los números de daño se repiten mucho)
   }
   ctx.globalAlpha = 1;
 
@@ -1177,13 +1190,16 @@ function layoutTouch(w, h) {
 let last = performance.now();
 function loop(now) {
   const raw = now - last, dt = Math.min(.033, raw / 1000); last = now;
+  // v0.70: si el aparato va lento (menos de 30 fps), el juego hace 2 o 3 pasos cortos por fotograma para que
+  // todo se mueva a la velocidad de siempre (antes, a 20 fps el juego entero iba a cámara lenta)
+  const tReal = Math.min(.1, raw / 1000), pasos = Math.max(1, Math.ceil(tReal / .034));
   // (los fotogramas muy lentos también cuentan: antes, si pasaban de 200 ms, la calidad nunca bajaba)
   if (started && !paused && G && raw < 1000 && (SAVE.opt.gfx || 'auto') === 'auto' && QL > 0) {
     setPerfEma(perfEma * .94 + Math.min(raw, 100) * .06);
-    setSlowT(perfEma > 24 ? slowT + raw / 1000 : 0);
-    if (slowT > 2.5) { setQL(QL - 1); setSlowT(0); setPerfEma(16); resize(); }
+    setSlowT(perfEma > 21 ? slowT + raw / 1000 : 0);   // v0.70: baja la calidad antes (bajo ~48 fps durante 1,5 s)
+    if (slowT > 1.5) { setQL(QL - 1); setSlowT(0); setPerfEma(16); resize(); }
   }
-  if (started && !paused && G) update(dt);
+  if (started && !paused && G) for (let i = 0; i < pasos; i++) update(pasos > 1 ? tReal / pasos : dt);
   if (started && G && G.gam) gamTick(dt);
   try { musicTick(); } catch (_) {}
   render();
