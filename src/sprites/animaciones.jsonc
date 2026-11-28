@@ -383,14 +383,6 @@
   "al_cadena":  { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 16 } },
   "al_impacto": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 16 } },
   "al_cargado": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 10 } },
-  // Cetro de escarcha del Nigromante (v0.70): 5 estrellas y 4 elementos (64x128, de pie); esquirla que vuela (mira a la
-  // derecha), esquirla que se rompe, anillo de hielo del cargado y cristales que brotan del suelo bajo los congelados
-  "cetro":       { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
-  "cetro_el":    { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
-  "es_esquirla": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
-  "es_impacto":  { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 16 } },
-  "es_anillo":   { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 10 } },
-  "es_hielo":    { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 6 } },
   // Ojo del abismo del Nigromante (v0.70): 5 estrellas y 4 elementos (64x128, de pie); tramo del rayo (cruza todo el
   // cuadro para repetirse), destello del ojo al salir, golpe donde pega y tramo del rayo gigante del cargado
   "ojo":         { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
@@ -423,6 +415,14 @@
   "gr_alma":     { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 6 } },
   "gr_cosecha":  { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 8 } },
   "gr_corazon":  { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 3 }, "muerte": { "fila": 0, "desde": 2, "cuadros": 2, "fps": 6 } },
+  // Orbe del vacío del Nigromante (v0.70, reemplaza al Cetro de escarcha): 5 estrellas y 4 elementos (96x96, flota);
+  // esfera que vuela (mira a la derecha), mini agujero (abre, gira, gira, se cierra), Singularidad (gira) y su explosión
+  "vacio":        { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
+  "vacio_el":     { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
+  "va_esfera":    { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "va_mini":      { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 6 } },
+  "va_singular":  { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 8 } },
+  "va_explosion": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 4, "fps": 9 } },
   "corta":    { "cuadro": [48, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
   "corta_el": { "cuadro": [48, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
   // Arco corto de la Arquera (v0.68, IA). Ver 37e-arco-hd.js. El arco está de pie: cuerda a la izquierda, empuñadura en el centro

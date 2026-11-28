@@ -73,6 +73,7 @@ import { drawOlaHD, drawRocaHD, drawVientoHD } from './37d-poderes-hd.js';
 import { arcoEnMano, arcoKey, drawArco, drawFlecha, tiroCuadro } from './37e-arco-hd.js';
 import { drawHoz, kusaCuadro, kusaKey, kusaMano } from './37f-kusarigama-hd.js';
 import { baculoKey, baculoMano, drawBaculo, drawBarreraHD, drawCorazonGris } from './37g-baculo-hd.js';
+import { drawAgujeros } from './37h-vacio.js';
 import { drawZonasAire, drawZonasSuelo } from './16b-zonas-de-jefe.js';
 import { SPECS, SUB_T, SUB_UNLOCK, classRes, subLv } from './26-clases.js';
 import { PACTS, pact } from './27-pactos-de-piso.js';
@@ -911,6 +912,7 @@ function render0() {
         { alpha: h.caida ? .3 + .7 * k : .45 + .55 * k, luz: L ? L[1] * k : 0, suave: suelo, rot: h.rot || 0 });
     }
   }
+  drawAgujeros();   // v0.70: agujeros negros del Orbe del vacío, en el suelo
   for (const it of G.pickups) if (it.kind !== 'coin') drawPickup(it);
   for (const it of G.pickups) if (it.kind === 'coin') drawPickup(it);
   const ents = [...G.props, ...G.enemies, G.player].sort((a, b) => a.y - b.y);

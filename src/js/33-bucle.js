@@ -211,6 +211,8 @@ function update(dt) {
       else if (p.inv <= 0) { if (pr.shred) shredShield(); if (hurtPlayer(pr.dmg, pr.por, pr.debil || 0) && pr.el) elemHit(pr.el, { x: pr.x - pr.vx, y: pr.y - pr.vy }); if (pr.slowFx) { p.slow = 2; addText(p.x, p.y - 26, tr('Atrapado'), '#e8e8d8', 12); } pr.life = 0; }
     }
   }
+  // v0.70: lo que hace un proyectil al apagarse o chocar (el Orbe del vacío abre su agujero)
+  for (const pr of G.proj) if (pr.life <= 0 && pr.alMorir) { const f = pr.alMorir; pr.alMorir = null; f(pr); }
   // los orbes de los enemigos estallan al chocar o apagarse (v0.64)
   for (const pr of G.proj) if (pr.life <= 0 && pr.owner === 'enemy' && pr.kind === 'orb' && !pr.spr && G.parts.length < 400)
     G.parts.push({ x: pr.x, y: pr.y, vx: 0, vy: 0, life: .29, max: .29, spr: 'orbe', muerte: true, s: pr.r * .32, tint: pr.color, flip: false, color: '', size: 0 });

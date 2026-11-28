@@ -19,6 +19,7 @@ import { drawShadow } from './36-mar-de-lava.js';
 import { bloqueoFx } from './37c-espada-hd.js';
 import { drawAlmasGuardadas, drawRayoHD } from './37g-baculo-hd.js';
 import { drawKusa, impactoKusa } from './37f-kusarigama-hd.js';
+import { updateAgujeros } from './37h-vacio.js';
 const STYLE = {};
 for (const id of weaponList()) { const d = WEAPON_DEFS[id]; if (d.estilo) STYLE[d.datos.style] = d.estilo; }
 // v0.58: el poder elemental depende solo del elemento, no del estilo del arma
@@ -154,7 +155,7 @@ function styleAttack(p, w, cost) {
   if (p.spr === 'necro') { p.castAt = G.time; p.castFila = HECHIZO_FILA[w.style] || 'reposo'; }   // v0.70: gesto del hechizo
 }
 // v0.70: fila de necro_atq que usa cada arma del Nigromante (reposo = una mano, caminar = dos manos, muerte = canalizar)
-const HECHIZO_FILA = { escarcha: 'caminar', tomo: 'caminar', grimorio: 'caminar', ojo: 'muerte' };
+const HECHIZO_FILA = { vacio: 'reposo', tomo: 'caminar', grimorio: 'caminar', ojo: 'muerte' };
 // ataque cargado de cada estilo; S = estrellas (la habilidad elemental usa la forma de 5★)
 function styleCharge(p, w, S, dm, col) {
   const a = p.aim;
@@ -178,6 +179,7 @@ function updateStyles(dt) {
   if (p.beamVis) { p.beamVis.t -= dt; if (p.beamVis.t <= 0) p.beamVis = null; }
   for (const w of p.slots) if (w.elBoost > 0) w.elBoost -= dt;
   updateAllies(dt);
+  updateAgujeros(dt);   // v0.70: Orbe del vacío
   if (G.pbeams) {
     for (const B of G.pbeams) {
       B.t -= dt; B.a += B.rot * dt; B.tick -= dt;

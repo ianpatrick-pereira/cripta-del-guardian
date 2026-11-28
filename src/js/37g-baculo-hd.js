@@ -1,4 +1,4 @@
-// v0.70: armas del Nigromante en HD, dibujadas por IA (Báculo de almas, Cetro de escarcha, Grimorio de almas,
+// v0.70: armas del Nigromante en HD, dibujadas por IA (Báculo de almas, Orbe del vacío, Grimorio de almas,
 // Linterna de almas,
 // Tomo de protección: un libro que flota a su lado, no se gira; su barrera es una burbuja dorada,
 // Ojo del abismo: su rayo se arma con tramos repetidos del dibujo, así se ve nítido a cualquier largo).
@@ -16,7 +16,7 @@ const BACULO_HD = {
   ojo: { hoja: 'ojo', vuela: 'oj_rayo', grande: 'oj_gigante', impacto: 'oj_impacto', cargado: 'oj_inicio', ss: 1 },
   linterna: { hoja: 'lint', vuela: 'li_alma', impacto: 'li_impacto', cargado: 'li_pulso', suelo: 'li_farol', ss: .8 },
   tomo: { hoja: 'tomo', libro: true, vuela: 'to_runa', impacto: 'to_impacto', cargado: 'to_rompe', ss: .7 },
-  escarcha: { hoja: 'cetro', vuela: 'es_esquirla', impacto: 'es_impacto', cargado: 'es_anillo', suelo: 'es_hielo', ss: 1 },
+  vacio: { hoja: 'vacio', libro: true, vuela: 'va_esfera', impacto: '', cargado: 'va_explosion', ss: 2.2 },   // el orbe flota como los libros; el golpe es el agujero
 };
 const BAC_EL = { fire: 0, water: 1, air: 2, earth: 3 };
 const BAC_ESCALA = 1.2;     // 128 px de alto con detalle 4 -> ~38 px en pantalla
@@ -30,7 +30,7 @@ function baculoKey(w) {
 }
 /** dibuja el arma con la mano en (x, y) y la cabeza hacia a (a = -π/2: de pie) */
 function drawBaculo(key, x, y, a, scale = 1) {
-  if (key.startsWith('tomo') || key.startsWith('grimorio')) { drawSpr(key, x, y + Math.sin(G.time * 3) * 1.5, .75 * scale); return; }   // el libro flota derecho
+  if (key.startsWith('tomo') || key.startsWith('grimorio') || key.startsWith('vacio')) { drawSpr(key, x, y + Math.sin(G.time * 3) * 1.5, .75 * scale); return; }   // el libro flota derecho
   const s = BAC_ESCALA * scale, off = BAC_AGARRE * .25 * s;
   drawSpr(key, x + Math.cos(a) * off, y + Math.sin(a) * off, s, { rot: a + Math.PI / 2 });
 }
@@ -50,7 +50,9 @@ function almaVuela(w, grande = false) {
 }
 /** al pegar: el golpe de esa arma */
 function impactoAlma(pr) {
-  const B = hd(pr.src); if (!B || !ANIM[B.impacto]) return false;
+  const B = hd(pr.src); if (!B) return false;
+  if (!B.impacto) return true;   // sin golpe propio (el Orbe del vacío abre su agujero)
+  if (!ANIM[B.impacto]) return false;
   fxPart(B.impacto, pr.x, pr.y, pr.boom ? pr.boom / 30 : .9, Math.atan2(pr.vy, pr.vx), pr.boom ? .35 : .25);
   // lo que explota y quema deja fuego en el suelo
   if (pr.quema && B.suelo && ANIM[B.suelo]) for (let i = 0; i < 3; i++) { const a = i * 2.1 + pr.x, d = (pr.boom || 40) * .4; fxPart(B.suelo, pr.x + Math.cos(a) * d, pr.y + Math.sin(a) * d * .6 + 6, pr.boom ? pr.boom / 55 : .8, 0, .9); }

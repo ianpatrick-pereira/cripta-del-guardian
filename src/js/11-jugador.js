@@ -63,11 +63,11 @@ function updatePlayer(dt) {
   if (ml > 1) { mx /= ml; my /= ml; }
   if (ml > .1) { p.mvx = mx; p.mvy = my; }
 
-  if (touch.on) { const t = nearestEnemy(p, 460); p.aim = t ? angTo(p, t) : Math.atan2(p.mvy, p.mvx); }
+  if (touch.on) { const t = nearestEnemy(p, 460); p.aim = t ? angTo(p, t) : Math.atan2(p.mvy, p.mvx); p.aimD = t ? dist(p, t) : 200; }
   else if (mouse.moved) {
     const { w, h } = cssSize();
     const wx = (mouse.x - w / 2) / zoom + G.cam.x, wy = (mouse.y - h / 2) / zoom + G.cam.y;
-    p.aim = Math.atan2(wy - p.y, wx - p.x);
+    p.aim = Math.atan2(wy - p.y, wx - p.x); p.aimD = Math.hypot(wx - p.x, wy - p.y);   // v0.70: a qué distancia apuntas
   }
   p.flip = Math.cos(p.aim) < 0;
 
