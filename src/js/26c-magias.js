@@ -56,6 +56,14 @@ function largoRayo(p, max) {
   return len;
 }
 const vivos = () => G.enemies.filter(e => !e.dead && !e.air);
+// efecto HD suelto (partícula con dibujo); si no hay hoja, no hace nada
+const fxHD = (fx, x, y, s, life, rot = 0) => { if (ANIM[fx]) G.parts.push({ x, y, vx: 0, vy: 0, life, max: life, fx, s, rot, color: '', size: 0 }); };
+// tramo de rayo HD que se repite a lo largo de una línea (cuadro c de la hoja), con la punta opcional al final
+function tramos(key, x, y, a, len, s, alpha, punta = -1, puntaX = 0) {
+  const seg = 24 * s, dx = Math.cos(a), dy = Math.sin(a), finTramos = punta >= 0 ? len - seg * .5 : len;
+  for (let d = seg / 2; d - seg / 2 < finTramos; d += seg) drawSpr(key + '~reposo~0', x + dx * d, y + dy * d, s, { rot: a, alpha, luz: .4 * alpha });
+  if (punta >= 0) { const d = len - (puntaX - 48) * s / 4; drawSpr(key + '~reposo~' + punta, x + dx * d, y + dy * d, s, { rot: a, alpha, luz: .5 * alpha }); }
+}
 
 // lanza el hechizo k ('F', 'Q' o 'E') de la magia elegida; devuelve false si no se pudo
 function castMagia(p, k) {
@@ -77,7 +85,7 @@ function castMagia(p, k) {
         e.marcaT = 4; e.marcaK = L >= 3 ? .25 : .15;
         hurtEnemy(e, Math.round(base * (2 + .3 * L)), a, 160, { cls: true });
       }
-      S.rayos.push({ x: p.x, y: p.y, a, len, t: .35, max: .35, c: '#ffe9a0', w: 14 });
+      S.rayos.push({ x: p.x, y: p.y, a, len, t: .35, max: .35, c: '#ffe9a0', w: 14, hd: 'lanza' });
       sfx(1300, .25, 'sawtooth', .05, -900); shake(4);
     } else {   // Santuario: círculo a tus pies
       const t = 4 + .5 * L;
@@ -89,17 +97,17 @@ function castMagia(p, k) {
       const e = nearestEnemy(p, 360);
       if (!e) { addText(p.x, p.y - 26, tr('No hay nadie cerca'), '#9d95ab', 12); p.abilCd = 1; return false; }
       plagar(e, 4 + .5 * L, Math.max(1, Math.round(base * (.5 + .08 * L))));
-      S.rayos.push({ x: p.x, y: p.y, a: angTo(p, e), len: dist(p, e), t: .3, max: .3, c: '#7a3ab8', w: 8 });
+      S.rayos.push({ x: p.x, y: p.y, a: angTo(p, e), len: dist(p, e), t: .3, max: .3, c: '#7a3ab8', w: 8, hd: 'hilo' });
       sfx(120, .5, 'sawtooth', .05, -40); noise(.3, .04, 400);
     } else if (k === 'Q') {   // Paso sombrío
       const d = puntoApunta(p, 230, (p.r || 10) + 2);
       if (d.d < 20) return false;
       const R = 75, dm = Math.round(base * (1.5 + .25 * L));
       for (const e of vivos()) if (dist(e, p) < R + e.r) hurtEnemy(e, dm, angTo(p, e), 260, { cls: true, explosion: true });
-      S.zonas.push({ k: 'estallido', x: p.x, y: p.y, R, t: .45, max: .45 });
+      if (ANIM.sm_estallido) { fxHD('sm_estallido', p.x, p.y, 3.2, .45); fxHD('sm_silueta', p.x, p.y - 10, 1.6, .5); } else S.zonas.push({ k: 'estallido', x: p.x, y: p.y, R, t: .45, max: .45 });
       burst(p.x, p.y, '#3a2a4a', 16, 160, 5);
       p.x = d.x; p.y = d.y; p.inv = Math.max(p.inv, .4); p.veilT = Math.max(p.veilT, .3);
-      burst(p.x, p.y, '#7a3ab8', 12, 120, 4);
+      burst(p.x, p.y, '#7a3ab8', 12, 120, 4); fxHD('sm_charco', p.x, p.y + 10, 1.4, .4); fxHD('sm_humo', p.x, p.y - 6, 1.6, .6);
       sfx(260, .25, 'sine', .05, -200);
     } else {   // Drenar alma
       S.drenes.push({ t: 2.5, tick: 0, tgt: null, n: 0, cura: 0, max: 1 + Math.floor(L / 3), dmg: Math.max(1, Math.round(base * (.35 + .05 * L))) });
@@ -134,6 +142,7 @@ function plagaMuerte(p, e) {
   summonBones(p, w, false, Math.max(2, Math.round(dmgMagia(p) * (.8 + .1 * subLv(p)))));
   const A = G.allies[G.allies.length - 1];
   if (A) { A.x = e.x; A.y = e.y; A.t = 5 + .5 * subLv(p); A.plaga = true; }
+  fxHD('sm_alza', e.x, e.y - 12, 1.6, .7);
   burst(e.x, e.y, '#7a3ab8', 10, 100);
 }
 
@@ -160,10 +169,10 @@ function updateMagias(dt) {
   for (const Z of S.zonas) {
     Z.t -= dt;
     if (Z.k === 'santuario') {
-      for (const pr of G.proj) if (pr.owner === 'enemy' && pr.life > 0 && dist(pr, Z) < Z.R) { pr.life = 0; burst(pr.x, pr.y, '#ffe9a0', 5, 90, 2); }
+      for (const pr of G.proj) if (pr.owner === 'enemy' && pr.life > 0 && dist(pr, Z) < Z.R) { pr.life = 0; burst(pr.x, pr.y, '#ffe9a0', 5, 90, 2); fxHD('lz_deshace', pr.x, pr.y, 1.3, .3); }
       if (dist(p, Z) < Z.R && (Z.tick -= dt) <= 0) {
         Z.tick = Z.cada;
-        if (p.hp < p.maxHp && !G.over) { p.hp++; addText(p.x, p.y - 26, '+1', '#ffe9a0', 13); burst(p.x, p.y, '#ffe9a0', 8, 90); sfx(880, .15, 'sine', .04, 300); }
+        if (p.hp < p.maxHp && !G.over) { p.hp++; addText(p.x, p.y - 26, '+1', '#ffe9a0', 13); burst(p.x, p.y, '#ffe9a0', 8, 90); fxHD('lz_cura', p.x, p.y - 14, 1.6, .7); sfx(880, .15, 'sine', .04, 300); }
       }
     } else if (Z.k === 'raices') {
       for (const e of vivos()) if (dist(e, Z) < Z.R + e.r) { e.slowT = Math.max(e.slowT || 0, .35); e.slowK = e.isBoss ? .5 : e.isSub ? .25 : .02; }
@@ -177,7 +186,7 @@ function updateMagias(dt) {
     if (D.tgt && D.tick <= 0) {
       D.tick = .25; D.n++;
       hurtEnemy(D.tgt, D.dmg, angTo(p, D.tgt), 0, { cls: true });
-      if (D.n % 6 === 0 && D.cura < D.max && p.hp < p.maxHp && !G.over) { D.cura++; p.hp++; addText(p.x, p.y - 26, '+1', '#c77dff', 13); sfx(700, .12, 'sine', .04, 200); }
+      if (D.n % 6 === 0 && D.cura < D.max && p.hp < p.maxHp && !G.over) { D.cura++; p.hp++; addText(p.x, p.y - 26, '+1', '#c77dff', 13); fxHD('sm_cura', p.x, p.y - 14, 1.6, .7); sfx(700, .12, 'sine', .04, 200); }
     }
   }
   S.drenes = S.drenes.filter(D => D.t > 0);
@@ -188,11 +197,12 @@ function updateMagias(dt) {
       if (Gr.hit.has(e)) continue;
       const t = clamp((e.x - Gr.x) * dx + (e.y - Gr.y) * dy, 0, hasta);
       if (Math.hypot(e.x - (Gr.x + dx * t), e.y - (Gr.y + dy * t)) > Gr.R + e.r) continue;
-      Gr.hit.add(e); hurtEnemy(e, Gr.dmg, Gr.a, 180, { cls: true, explosion: true });
+      Gr.hit.add(e); hurtEnemy(e, Gr.dmg, Gr.a, 180, { cls: true, explosion: true }); fxHD('ti_roca', e.x, e.y - 8, 1.6, .45);
       if (!e.isBoss) e.stagT = Math.max(e.stagT || 0, e.isSub ? Gr.stag / 2 : Gr.stag);
     }
     if (hasta < Gr.len && Math.random() < dt * 30) G.parts.push({ x: Gr.x + dx * hasta + rand(-8, 8), y: Gr.y + dy * hasta + rand(-8, 8), vx: rand(-40, 40), vy: -80, life: .4, max: .4, color: '#8a6a4a', size: 4 });
   }
+  for (const Gr of S.grietas) if (Gr.t >= Gr.fin - dt && !Gr.polvo) { Gr.polvo = true; fxHD('ti_polvo', Gr.x + Math.cos(Gr.a) * Gr.len, Gr.y + Math.sin(Gr.a) * Gr.len - 6, 2, .6); }
   S.grietas = S.grietas.filter(Gr => Gr.t < Gr.fin);
   for (const W of S.muros) {
     W.t -= dt;
@@ -200,9 +210,10 @@ function updateMagias(dt) {
     for (const pr of G.proj) {
       if (pr.owner !== 'enemy' || pr.life <= 0) continue;
       const t = clamp((pr.x - W.x) * cx + (pr.y - W.y) * cy, -W.largo / 2, W.largo / 2);
-      if (Math.hypot(pr.x - (W.x + cx * t), pr.y - (W.y + cy * t)) < 12 + (pr.r || 4)) { pr.life = 0; burst(pr.x, pr.y, '#a89a8a', 4, 80, 3); }
+      if (Math.hypot(pr.x - (W.x + cx * t), pr.y - (W.y + cy * t)) < 12 + (pr.r || 4)) { pr.life = 0; burst(pr.x, pr.y, '#a89a8a', 4, 80, 3); fxHD('ti_chispa', pr.x, pr.y, 1.2, .25); }
     }
   }
+  for (const W of S.muros) if (W.t <= 0) for (const d of [-.25, .25]) fxHD('ti_muro', W.x + Math.cos(W.a) * W.largo * d, W.y + Math.sin(W.a) * W.largo * d, W.largo / 48, .5, W.a);
   S.muros = S.muros.filter(W => W.t > 0);
   // plaga: daño cada medio segundo y salta a un enemigo cercano que no la tenga
   for (const e of G.enemies) {
@@ -212,7 +223,7 @@ function updateMagias(dt) {
     if (e.plagaTick <= 0) {
       e.plagaTick = .5;
       const o = vivos().filter(x => x !== e && !(x.plagaT > 0) && dist(x, e) < 110).sort((a, b) => dist(a, e) - dist(b, e))[0];
-      if (o) { plagar(o, Math.max(2, e.plagaT), e.plagaD); S.rayos.push({ x: e.x, y: e.y, a: angTo(e, o), len: dist(e, o), t: .25, max: .25, c: '#7a3ab8', w: 5 }); }
+      if (o) { plagar(o, Math.max(2, e.plagaT), e.plagaD); S.rayos.push({ x: e.x, y: e.y, a: angTo(e, o), len: dist(e, o), t: .25, max: .25, c: '#7a3ab8', w: 5, hd: 'hilo' }); }
       hurtEnemy(e, e.plagaD, 0, 0, { cls: true, explosion: true });
     }
   }
@@ -225,10 +236,14 @@ function drawMagiasSuelo() {
   for (const Z of S.zonas) {
     const al = Math.min(1, Z.t * 2, (Z.max - Z.t) * 6);
     if (Z.k === 'santuario') {
-      if (ANIM.lz_santuario) { drawSpr(animKey('lz_santuario', 'reposo', G.time), Z.x, Z.y, Z.R / 11, { alpha: .8 * al, luz: .4 }); continue; }
+      if (ANIM.lz_santuario) { drawSpr(animKey('lz_santuario', 'reposo', G.time), Z.x, Z.y, Z.R / 8.75, { alpha: .45 * al, luz: .3 }); continue; }
       ctx.fillStyle = `rgba(255,233,160,${.12 * al})`; ctx.beginPath(); ctx.arc(Z.x, Z.y, Z.R, 0, TAU); ctx.fill();
       ctx.strokeStyle = `rgba(255,220,120,${(.55 + .2 * Math.sin(G.time * 5)) * al})`; ctx.lineWidth = 3; ctx.stroke();
       ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Z.x - 14, Z.y); ctx.lineTo(Z.x + 14, Z.y); ctx.moveTo(Z.x, Z.y - 14); ctx.lineTo(Z.x, Z.y + 14); ctx.stroke();
+    } else if (Z.k === 'raices' && ANIM.ti_raices) {
+      drawSpr('ti_raices~reposo~0', Z.x, Z.y, Z.R / 11, { alpha: .5 * al });
+      const fr = Z.t < .4 ? 2 : (Z.max - Z.t) < .3 ? 0 : 1;
+      for (const e of G.enemies) if (!e.dead && !e.air && dist(e, Z) < Z.R + e.r) drawSpr('ti_raiz~reposo~' + fr, e.x, e.y + e.r * .2, Math.max(1.3, e.r / 9), { alpha: al });
     } else if (Z.k === 'raices') {
       ctx.fillStyle = `rgba(70,50,30,${.3 * al})`; ctx.beginPath(); ctx.arc(Z.x, Z.y, Z.R, 0, TAU); ctx.fill();
       ctx.strokeStyle = `rgba(170,140,100,${.75 * al})`; ctx.lineWidth = 3;
@@ -240,11 +255,12 @@ function drawMagiasSuelo() {
   }
   for (const C of S.cols) if (C.t < C.pre) {   // aviso del Juicio
     const k = C.t / C.pre;
-    if (ANIM.lz_juicio) { drawSpr('lz_juicio~reposo~0', C.x, C.y, C.R / 13, { alpha: .5 + .5 * k, luz: .3 * k }); continue; }
+    if (ANIM.lz_juicio) { drawSpr('lz_juicio~reposo~0', C.x, C.y, C.R / 7.7, { alpha: .5 + .5 * k, luz: .3 * k }); continue; }
     ctx.strokeStyle = `rgba(255,220,120,${.4 + .5 * k})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(C.x, C.y, C.R, 0, TAU); ctx.stroke();
     ctx.fillStyle = `rgba(255,233,160,${.15 * k})`; ctx.beginPath(); ctx.arc(C.x, C.y, C.R * k, 0, TAU); ctx.fill();
   }
   for (const Gr of S.grietas) {
+    if (ANIM.ti_grieta) { const hasta = Math.min(Gr.len, Gr.t / .045 * 34); if (hasta > 8) tramos('ti_grieta', Gr.x, Gr.y + 6, Gr.a, hasta, 2, Math.min(1, (Gr.fin - Gr.t) * 2), hasta < Gr.len ? 1 : -1, 81); continue; }
     const hasta = Math.min(Gr.len, Gr.t / .045 * 34), al = Math.min(1, (Gr.fin - Gr.t) * 2), dx = Math.cos(Gr.a), dy = Math.sin(Gr.a), nx = -dy, ny = dx;
     ctx.strokeStyle = `rgba(30,20,15,${.85 * al})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(Gr.x, Gr.y);
     for (let t = 17; t < hasta; t += 17) { const z = Math.sin(t * .7 + Gr.x) * 9; ctx.lineTo(Gr.x + dx * t + nx * z, Gr.y + dy * t + ny * z); }
@@ -257,6 +273,11 @@ function drawMagias() {
   const S = G.magia, p = G.player;
   for (const W of S.muros) {
     const al = Math.min(1, W.t * 3, (W.max - W.t) * 6);
+    if (ANIM.ti_muro) {   // el dibujo se repite a lo largo del muro para que no quede demasiado grueso
+      const n = Math.max(2, Math.round(W.largo / 62)), sc = W.largo / (24 * n), fr = W.t < W.max * .35 ? 1 : 0, dx = Math.cos(W.a), dy = Math.sin(W.a);
+      for (let i = 0; i < n; i++) { const d = (i + .5) * W.largo / n - W.largo / 2; drawSpr('ti_muro~reposo~' + fr, W.x + dx * d, W.y + dy * d, sc, { rot: W.a, alpha: Math.min(1, (W.max - W.t) * 6) }); }
+      continue;
+    }
     ctx.save(); ctx.translate(W.x, W.y); ctx.rotate(W.a); ctx.globalAlpha = al;
     ctx.fillStyle = '#4a4038'; ctx.fillRect(-W.largo / 2, -9, W.largo, 18);
     ctx.fillStyle = '#6b5e52'; for (let x = -W.largo / 2; x < W.largo / 2; x += 18) ctx.fillRect(x + 2, -8, 14, 7);
@@ -265,7 +286,7 @@ function drawMagias() {
   }
   for (const C of S.cols) if (C.t >= C.pre) {
     const k = 1 - (C.t - C.pre) / (C.fin - C.pre);
-    if (ANIM.lz_juicio) { drawSpr(animKey('lz_juicio', 'muerte', C.t - C.pre, true), C.x, C.y - 40, 2.4, { alpha: k, luz: .6 * k }); continue; }
+    if (ANIM.lz_juicio) { drawSpr(animKey('lz_juicio', 'muerte', C.t - C.pre, true), C.x, C.y - 42 * 6 / 4, 6, { alpha: Math.min(1, k * 1.5), luz: .1 * k }); continue; }
     const g = ctx.createLinearGradient(C.x, C.y - 300, C.x, C.y);
     g.addColorStop(0, 'rgba(255,246,216,0)'); g.addColorStop(1, `rgba(255,233,160,${.85 * k})`);
     ctx.fillStyle = g; const w = 26 * (.5 + k); ctx.fillRect(C.x - w / 2, C.y - 300, w, 300);
@@ -273,10 +294,18 @@ function drawMagias() {
   }
   for (const R of S.rayos) {
     const k = R.t / R.max, x2 = R.x + Math.cos(R.a) * R.len, y2 = R.y + Math.sin(R.a) * R.len;
+    if (R.hd === 'lanza' && ANIM.lz_lanza) { tramos('lz_lanza', R.x, R.y, R.a, R.len, 3.2, Math.min(1, k * 1.6), 1, 86); continue; }
+    if (R.hd === 'hilo' && ANIM.sm_hilo) { tramos('sm_hilo', R.x, R.y, R.a, R.len, 2, Math.min(1, k * 1.6)); continue; }
     ctx.globalAlpha = k; ctx.strokeStyle = R.c; ctx.lineWidth = R.w * k; ctx.beginPath(); ctx.moveTo(R.x, R.y); ctx.lineTo(x2, y2); ctx.stroke();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, R.w * .25 * k); ctx.stroke(); ctx.globalAlpha = 1;
   }
-  for (const D of S.drenes) if (D.tgt && !D.tgt.dead) {
+  for (const D of S.drenes) if (D.tgt && !D.tgt.dead && ANIM.sm_rayo) {
+    const a = angTo(p, D.tgt), len = dist(p, D.tgt);
+    drawSpr('sm_marca~reposo~0', D.tgt.x, D.tgt.y + D.tgt.r * .6, 1.6, { alpha: .9 });
+    tramos('sm_rayo', p.x, p.y - 8, a, len, 1.8, .9);
+    if (Math.random() < .25) G.parts.push({ x: D.tgt.x, y: D.tgt.y - 6, vx: (p.x - D.tgt.x) * 2, vy: (p.y - D.tgt.y) * 2, life: .45, max: .45, fx: 'sm_alma', s: 1.1, rot: a + Math.PI, color: '', size: 0 });
+  }
+  for (const D of S.drenes) if (D.tgt && !D.tgt.dead && !ANIM.sm_rayo) {
     ctx.strokeStyle = `rgba(160,80,220,${.5 + .3 * Math.sin(G.time * 20)})`; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(D.tgt.x, D.tgt.y - 6);
     const mx = (p.x + D.tgt.x) / 2 + Math.sin(G.time * 9) * 12, my = (p.y + D.tgt.y) / 2 + Math.cos(G.time * 7) * 12;
@@ -287,11 +316,12 @@ function drawMagias() {
   for (const e of G.enemies) {
     if (e.dead) continue;
     if (e.marcaT > 0) {
-      if (ANIM.lz_marca) drawSpr('lz_marca~reposo~0', e.x, e.y - e.r - 18, 1.1, { alpha: Math.min(1, e.marcaT), luz: .3 });
+      if (ANIM.lz_marca) drawSpr('lz_marca~reposo~0', e.x, e.y - e.r - 18 + Math.sin(G.time * 4) * 2, 3, { alpha: Math.min(1, e.marcaT), luz: .4 });
       else { ctx.strokeStyle = `rgba(255,220,120,${Math.min(1, e.marcaT)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y - e.r - 14, 5, 0, TAU); ctx.stroke(); }
     }
+    if (e.plagaT > 0 && ANIM.sm_plaga) drawSpr(animKey('sm_plaga', 'reposo', G.time + e.x * .01), e.x, e.y - e.r * .3, Math.max(1.4, e.r / 7.3), { alpha: .75 * Math.min(1, e.plagaT * 2) });
     if (e.ciegoT > 0 && !e.isBoss) {
-      if (ANIM.lz_ciego) drawSpr('lz_ciego~reposo~0', e.x, e.y - e.r - 8, 1.1, { alpha: Math.min(1, e.ciegoT), rot: G.time * 3 });
+      if (ANIM.lz_ciego) drawSpr('lz_ciego~reposo~0', e.x, e.y - e.r - 10, 2.4, { alpha: Math.min(1, e.ciegoT), luz: .3 });
       else for (let i = 0; i < 3; i++) { const a = G.time * 4 + i * TAU / 3; ctx.fillStyle = '#ffe9a0'; ctx.fillRect(e.x + Math.cos(a) * 10 - 1.5, e.y - e.r - 8 + Math.sin(a) * 4 - 1.5, 3, 3); }
     }
   }
