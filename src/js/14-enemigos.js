@@ -252,8 +252,8 @@ const ZANCADA_MOB = 55;
 
 function updateEnemy(e, dt) {
   // v0.72: cegado por el Juicio sagrado: no te ve (vaga como si estuvieras oculto)
-  e.ciegoT = (e.ciegoT || 0) - dt; e.marcaT = (e.marcaT || 0) - dt;
-  const p = G.player, hidden = p.shadowT > 0 || p.veilT > 0 || (e.ciegoT > 0 && !e.isBoss), Df = D();
+  e.ciegoT = (e.ciegoT || 0) - dt; e.marcaT = (e.marcaT || 0) - dt; e.redT = (e.redT || 0) - dt;
+  const p = G.player, hidden = p.shadowT > 0 || p.veilT > 0 || (e.ciegoT > 0 && !e.isBoss) || (e.redT > 0 && !e.isBoss), Df = D();
   if (e.lx !== undefined) { const mx = e.x - e.lx, my = e.y - e.ly; if (mx * mx + my * my > .25) { const ta = Math.atan2(my, mx); e.face2 = e.face2 === undefined ? ta : e.face2 + clamp(angDiff(ta, e.face2), -5 * dt, 5 * dt); } }
   if (e.lx !== undefined) e.paso = (e.paso || 0) + Math.min(12, Math.hypot(e.x - e.lx, e.y - e.ly)) / ZANCADA_MOB * TAU;   // pasos según lo que de verdad avanzó
   e.lx = e.x; e.ly = e.y;

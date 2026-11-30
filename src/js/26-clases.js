@@ -1,4 +1,5 @@
 // ================= Clases: mecánicas, talentos y especialización =================
+import { enBandera } from './26a-arquera.js';
 import { drawLinternaHD, pulsoLinterna } from './37g-baculo-hd.js';
 import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
@@ -68,15 +69,16 @@ const SPECS = {
   guardian:  { cls: 'knight', n: tr('Guardián'),      c: '#8fb7d9', d: tr('Defensa y contraataque.'), abil: tr('Baluarte'), cd: 14,
                abilDesc: tr('Invulnerable unos segundos; las balas que te tocan rebotan.'),
                grow: tr('el Desvío se recarga antes y su contraataque pega más; el Baluarte dura más.') },
-  sniper:    { cls: 'archer', n: tr('Francotirador'), c: '#ffd27a', d: tr('Precisión a distancia.'), abil: tr('Disparo mortal'), cd: 10,
-               abilDesc: tr('Un rayo que cruza la sala y daña a todo lo que toca.'),
-               grow: tr('+6 % de daño a enemigos lejanos por nivel; el Disparo mortal pasa de ×7 a ×11.') },
-  trapper:   { cls: 'archer', n: tr('Trampero'),      c: '#c9a46a', d: tr('Control del terreno.'), abil: tr('Trampas'), cd: 9,
-               abilDesc: tr('Coloca trampas que explotan y ralentizan al pisarlas.'),
-               grow: tr('más trampas y más daño; al matar puede quedar una trampa en el suelo.') },
-  ranger:    { cls: 'archer', n: tr('Explorador'),    c: '#6cc46a', d: tr('Cadencia y movimiento.'), abil: tr('Lluvia de flechas'), cd: 10,
-               abilDesc: tr('Oleadas de flechas en todas direcciones.'),
-               grow: tr('+4 % de cadencia y +10 % de Concentración por nivel; una oleada más por nivel.') },
+  // v0.74: las tres sendas de la Arquera (26a-arquera.js); la F es la técnica principal, Q y E las extra
+  tiradora:  { cls: 'archer', n: tr('Senda de la Tiradora'), c: '#ffd27a', d: tr('Golpes únicos enormes.'), abil: tr('Disparo perforante'), cd: 11, magia: true,
+               abilDesc: tr('Apuntas medio segundo y disparas un tiro que cruza la sala, atraviesa paredes finas y a todos los enemigos; pega más cuanto más lejos. Q: Ojo de halcón. E: Tiro a la cabeza.'),
+               grow: tr('las tres técnicas pegan más (hasta ×1,8 en Nv5); el Ojo de halcón dura más.') },
+  ingeniera: { cls: 'archer', n: tr('Senda de la Ingeniera'), c: '#c9a46a', d: tr('Artefactos y control.'), abil: tr('Ballesta automática'), cd: 13, magia: true,
+               abilDesc: tr('Colocas una torreta que dispara sola al enemigo más cercano unos segundos. Q: Flecha racimo. E: Red de captura.'),
+               grow: tr('la torreta dura más y pega más (2 torretas en Nv5); la red es más grande y atrapa más tiempo.') },
+  capitana:  { cls: 'archer', n: tr('Senda de la Capitana'), c: '#d4474b', d: tr('Pelear en grupo.'), abil: tr('Escuadra de arqueros'), cd: 15, magia: true,
+               abilDesc: tr('Aparecen 3 arqueros aliados que te siguen y disparan a los enemigos unos segundos. Q: Estandarte de guerra. E: ¡Fuego a discreción!'),
+               grow: tr('los aliados duran más y pegan más (5 en Nv5); la bandera potencia más; la descarga pega más por cada aliado.') },
   // v0.73: las tres sendas del Asesino; la F es la técnica principal, Q y E las extra (26b-ninja.js). Viento: idea de Patrick
   viento:    { cls: 'rogue',  n: tr('Senda del Viento'),   c: '#d8f0ff', d: tr('Katana y velocidad.'), abil: tr('Corte divino'), cd: 11, magia: true,
                abilDesc: tr('Un corte sale de tu katana, crece hasta hacerse enorme y cruza la sala atravesando a todos. Q: Corredor fantasma. E: Los mil cortes.'),
@@ -155,33 +157,6 @@ function specAbility(p) {
   } else if (sp === 'guardian') {
     const t = 2 + .5 * L;
     p.bulwarkT = t; p.inv = Math.max(p.inv, t); sfx(300, .4, 'triangle', .06, 300); burst(p.x, p.y, '#8fb7d9', 18, 160);
-  } else if (sp === 'sniper') {
-    const a = p.aim, dx = Math.cos(a), dy = Math.sin(a);
-    let len = 0;
-    while (len < 1000 && !solidAt(Math.floor((p.x + dx * len) / TILE), Math.floor((p.y + dy * len) / TILE))) len += 10;
-    for (const e of G.enemies) {
-      if (e.dead || e.air) continue;
-      const t = clamp((e.x - p.x) * dx + (e.y - p.y) * dy, 0, len), px = p.x + dx * t, py = p.y + dy * t;
-      if (Math.hypot(e.x - px, e.y - py) < e.r + 12) hurtEnemy(e, Math.round(base * (6 + L)), a, 300, { cls: true, src: w });
-    }
-    C.fx.push({ x: p.x, y: p.y, x2: p.x + dx * len, y2: p.y + dy * len, t: .4, max: .4, c: '#ffd27a', wd: 12 });
-    shake(9); sfx(1400, .3, 'sawtooth', .06, -1200);
-  } else if (sp === 'trapper') {
-    const n = 2 + Math.ceil(L / 2);
-    for (let i = 0; i < n; i++) {
-      const a = p.aim + (i - (n - 1) / 2) * .6, d = 46;
-      C.traps.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, t: 25, arm: .5, dmg: Math.max(3, Math.round(base * (2.5 + .25 * L))) });
-    }
-    while (C.traps.length > 4 + L) C.traps.shift();
-    sfx(300, .12, 'square', .04, -100);
-  } else if (sp === 'ranger') {
-    for (let wv = 0; wv < 2 + L; wv++) later(wv * .2, () => {
-      for (let i = 0; i < 20; i++) {
-        const a = i * TAU / 20 + wv * .15;
-        G.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 4, dmg: Math.max(3, Math.round(bestDmg(p) * .6)), owner: 'player', kind: 'arrow', pierce: 1, hit: new Set(), life: 1.1, color: '#6cc46a', bounce: rc('rebote') });
-      }
-      sfx(700, .08, 'triangle', .04, -300);
-    });
   } else if (SPECS[sp] && SPECS[sp].magia) {
     castMagia(p, 'F');   // v0.72: Juicio sagrado, Plaga de sombras o Terremoto; v0.73: técnicas del Asesino
   }
@@ -204,7 +179,6 @@ function subKill(p, e) {
   }
   if (p.spec === 'paladin' && L >= 2 && p.subK % (16 - 2 * L) === 0 && p.hp < p.maxHp) { p.hp++; addText(p.x, p.y - 22, '+1', '#ffe27a'); }
   if (p.spec === 'berserker' && L >= 3 && p.rageT > 0 && p.hp < p.maxHp) { p.hp++; addText(p.x, p.y - 22, '+1', '#d4474b'); }
-  if (p.spec === 'trapper' && Math.random() < .05 * L) { CLS().traps.push({ x: e.x, y: e.y, t: 20, arm: .6, dmg: Math.max(3, Math.round(bestDmg(p) * 2.5)) }); }
 }
 // esquiva propia de cada clase
 function classDash(p) {
@@ -241,7 +215,7 @@ function focusShot(p, w) {
     G.proj.push({ x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 14, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 6, dmg, owner: 'player', kind: 'power', pierce: 99, hit: new Set(), life: 1.2, color: '#ffd27a', src: w, fx: tl('hielo') ? 'slow' : undefined, focus: true });
     addText(p.x, p.y - 30, tr('Disparo concentrado'), '#ffd27a', 12);
     burst(p.x, p.y, '#ffd27a', 10, 160); sfx(1000, .12, 'triangle', .05, -400);
-  } else p.focus = Math.min(100, p.focus + 12 * clamp(w.cd / .4, .5, 2.5) * (tl('rafaga') ? 1.6 : 1) * (1 + .1 * cu('a_focus') + (subIs('ranger') ? .1 * subLv(p) : 0)) * (1 + .35 * rc('pluma')));
+  } else p.focus = Math.min(100, p.focus + 12 * clamp(w.cd / .4, .5, 2.5) * (tl('rafaga') ? 1.6 : 1) * (1 + .1 * cu('a_focus')) * (1 + .35 * rc('pluma')));
 }
 // Desvío del Caballero: el golpe se anula y contraataca
 function parry(p) {
@@ -273,7 +247,7 @@ function classHit(e, dmg, ang, o) {
   if (p.rageT > 0) k *= p.rageMul || 1.6;
   const SL = subLv(p);
   if (subIs('berserker')) k *= 1 + .05 * SL;
-  if (subIs('sniper') && !o.melee && dist(p, e) > 200) k *= 1 + .06 * SL;
+  if (enBandera(p)) k *= G.arquera.bandera.k;   // v0.74: Estandarte de guerra
   if (p.char === 'necro' && o.src && o.src.type === 'staff') {
     if (tl('gelido') && !e.isBoss) e.slowT = Math.max(e.slowT || 0, .8);
     if (tl('umbral') && p.hp <= 2) k *= 1.3;

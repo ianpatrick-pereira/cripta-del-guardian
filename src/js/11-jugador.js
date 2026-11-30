@@ -1,4 +1,5 @@
 // ================= Jugador =================
+import { enBandera } from './26a-arquera.js';
 import { destelloDisparo, pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { $ } from './00-inicio.js';
@@ -47,7 +48,7 @@ const dmgMul = () => (1 + .2 * rc('piedra')) * (pact('fragile') ? 1.4 : 1) * (G.
 /** segundos que tarda en recargarse una esquiva */
 const dashEspera = p => .85 * (rc('reloj') ? .6 : 1) * (1 - (p.slots[p.cur].dodge || 0));
 // v0.69: el Asesino tiene 35 % de crítico (los demás, 10 %)
-const critChance = () => G.player.shadowT > 0 ? 1 : ((G.player.char === 'rogue' ? .35 : .1) + .15 * rc('ojo') + (tl('ojo2') ? .15 : 0)) * (pact('glass') ? 2 : 1);
+const critChance = () => G.player.shadowT > 0 || G.player.halconT > 0 ? 1 : ((G.player.char === 'rogue' ? .35 : .1) + .15 * rc('ojo') + (tl('ojo2') ? .15 : 0)) * (pact('glass') ? 2 : 1);
 const maxEnergy = p => p.maxEn + 40 * rc('bateria');
 
 function updatePlayer(dt) {
@@ -222,7 +223,7 @@ function novaAlmas(p) {
 function attack(p) {
   p.atkN = (p.atkN || 0) + 1;   // la guía del primer piso cuenta los ataques
   const w = p.slots[p.cur], cost = w.en || 0;
-  p.cd = w.cd * (p.rageT > 0 ? .7 : 1) * (subIs('ranger') && w.type !== 'melee' ? 1 - .04 * subLv(p) : 1);
+  p.cd = w.cd * (p.rageT > 0 ? .7 : 1) * (enBandera(p) ? .75 : 1);   // v0.74: el Estandarte de guerra acelera los disparos
   if (p.char === 'knight' && w.type === 'melee') p.parryT = tl('egida') ? .3 : .2;
   if (p.char === 'archer' && w.type !== 'melee') focusShot(p, w);
   if (w.style) {

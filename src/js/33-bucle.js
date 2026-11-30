@@ -171,7 +171,8 @@ function update(dt) {
         pr.vx = Math.cos(na) * sp; pr.vy = Math.sin(na) * sp;
       }
     }
-    pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+    const lento = pr.owner === 'enemy' && G.player.halconT > 0 ? .5 : 1;   // v0.74: Ojo de halcón frena las balas enemigas
+    pr.x += pr.vx * dt * lento; pr.y += pr.vy * dt * lento; pr.life -= dt * lento;
     const tx = Math.floor(pr.x / TILE), ty = Math.floor(pr.y / TILE);
     if (!pr.ghost && solidAt(tx, ty)) {
       if (pr.thrown) { pr.x = ox; pr.y = oy; if (pr.thrown === 'boomer') { pr.ph = 'back'; pr.hit = new Set(); } else if (pr.ph === 'out') { pr.ph = 'spin'; pr.vx = pr.vy = 0; pr.st = 0; } continue; }
