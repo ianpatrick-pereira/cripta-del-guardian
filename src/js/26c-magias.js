@@ -4,6 +4,7 @@
 //   Sombra: Plaga de sombras (salta y levanta muertos), Paso sombrío (teletransporte), Drenar alma (roba vida)
 //   Tierra: Terremoto (grieta que aturde), Muro de hueso y piedra (para balas), Raíces del osario (inmovilizan)
 // Se dibujan por código; si existe la hoja HD de la magia (lz_*, sm_*, ti_*) se usa esa.
+import { pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
 import { TAU, TILE, angTo, clamp, dist, rand } from './01-utilidades.js';
@@ -129,6 +130,7 @@ function castMagia(p, k) {
     }
   } else ok = false;
   if (ok && k !== 'F') { p.mcd = p.mcd || {}; p.mcd[k] = MAGIAS[m][k].cd; }
+  if (ok && k !== 'F') pulso(p.x, p.y, { luz: '#ffe08a', sombra: '#b07aff', tierra: '#d09a60' }[m] || '#ece4cf', k === 'F' ? 52 : 38);   // v0.71: onda al lanzar
   return ok;
 }
 function plagar(e, t, dmg) {

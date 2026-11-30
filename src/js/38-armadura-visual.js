@@ -74,6 +74,7 @@ import { arcoEnMano, arcoKey, drawArco, drawFlecha, tiroCuadro } from './37e-arc
 import { drawHoz, kusaCuadro, kusaKey, kusaMano } from './37f-kusarigama-hd.js';
 import { baculoKey, baculoMano, drawBaculo, drawBarreraHD, drawCorazonGris } from './37g-baculo-hd.js';
 import { drawAgujeros } from './37h-vacio.js';
+import { drawOndas, escalaTexto, pulidoJugador } from './37i-pulido.js';
 import { drawMagiasSuelo, hudMagias } from './26c-magias.js';
 import { drawZonasAire, drawZonasSuelo } from './16b-zonas-de-jefe.js';
 import { SPECS, SUB_T, SUB_UNLOCK, classRes, subLv } from './26-clases.js';
@@ -384,8 +385,11 @@ function drawPlayer(p) {
   let psx = 1, psy = 1;
   if (p.dashT > 0) { psx = 1.14; psy = .88; }
   if (p.sqT > 0) { const k = p.sqT / .18; psx *= 1 + .2 * k; psy *= 1 - .16 * k; }
-  const pp = paso(p.walk, CON_PIES.has(p.spr) && !dead && p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40);
-  if (!blink) drawSpr(spr, p.x, p.y - 2 + bob + pp.dy * .4, 2, { flip: p.flip, rot: pp.rot, alpha: p.shadowT > 0 || p.veilT > 0 ? .35 : 1, sx: psx, sy: psy });
+  const anda = !dead && p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40;
+  const pp = paso(p.walk, CON_PIES.has(p.spr) && anda);
+  const opP = { flip: p.flip, rot: pp.rot, alpha: p.shadowT > 0 || p.veilT > 0 ? .35 : 1, sx: psx, sy: psy }, yP = p.y - 2 + bob + pp.dy * .4;
+  if (!dead) opP.rot += pulidoJugador(p, spr, yP, opP, anda);   // v0.71: polvo al pisar, estela al esquivar, se inclina al correr
+  if (!blink) drawSpr(spr, p.x, yP, 2, opP);
   if (!back && !dead) drawW();
   setWREACT(1);
   if (dead) return;
@@ -947,6 +951,7 @@ function render0() {
     ctx.strokeStyle = 'rgba(200,240,224,.6)'; ctx.lineWidth = 3;
     for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(T.x, T.y - i * 10, 12 + i * 7, 5 + i * 2, 0, G.time * 9 + i, G.time * 9 + i + 4); ctx.stroke(); }
   }
+  drawOndas();   // v0.71: ondas de las habilidades
   for (const pt of G.parts) {
     // efecto de ataque con hoja (v0.64): «pre» segundos en bucle de reposo y luego el golpe una vez
     if (pt.fx) { if (!BAJO.has(pt.fx)) drawFxPart(pt); continue; }
@@ -1153,7 +1158,7 @@ function render0() {
   }
   for (const t of G.texts) {
     ctx.globalAlpha = Math.min(1, t.life * 2);
-    hudText(t.txt, t.x, t.y, t.size, t.color, 'center');   // v0.70: texto guardado (los números de daño se repiten mucho)
+    hudText(t.txt, t.x, t.y, Math.round(t.size * escalaTexto(t)), t.color, 'center');   // v0.71: aparece grande y se asienta   // v0.70: texto guardado (los números de daño se repiten mucho)
   }
   ctx.globalAlpha = 1;
 

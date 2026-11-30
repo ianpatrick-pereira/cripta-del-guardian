@@ -1,4 +1,5 @@
 // ================= Jugador =================
+import { pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { $ } from './00-inicio.js';
 import { TAU, angDiff, angTo, dist, rand } from './01-utilidades.js';
@@ -189,6 +190,7 @@ function updatePlayer(dt) {
 function useAbility(p) {
   const ch = CHARS[p.char];
   (G.vfx || (G.vfx = [])).push({ k: 'glyph', x: p.x, y: p.y + 6, t: 0, max: .7, r: 40, c: { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a' });
+  pulso(p.x, p.y, { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a', 56);   // v0.71: onda al lanzar la habilidad
   if (p.spec) { p.abilCd = SPECS[p.spec].cd; specAbility(p); return; }
   p.abilCd = ch.cd;
   if (p.char === 'knight') { const t = 2.5 + rc('estandarte'); p.bulwarkT = t; p.inv = Math.max(p.inv, t); sfx(300, .4, 'triangle', .06, 300); burst(p.x, p.y, '#e3a24a', 18, 160); }

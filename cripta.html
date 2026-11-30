@@ -4732,6 +4732,7 @@ function setWantMagE(v) { return (wantMagE = v); }
 
 
 
+
 // distancia (px) que recorre el personaje en un ciclo completo de pasos (las dos piernas): a velocidad 175, ~2 ciclos por segundo
 const ZANCADA = 85;
 
@@ -4899,6 +4900,7 @@ function updatePlayer(dt) {
 function useAbility(p) {
   const ch = CHARS[p.char];
   (G.vfx || (G.vfx = [])).push({ k: 'glyph', x: p.x, y: p.y + 6, t: 0, max: .7, r: 40, c: { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a' });
+  pulso(p.x, p.y, { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a', 56);   // v0.71: onda al lanzar la habilidad
   if (p.spec) { p.abilCd = SPECS[p.spec].cd; specAbility(p); return; }
   p.abilCd = ch.cd;
   if (p.char === 'knight') { const t = 2.5 + rc('estandarte'); p.bulwarkT = t; p.inv = Math.max(p.inv, t); sfx(300, .4, 'triangle', .06, 300); burst(p.x, p.y, '#e3a24a', 18, 160); }
@@ -7744,6 +7746,7 @@ function drawClass() {
 
 
 
+
 // nombre, recarga y descripción de los hechizos extra (Q y E); el principal (F) está en SPECS (26-clases.js)
 const MAGIAS = {
   luz: {
@@ -7855,6 +7858,7 @@ function castMagia(p, k) {
     }
   } else ok = false;
   if (ok && k !== 'F') { p.mcd = p.mcd || {}; p.mcd[k] = MAGIAS[m][k].cd; }
+  if (ok && k !== 'F') pulso(p.x, p.y, { luz: '#ffe08a', sombra: '#b07aff', tierra: '#d09a60' }[m] || '#ece4cf', k === 'F' ? 52 : 38);   // v0.71: onda al lanzar
   return ok;
 }
 function plagar(e, t, dmg) {
@@ -10637,6 +10641,86 @@ function drawAgujeros() {
   }
 }
 
+// v0.71: pulido de animaciones. Solo dibujo (no cambia el juego): polvo al pisar, estela al esquivar,
+// inclinación al correr, onda al lanzar una habilidad y números de daño que «saltan».
+// Usa su propio azar para no mover el Math.random del juego (las partidas de prueba siguen iguales).
+
+
+
+
+
+
+let semilla = 12345;
+const azar = (a, b) => { semilla = (semilla * 1664525 + 1013904223) >>> 0; return a + (b - a) * semilla / 4294967296; };
+
+// estado de dibujo de la partida actual (se rehace al empezar otra)
+const P = () => { if (!G.pul) G.pul = { polvo: [], estela: [], ondas: [], ultT: G.time, pasoAnt: 0, estelaT: 0, incl: 0 }; return G.pul; };
+
+// avanza los efectos con el tiempo del juego (pausa y cámara lenta incluidas)
+function avanza() {
+  const S = P(), dt = Math.max(0, Math.min(.1, G.time - S.ultT)); S.ultT = G.time;
+  for (const d of S.polvo) { d.t -= dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= Math.exp(-6 * dt); d.vy *= Math.exp(-6 * dt); }
+  S.polvo = S.polvo.filter(d => d.t > 0);
+  for (const e of S.estela) e.t -= dt;
+  S.estela = S.estela.filter(e => e.t > 0);
+  for (const o of S.ondas) o.t -= dt;
+  S.ondas = S.ondas.filter(o => o.t > 0);
+  return dt;
+}
+
+// polvo que levanta un pie: 3 motas pequeñas que se abren y se apagan
+function polvo(x, y, dir, n = 3, fuerza = 1) {
+  const S = P();
+  for (let i = 0; i < n; i++) S.polvo.push({ x: x + azar(-4, 4), y: y + azar(-1, 2), vx: -dir * azar(10, 30) * fuerza + azar(-12, 12), vy: azar(-18, -4) * fuerza, t: .35, max: .35, r: azar(2, 3.6) * fuerza });
+}
+
+// onda que sale del personaje al lanzar su habilidad (o un hechizo)
+function pulso(x, y, color, R = 46) { P().ondas.push({ x, y, color, R, t: .38, max: .38 }); }
+
+// Se llama desde drawPlayer antes de pintar al personaje. Devuelve cuánto se inclina (radianes).
+// spr / opts: el cuadro que se va a dibujar (para la estela del esquive)
+function pulidoJugador(p, spr, y, opts, anda) {
+  const S = P(), dt = avanza();
+  // polvo: cada medio paso (un pie toca el suelo)
+  const fase = Math.floor(p.walk / Math.PI);
+  if (anda && fase !== S.pasoAnt) polvo(p.x + (fase % 2 ? 4 : -4), p.y + p.r * .8, Math.sign(G.pv.x) || (p.flip ? -1 : 1));
+  S.pasoAnt = fase;
+  // esquive: copias que se quedan atrás; al empezar, una nube más grande
+  if (p.dashT > 0) {
+    if (!S.enDash) polvo(p.x, p.y + p.r * .8, Math.sign(p.dvx) || 1, 6, 1.4);
+    S.estelaT -= dt;
+    if (S.estelaT <= 0) { S.estelaT = .035; S.estela.push({ x: p.x, y, spr, flip: opts.flip, sx: opts.sx, sy: opts.sy, t: .22, max: .22 }); }
+  }
+  S.enDash = p.dashT > 0;
+  // inclinación suave hacia donde corre
+  const meta = anda ? Math.max(-1, Math.min(1, G.pv.x / 180)) * .07 : 0;
+  S.incl += (meta - S.incl) * Math.min(1, dt * 12);
+  // dibuja polvo y estela (debajo del personaje)
+  for (const d of S.polvo) {
+    const k = d.t / d.max;
+    ctx.fillStyle = `rgba(150,140,128,${.45 * k})`;
+    const r = d.r * (1.4 - .5 * k); ctx.fillRect(Math.round(d.x - r), Math.round(d.y - r), Math.ceil(r * 2), Math.ceil(r * 2));
+  }
+  const tinte = CLS_COLOR[p.char] || '#ece4cf';
+  for (const e of S.estela) drawSpr(e.spr, e.x, e.y, 2, { flip: e.flip, sx: e.sx, sy: e.sy, tint: tinte, alpha: .32 * (e.t / e.max) ** 1.5 });
+  return S.incl;
+}
+
+// ondas de habilidad (encima de todo lo del suelo)
+function drawOndas() {
+  if (!G.pul) return;
+  for (const o of G.pul.ondas) {
+    const k = 1 - o.t / o.max, e = 1 - (1 - k) * (1 - k);   // sale rápido y frena
+    ctx.globalAlpha = (1 - k) * .8; ctx.strokeStyle = o.color; ctx.lineWidth = 4 * (1 - k) + 1;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y + 4, o.R * e, o.R * e * .6, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// números y avisos: aparecen un poco más grandes y se asientan (0,12 s)
+const escalaTexto = t => 1 + .45 * Math.max(0, (t.life - .68) / .12);
+
+
 // ================= Armadura: el personaje cambia de color y brilla según las estrellas =================
 
 
@@ -10693,6 +10777,7 @@ const HUEVO = new Set(['toxic', 'mini']);
 const BAJO = new Set(['g_onda', 'g_estela', 'g_crater', 'g_runas', 'g_impacto', 'a_charco', 't_grieta', 'v_vortice', 'l_salpicon', 'l_charco', 'r_impacto', 'r_anillo', 'd_ola', 'd_portal', 'm_mazazo']);
 // colores de chispa que brillan (fuego, magia, rayos)
 const CHISPA = new Set(['#ffd27a', '#ff8a3a', '#e8402a', '#ff6a2a', '#ffb347', '#c77dff', '#d6a6ff', '#9be0ff', '#e8f8ff', '#9bff7a']);
+
 
 
 
@@ -11023,8 +11108,11 @@ function drawPlayer(p) {
   let psx = 1, psy = 1;
   if (p.dashT > 0) { psx = 1.14; psy = .88; }
   if (p.sqT > 0) { const k = p.sqT / .18; psx *= 1 + .2 * k; psy *= 1 - .16 * k; }
-  const pp = paso(p.walk, CON_PIES.has(p.spr) && !dead && p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40);
-  if (!blink) drawSpr(spr, p.x, p.y - 2 + bob + pp.dy * .4, 2, { flip: p.flip, rot: pp.rot, alpha: p.shadowT > 0 || p.veilT > 0 ? .35 : 1, sx: psx, sy: psy });
+  const anda = !dead && p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40;
+  const pp = paso(p.walk, CON_PIES.has(p.spr) && anda);
+  const opP = { flip: p.flip, rot: pp.rot, alpha: p.shadowT > 0 || p.veilT > 0 ? .35 : 1, sx: psx, sy: psy }, yP = p.y - 2 + bob + pp.dy * .4;
+  if (!dead) opP.rot += pulidoJugador(p, spr, yP, opP, anda);   // v0.71: polvo al pisar, estela al esquivar, se inclina al correr
+  if (!blink) drawSpr(spr, p.x, yP, 2, opP);
   if (!back && !dead) drawW();
   setWREACT(1);
   if (dead) return;
@@ -11586,6 +11674,7 @@ function render0() {
     ctx.strokeStyle = 'rgba(200,240,224,.6)'; ctx.lineWidth = 3;
     for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(T.x, T.y - i * 10, 12 + i * 7, 5 + i * 2, 0, G.time * 9 + i, G.time * 9 + i + 4); ctx.stroke(); }
   }
+  drawOndas();   // v0.71: ondas de las habilidades
   for (const pt of G.parts) {
     // efecto de ataque con hoja (v0.64): «pre» segundos en bucle de reposo y luego el golpe una vez
     if (pt.fx) { if (!BAJO.has(pt.fx)) drawFxPart(pt); continue; }
@@ -11792,7 +11881,7 @@ function render0() {
   }
   for (const t of G.texts) {
     ctx.globalAlpha = Math.min(1, t.life * 2);
-    hudText(t.txt, t.x, t.y, t.size, t.color, 'center');   // v0.70: texto guardado (los números de daño se repiten mucho)
+    hudText(t.txt, t.x, t.y, Math.round(t.size * escalaTexto(t)), t.color, 'center');   // v0.71: aparece grande y se asienta   // v0.70: texto guardado (los números de daño se repiten mucho)
   }
   ctx.globalAlpha = 1;
 
