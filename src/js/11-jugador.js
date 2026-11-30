@@ -44,11 +44,11 @@ function nearestInteract(p) {
   }
   return best;
 }
-const dmgMul = () => (1 + .2 * rc('piedra')) * (pact('fragile') ? 1.4 : 1) * (G.player && G.player.earthT > 0 ? 1 + (G.player.earthK || .35) : 1) * (G.player && G.player.spec ? 1 + .08 * (subLv(G.player) - 1) : 1);
+const dmgMul = () => (1 + .2 * rc('piedra')) * (pact('fragile') ? 1.4 : 1) * (G.player && G.player.earthT > 0 ? 1 + (G.player.earthK || .35) : 1) * (G.player && G.player.spec ? 1 + .08 * (subLv(G.player) - 1) + G.player.ms.senda : 1) * (G.player ? 1 + G.player.ms.dmg : 1);
 /** segundos que tarda en recargarse una esquiva */
-const dashEspera = p => .85 * (rc('reloj') ? .6 : 1) * (1 - (p.slots[p.cur].dodge || 0));
+const dashEspera = p => .85 * (rc('reloj') ? .6 : 1) * (1 - (p.slots[p.cur].dodge || 0)) * (1 - p.ms.dash);
 // v0.69: el Asesino tiene 35 % de crítico (los demás, 10 %)
-const critChance = () => G.player.shadowT > 0 || G.player.halconT > 0 ? 1 : ((G.player.char === 'rogue' ? .35 : .1) + .15 * rc('ojo') + (tl('ojo2') ? .15 : 0)) * (pact('glass') ? 2 : 1);
+const critChance = () => G.player.shadowT > 0 || G.player.halconT > 0 ? 1 : ((G.player.char === 'rogue' ? .35 : .1) + .15 * rc('ojo') + (tl('ojo2') ? .15 : 0) + G.player.ms.crit) * (pact('glass') ? 2 : 1);
 const maxEnergy = p => p.maxEn + 40 * rc('bateria');
 
 function updatePlayer(dt) {
@@ -192,8 +192,8 @@ function useAbility(p) {
   const ch = CHARS[p.char];
   (G.vfx || (G.vfx = [])).push({ k: 'glyph', x: p.x, y: p.y + 6, t: 0, max: .7, r: 40, c: { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a' });
   pulso(p.x, p.y, { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a', 56);   // v0.71: onda al lanzar la habilidad
-  if (p.spec) { p.abilCd = SPECS[p.spec].cd; specAbility(p); return; }
-  p.abilCd = ch.cd;
+  if (p.spec) { p.abilCd = SPECS[p.spec].cd * (1 - p.ms.cd); specAbility(p); return; }
+  p.abilCd = ch.cd * (1 - p.ms.cd);
   if (p.char === 'knight') { const t = 2.5 + rc('estandarte'); p.bulwarkT = t; p.inv = Math.max(p.inv, t); sfx(300, .4, 'triangle', .06, 300); burst(p.x, p.y, '#e3a24a', 18, 160); }
   else if (p.char === 'archer') {
     for (let wv = 0; wv < 3; wv++) later(wv * .22, () => {

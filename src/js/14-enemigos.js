@@ -44,6 +44,7 @@ function hurtEnemy(e, dmg, ang, kb, o = {}) {
   dmg = Math.max(1, Math.round(dmg * dmgMul()));
   if (syn('quebrar') && e.slowT > 0) dmg = Math.round(dmg * 1.5);
   if (!o.explosion || o.cls) dmg = classHit(e, dmg, ang, o);
+  if ((e.isBoss || e.isSub) && G.player.ms.boss) dmg = Math.round(dmg * (1 + G.player.ms.boss));   // v0.76: Verdugo (maestría)
   const crit = Math.random() < critChance();
   if (crit) dmg *= 2;
   const ed = ENEMIES[e.type];

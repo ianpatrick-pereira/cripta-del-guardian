@@ -138,7 +138,7 @@ function castMagia(p, k) {
       sfx(140, .4, 'triangle', .05, -60);
     }
   } else ok = false;
-  if (ok && k !== 'F') { p.mcd = p.mcd || {}; p.mcd[k] = MAGIAS[m][k].cd; }
+  if (ok && k !== 'F') { p.mcd = p.mcd || {}; p.mcd[k] = MAGIAS[m][k].cd * (1 - p.ms.cd); }
   if (ok && k !== 'F') pulso(p.x, p.y, { luz: '#ffe08a', sombra: '#b07aff', tierra: '#d09a60', ...NJ_COL, ...AQ_COL, ...CB_COL }[m] || '#ece4cf', k === 'F' ? 52 : 38);   // v0.71: onda al lanzar
   return ok;
 }

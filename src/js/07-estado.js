@@ -3,8 +3,9 @@ import { tr } from './00b-textos.js';
 import { FLOOR, MW, TILE, pick, rand, randi, shuffle } from './01-utilidades.js';
 import { ROOM_DEFS, roomList } from './01a-registro.js';
 import { CHARS, CUR_CHAR, FLOORS, RELICS, relicFor, UPG, WEAPONS, rollWeapon, setCUR_CHAR,
-  skinOf, starterW } from './03-datos-del-juego.js';
+  applyW, mkW, skinOf, starterW } from './03-datos-del-juego.js';
 import { SAVE, writeSave } from './04-guardado.js';
+import { maesBonos } from './04b-maestria.js';
 import { buildMap, generate } from './06-generacion.js';
 import { hitsWall } from './08-colisiones.js';
 import { later, showBanner } from './09-efectos.js';
@@ -31,21 +32,24 @@ function startKit(ch) {
 function newRun(charId) {
   const ch = CHARS[charId];
   setCUR_CHAR(charId);
+  const ms = maesBonos(charId);   // v0.76: Árbol de la Cripta (0 si no hay maestría)
   const p = {
     char: charId, spr: ch.spr, skin: skinOf(charId), x: 0, y: 0, r: 11,
-    hp: ch.hp + SAVE.upg.hp, maxHp: ch.hp + SAVE.upg.hp, sh: ch.sh, maxSh: ch.sh, shT: 0, shAcc: 0,
-    en: ch.en + SAVE.upg.en * 15, maxEn: ch.en + SAVE.upg.en * 15,
+    hp: ch.hp + SAVE.upg.hp + ms.hp, maxHp: ch.hp + SAVE.upg.hp + ms.hp, sh: ch.sh + ms.sh, maxSh: ch.sh + ms.sh, shT: 0, shAcc: 0,
+    en: ch.en + SAVE.upg.en * 15 + ms.en, maxEn: ch.en + SAVE.upg.en * 15 + ms.en, ms,
     inv: 0, slots: startKit(ch).map(starterW), cur: 0, cd: 0, aim: 0, charge: 0,
     dashT: 0, dashCd: 0, dashQ: charId === 'rogue' ? 2 : 1, dvx: 0, dvy: 0, swing: null, walk: 0, mvx: 0, mvy: 1,
     relics: [], killCount: 0, abilCd: 0, elCd: 0, bulwarkT: 0, shadowT: 0, slow: 0, noEnT: 0, flip: false,
     cu: Object.fromEntries(Object.keys(UPG).filter(k => UPG[k].cls === charId).map(k => [k, SAVE.upg[k] || 0])),
-    talents: [], spec: '', subK: 0, preK: 0, parryT: 0, parryCd: 0, revenge: 0, focus: 0, combo: 0, comboT: 0, golpeN: 0, golpeT: 0, veilT: 0, rageT: 0, backN: 0, meleeKills: 0, atkN: 0, chgN: 0,
+    talents: [], spec: '', subK: 0, preK: ms.preK, parryT: 0, parryCd: 0, revenge: 0, focus: 0, combo: 0, comboT: 0, golpeN: 0, golpeT: 0, veilT: 0, rageT: 0, backN: 0, meleeKills: 0, atkN: 0, chgN: 0,
   };
   G = {
-    floor: 1, player: p, time: 0, kills: 0, coins: SAVE.upg.coin * 10, gems: 0, petKind: SAVE.pet, keys: 0, roomsCleared: 0, rerollF: 0, guia: null, circ: Math.min(SAVE.circSel || 0, SAVE.circ || 0),
+    floor: 1, player: p, time: 0, kills: 0, coins: SAVE.upg.coin * 10 + ms.coin, gems: 0, petKind: SAVE.pet, keys: 0, roomsCleared: 0, rerollF: 0, guia: null, circ: Math.min(SAVE.circSel || 0, SAVE.circ || 0),
     over: false, endT: 0, won: false, choice: null, darkT: 0, heartT: 0, diff: SAVE.diff, pv: { x: 0, y: 0 },
     crystals: { fire: 0, water: 0, air: 0, earth: 0 },
   };
+  // hitos de maestría: la primera arma empieza con más estrellas
+  if (ms.estrellas > 1) { const w = mkW(p.slots[0].id, ms.estrellas); w.starter = true; p.slots[0] = applyW(w); }
   buildFloor(1);
 }
 

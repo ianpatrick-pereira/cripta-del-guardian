@@ -2,6 +2,7 @@
 // se guarda al empezar cada piso; al continuar, se reanuda al inicio de ese piso
 import { WEAPONS, applyW, mkW } from './03-datos-del-juego.js';
 import { selChar, setSelChar } from './04-guardado.js';
+import { MS0 } from './04b-maestria.js';
 import { G, newRun } from './07-estado.js';
 import { SPECS, SUB_UNLOCK, subLv, tl } from './26-clases.js';
 import { DAILY, buildFloor } from './31-reto-diario.js';
@@ -12,6 +13,7 @@ function snapRun() {
 }
 function resumeRun(s) {
   setSelChar(s.char); newRun(s.char);
+  if (s.daily) G.player.ms = MS0;   // el reto diario no usa la maestría
   G.petKind = s.pet || ''; G.pet = null;
   Object.assign(G, { diff: s.diff, circ: s.circ || 0, coins: s.coins, keys: s.keys, gems: s.gems, kills: s.kills, time: s.time, wonOnce: s.wonOnce });
   const p = G.player;

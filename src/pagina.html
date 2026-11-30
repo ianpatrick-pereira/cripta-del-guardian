@@ -35,6 +35,7 @@
       <nav class="tabs" role="tablist" aria-label="Menú">
         <button type="button" role="tab" data-tab="pj" aria-selected="true">Personaje</button>
         <button type="button" role="tab" data-tab="prep" aria-selected="false">Preparación</button>
+        <button type="button" role="tab" data-tab="maes" aria-selected="false">Maestría</button>
         <button type="button" role="tab" data-tab="arch" aria-selected="false">Archivo</button>
         <button type="button" role="tab" data-tab="opt" aria-selected="false">Opciones</button>
       </nav>
@@ -55,6 +56,9 @@
         <div class="chips" id="swList"></div>
         <h3>Altar de almas</h3>
         <div class="upgs" id="upgList"></div>
+      </section>
+      <section class="pane" data-pane="maes" role="tabpanel" hidden>
+        <div class="maes" id="maesBox"></div>
       </section>
       <section class="pane" data-pane="arch" role="tabpanel" hidden>
         <details class="codex" open><summary>Bestiario <span id="beastCount"></span></summary><div class="beasts" id="beastList"></div></details>
