@@ -20,7 +20,7 @@ defWeapon('spiked', {
     ataque(p, w, { a, dmg }) {
       p.swing = { t: 0, dur: .14, a, arc: w.arc, range: w.range, dir: (p.swingDir = -(p.swingDir || 1)) };
       meleeHit(p, w, w.range, w.arc, dmg, 420, false);
-      p.blockT = .5; sfx(150, .07, 'square', .03, -60);
+      p.blockT = .5 + .1 * ((w.stars || 1) - 1); sfx(150, .07, 'square', .03, -60);
     },
     // ataque cargado; S = estrellas (la habilidad elemental usa la forma de 5★)
     cargado(p, w, { a, S, dm }) {
@@ -30,7 +30,7 @@ defWeapon('spiked', {
         later(.27, () => shieldBash(p, w, 120, dm(2.4)));
       } else shieldBash(p, w, S === 2 ? 115 : 85, dm(S === 2 ? 2.4 : 2.1));
       if (S >= 4) later(S >= 3 ? .3 : .05, () => { for (let i = 0; i < 12; i++) { const an = i * TAU / 12; G.proj.push({ x: p.x, y: p.y, vx: Math.cos(an) * 360, vy: Math.sin(an) * 360, r: 6, dmg: dm(1), owner: 'player', kind: 'arrow', pierce: 1, hit: new Set(), life: .6, color: '#d8d0b8', src: w }); } });
-      p.blockT = S === 5 ? 2.2 : S >= 2 ? 1.2 : .6;
+      p.blockT = .6 + .4 * (S - 1);   // 0,6 s (1★) → 2,2 s (5★)
     }
   }
 });

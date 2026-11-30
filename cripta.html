@@ -1622,7 +1622,7 @@ defWeapon('spiked', {
     ataque(p, w, { a, dmg }) {
       p.swing = { t: 0, dur: .14, a, arc: w.arc, range: w.range, dir: (p.swingDir = -(p.swingDir || 1)) };
       meleeHit(p, w, w.range, w.arc, dmg, 420, false);
-      p.blockT = .5; sfx(150, .07, 'square', .03, -60);
+      p.blockT = .5 + .1 * ((w.stars || 1) - 1); sfx(150, .07, 'square', .03, -60);
     },
     // ataque cargado; S = estrellas (la habilidad elemental usa la forma de 5★)
     cargado(p, w, { a, S, dm }) {
@@ -1632,7 +1632,7 @@ defWeapon('spiked', {
         later(.27, () => shieldBash(p, w, 120, dm(2.4)));
       } else shieldBash(p, w, S === 2 ? 115 : 85, dm(S === 2 ? 2.4 : 2.1));
       if (S >= 4) later(S >= 3 ? .3 : .05, () => { for (let i = 0; i < 12; i++) { const an = i * TAU / 12; G.proj.push({ x: p.x, y: p.y, vx: Math.cos(an) * 360, vy: Math.sin(an) * 360, r: 6, dmg: dm(1), owner: 'player', kind: 'arrow', pierce: 1, hit: new Set(), life: .6, color: '#d8d0b8', src: w }); } });
-      p.blockT = S === 5 ? 2.2 : S >= 2 ? 1.2 : .6;
+      p.blockT = .6 + .4 * (S - 1);   // 0,6 s (1★) → 2,2 s (5★)
     }
   }
 });
@@ -1659,13 +1659,13 @@ defWeapon('tomo', {
       for (let i = 0; i < 4; i++) shootPlayer(p, w, a + (i - 1.5) * .16, dmg, { life: .42, r: 5, color: '#ffe8a0', ...almaVuela(w) });
       sfx(1100, .04, 'square', .015, -400);
     },
-    // cargado: barrera de 4 s que absorbe 2 golpes (3 desde 4★) y refleja las balas
+    // cargado: barrera que absorbe golpes y refleja las balas; las estrellas suben golpes (2→4), duración (4→6 s) y bajan la espera (12→9 s)
     cargado(p, w, { S }) {
       if ((p.tomoCd || 0) > G.time) {
         p.en += w.chgEn; addText(p.x, p.y - 26, tr`Barrera lista en ${Math.ceil(p.tomoCd - G.time)} s`, '#ffd27a', 12); return;
       }
-      p.tomoCd = G.time + 12;
-      p.bulwarkT = 4 + .3 * (S - 1) + espLv(w); p.barreraN = S >= 4 ? 3 : 2;
+      p.tomoCd = G.time + 12 - .75 * (S - 1);   // espera 12 s (1★) → 9 s (5★)
+      p.bulwarkT = 4 + .5 * (S - 1) + espLv(w); p.barreraN = 2 + Math.floor((S - 1) / 2);   // golpes: 2, 2, 3, 3, 4
       addText(p.x, p.y - 30, tr('Barrera'), '#ffd27a', 13);
       burst(p.x, p.y, '#ffd27a', 20, 160); sfx(700, .4, 'triangle', .05, 300);
     }
@@ -5209,12 +5209,15 @@ function shieldBash(p, w, range, dmg) {
   for (const pr of G.proj) if (pr.owner === 'enemy' && dist(pr, p) < range + 30 && Math.abs(angDiff(p.aim, angTo(p, pr))) < 1.4) { pr.life = 0; burst(pr.x, pr.y, '#d8d0b8', 3, 80); }
   shake(6); sfx(110, .2, 'square', .05, -40);
 }
+// medio ángulo que cubre el escudo: crece con las estrellas (+0,08 rad cada una) y con Placas
+const escudoArco = w => 1 + .08 * ((w.stars || 1) - 1) + .25 * espLv(w);
 function shieldBlock(p, pr) {
   const w = p.slots[p.cur];
-  if (!w || w.style !== 'shield' || Math.abs(angDiff(p.aim, angTo(p, pr))) > 1 + .25 * espLv(w)) return false;
+  if (!w || w.style !== 'shield' || Math.abs(angDiff(p.aim, angTo(p, pr))) > escudoArco(w)) return false;
   bloqueoFx(p, pr);   // v0.67: destello del escudo HD
-  if (espLv(w) >= 3) reflect(pr, p.aim, w.dmg); else { pr.life = 0; burst(pr.x, pr.y, '#d8d0b8', 4, 90); sfx(1500, .04, 'square', .02); }
-  p.en = Math.min(maxEnergy(p), p.en + 1);
+  // más estrellas = más protección: a 5★ también devuelve las balas (como Placas nivel 3)
+  if (espLv(w) >= 3 || (w.stars || 1) >= 5) reflect(pr, p.aim, w.dmg); else { pr.life = 0; burst(pr.x, pr.y, '#d8d0b8', 4, 90); sfx(1500, .04, 'square', .02); }
+  p.en = Math.min(maxEnergy(p), p.en + 1 + ((w.stars || 1) >= 3 ? 1 : 0));
   return true;
 }
 // grimorio: esqueletos aliados
@@ -5332,7 +5335,7 @@ function drawStyles() {
     }
   }
   if (p.blockT > 0 && w.style === 'shield') {
-    const span = 1 + .25 * espLv(w), al = Math.min(1, p.blockT * 4);
+    const span = escudoArco(w), al = Math.min(1, p.blockT * 4);
     ctx.fillStyle = `rgba(155,216,255,${.12 * al})`; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, 34, p.aim - span, p.aim + span); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = `rgba(190,228,255,${(.55 + .2 * Math.sin(G.time * 18)) * al})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(p.x, p.y, 34, p.aim - span, p.aim + span); ctx.stroke();

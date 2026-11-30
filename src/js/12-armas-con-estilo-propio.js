@@ -96,12 +96,15 @@ function shieldBash(p, w, range, dmg) {
   for (const pr of G.proj) if (pr.owner === 'enemy' && dist(pr, p) < range + 30 && Math.abs(angDiff(p.aim, angTo(p, pr))) < 1.4) { pr.life = 0; burst(pr.x, pr.y, '#d8d0b8', 3, 80); }
   shake(6); sfx(110, .2, 'square', .05, -40);
 }
+// medio ángulo que cubre el escudo: crece con las estrellas (+0,08 rad cada una) y con Placas
+const escudoArco = w => 1 + .08 * ((w.stars || 1) - 1) + .25 * espLv(w);
 function shieldBlock(p, pr) {
   const w = p.slots[p.cur];
-  if (!w || w.style !== 'shield' || Math.abs(angDiff(p.aim, angTo(p, pr))) > 1 + .25 * espLv(w)) return false;
+  if (!w || w.style !== 'shield' || Math.abs(angDiff(p.aim, angTo(p, pr))) > escudoArco(w)) return false;
   bloqueoFx(p, pr);   // v0.67: destello del escudo HD
-  if (espLv(w) >= 3) reflect(pr, p.aim, w.dmg); else { pr.life = 0; burst(pr.x, pr.y, '#d8d0b8', 4, 90); sfx(1500, .04, 'square', .02); }
-  p.en = Math.min(maxEnergy(p), p.en + 1);
+  // más estrellas = más protección: a 5★ también devuelve las balas (como Placas nivel 3)
+  if (espLv(w) >= 3 || (w.stars || 1) >= 5) reflect(pr, p.aim, w.dmg); else { pr.life = 0; burst(pr.x, pr.y, '#d8d0b8', 4, 90); sfx(1500, .04, 'square', .02); }
+  p.en = Math.min(maxEnergy(p), p.en + 1 + ((w.stars || 1) >= 3 ? 1 : 0));
   return true;
 }
 // grimorio: esqueletos aliados
@@ -219,7 +222,7 @@ function drawStyles() {
     }
   }
   if (p.blockT > 0 && w.style === 'shield') {
-    const span = 1 + .25 * espLv(w), al = Math.min(1, p.blockT * 4);
+    const span = escudoArco(w), al = Math.min(1, p.blockT * 4);
     ctx.fillStyle = `rgba(155,216,255,${.12 * al})`; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, 34, p.aim - span, p.aim + span); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = `rgba(190,228,255,${(.55 + .2 * Math.sin(G.time * 18)) * al})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(p.x, p.y, 34, p.aim - span, p.aim + span); ctx.stroke();

@@ -21,13 +21,13 @@ defWeapon('tomo', {
       for (let i = 0; i < 4; i++) shootPlayer(p, w, a + (i - 1.5) * .16, dmg, { life: .42, r: 5, color: '#ffe8a0', ...almaVuela(w) });
       sfx(1100, .04, 'square', .015, -400);
     },
-    // cargado: barrera de 4 s que absorbe 2 golpes (3 desde 4★) y refleja las balas
+    // cargado: barrera que absorbe golpes y refleja las balas; las estrellas suben golpes (2→4), duración (4→6 s) y bajan la espera (12→9 s)
     cargado(p, w, { S }) {
       if ((p.tomoCd || 0) > G.time) {
         p.en += w.chgEn; addText(p.x, p.y - 26, tr`Barrera lista en ${Math.ceil(p.tomoCd - G.time)} s`, '#ffd27a', 12); return;
       }
-      p.tomoCd = G.time + 12;
-      p.bulwarkT = 4 + .3 * (S - 1) + espLv(w); p.barreraN = S >= 4 ? 3 : 2;
+      p.tomoCd = G.time + 12 - .75 * (S - 1);   // espera 12 s (1★) → 9 s (5★)
+      p.bulwarkT = 4 + .5 * (S - 1) + espLv(w); p.barreraN = 2 + Math.floor((S - 1) / 2);   // golpes: 2, 2, 3, 3, 4
       addText(p.x, p.y - 30, tr('Barrera'), '#ffd27a', 13);
       burst(p.x, p.y, '#ffd27a', 20, 160); sfx(700, .4, 'triangle', .05, 300);
     }
