@@ -11,7 +11,7 @@ import { solidAt } from './08-colisiones.js';
 import { addText, burst, explode, later, shake, showBanner } from './09-efectos.js';
 import { maxEnergy, nearestEnemy, reflect } from './11-jugador.js';
 import { hurtEnemy } from './14-enemigos.js';
-import { summonBones } from './12-armas-con-estilo-propio.js';
+import { castMagia, drawMagias, plagaMuerte, updateMagias } from './26c-magias.js';
 import { pact } from './27-pactos-de-piso.js';
 import { dareCount, dareFail } from './28-desafios-dentro-del-piso.js';
 import { openChoice } from './32-eleccion-de-reliquia.js';
@@ -86,15 +86,16 @@ const SPECS = {
   ghost:     { cls: 'rogue',  n: tr('Espectro'),      c: '#8a84a0', d: tr('Invisibilidad.'), abil: tr('Sombra'), cd: 12,
                abilDesc: tr('Invisible, más rápido y todo golpe es crítico.'),
                grow: tr('el parpadeo te oculta más tiempo; golpear invisible hace más daño por nivel; la Sombra dura más.') },
-  liche:     { cls: 'necro',  n: tr('Liche'),         c: '#d8d0b8', d: tr('Invocación.'), abil: tr('Ejército de huesos'), cd: 16,
-               abilDesc: tr('Invoca esqueletos que pelean a tu lado unos segundos.'),
-               grow: tr('un esqueleto más por nivel y pegan más fuerte.') },
-  segador:   { cls: 'necro',  n: tr('Segador de almas'), c: '#9be0a0', d: tr('Drenar vida.'), abil: tr('Cosecha'), cd: 12,
-               abilDesc: tr('Daña a todos los enemigos cercanos y te cura 1 por cada 3 que alcanza.'),
-               grow: tr('la Cosecha llega más lejos y pega más; cura hasta 2 (hasta 3 desde Nv3).') },
-  brujo:     { cls: 'necro',  n: tr('Brujo del vacío'), c: '#a050ff', d: tr('Control.'), abil: tr('Pozo del vacío'), cd: 13,
-               abilDesc: tr('Abre un pozo que atrae y daña a los enemigos unos segundos.'),
-               grow: tr('el pozo es más grande, atrae más fuerte y dura más.') },
+  // v0.72: las tres magias del Nigromante; la F es el hechizo principal, Q y E los extra (26c-magias.js)
+  luz:       { cls: 'necro',  n: tr('Magia de Luz'),    c: '#ffe27a', d: tr('Dañar y proteger.'), abil: tr('Juicio sagrado'), cd: 12, magia: true,
+               abilDesc: tr('Una columna de luz cae donde apuntas, hace mucho daño y deja ciegos a los enemigos 2 s. Q: Lanza de luz. E: Santuario.'),
+               grow: tr('los tres hechizos pegan más y duran más; Nv3: la marca de la Lanza sube a +25 %; Nv5: caen 3 columnas.') },
+  sombra:    { cls: 'necro',  n: tr('Magia Oscura'),    c: '#a050ff', d: tr('Desgastar y robar.'), abil: tr('Plaga de sombras'), cd: 11, magia: true,
+               abilDesc: tr('Una plaga se pega a un enemigo, le hace daño y salta a los cercanos; quien muere con ella se levanta como esqueleto aliado. Q: Paso sombrío. E: Drenar alma.'),
+               grow: tr('la plaga dura más y pega más; más esqueletos a la vez; Drenar cura hasta 2 desde Nv3.') },
+  tierra:    { cls: 'necro',  n: tr('Magia Terrenal'),  c: '#c09060', d: tr('Controlar el campo.'), abil: tr('Terremoto'), cd: 12, magia: true,
+               abilDesc: tr('Golpeas el suelo y se abre una grieta en línea que daña y aturde a todo lo que cruza. Q: Muro de hueso y piedra. E: Raíces del osario.'),
+               grow: tr('la grieta pega más y aturde más; el muro es más largo y las raíces más grandes y duraderas.') },
 };
 const SUB_UNLOCK = 30;            // bajas para poder elegir subclase
 const SUB_T = [15, 40, 80, 140];   // bajas para Nv2, Nv3, Nv4 y Nv5
@@ -199,20 +200,8 @@ function specAbility(p) {
     sfx(160, .5, 'sine', .05, -60); noise(.4, .04, 600);
   } else if (sp === 'ghost') {
     p.shadowT = 2 + .5 * L; sfx(200, .5, 'sine', .05, -120); burst(p.x, p.y, '#3a3348', 20, 140, 5);
-  } else if (sp === 'liche') {
-    for (let i = 0; i < 1 + L; i++) summonBones(p, w, i === 0 && L >= 4, Math.max(2, Math.round(base * (1 + .2 * L))));
-    burst(p.x, p.y, '#d8d0b8', 20, 150); sfx(150, .5, 'triangle', .05, -60);
-  } else if (sp === 'segador') {
-    const R = 130 + 15 * L; let n = 0;
-    for (const e of G.enemies) if (!e.dead && !e.air && dist(e, p) < R + e.r) { hurtEnemy(e, Math.round(base * (2 + .4 * L)), angTo(p, e), 200, { cls: true, explosion: true }); n++; burst(e.x, e.y, '#9be0a0', 5, 90); }
-    const cura = Math.min(L >= 3 ? 3 : 2, Math.floor(n / 3));
-    if (cura && p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + cura); addText(p.x, p.y - 30, tr`+${cura} vida`, '#9be0a0', 13); }
-    C.fx.push({ ring: true, x: p.x, y: p.y, r: R, t: .45, max: .45, c: '#9be0a0' });
-    shake(6); sfx(220, .5, 'sine', .06, -100);
-  } else if (sp === 'brujo') {
-    const t = nearestEnemy(p, 320), x = t ? t.x : p.x + Math.cos(p.aim) * 160, y = t ? t.y : p.y + Math.sin(p.aim) * 160;
-    (C.pozos || (C.pozos = [])).push({ x, y, r: 90 + 10 * L, t: 3 + .5 * L, max: 3 + .5 * L, tick: 0, fuerza: 500 + 60 * L, dmg: Math.max(1, Math.round(base * (.5 + .08 * L))) });
-    sfx(90, .6, 'sine', .06, -40); noise(.5, .04, 300);
+  } else if (SPECS[sp] && SPECS[sp].magia) {
+    castMagia(p, 'F');   // v0.72: Juicio sagrado, Plaga de sombras o Terremoto
   }
 }
 // cada baja hace crecer la subclase
@@ -332,6 +321,7 @@ function classHit(e, dmg, ang, o) {
 function classKill(e, src) {
   const p = G.player;
   subKill(p, e);
+  plagaMuerte(p, e);
   if (p.char === 'archer' && dist(p, e) > 200) dareCount('far');
   if (src && src.veil) { p.veilT = Math.max(p.veilT, src.veil); burst(p.x, p.y, '#3a3348', 6, 90, 4); }
   if (p.char === 'rogue') {
@@ -381,17 +371,7 @@ function updateClass(dt) {
     if (Math.random() < dt * 8) G.parts.push({ x: L.x + rand(-8, 8), y: L.y - 6, vx: rand(-10, 10), vy: -40, life: .8, max: .8, color: '#9be0a0', size: 3 });
   }
   if (C.linternas) C.linternas = C.linternas.filter(L => L.t > 0);
-  for (const V of C.pozos || []) {
-    V.t -= dt; V.tick -= dt;
-    for (const e of G.enemies) {
-      if (e.dead || e.air || e.isBoss || dist(e, V) > V.r + e.r) continue;
-      const a = angTo(e, V), f = (e.isSub ? .3 : 1) * V.fuerza * dt;
-      e.kx = (e.kx || 0) + Math.cos(a) * f; e.ky = (e.ky || 0) + Math.sin(a) * f;
-    }
-    if (V.tick <= 0) { V.tick = .4; for (const e of G.enemies) if (!e.dead && !e.air && dist(e, V) < V.r + e.r) hurtEnemy(e, V.dmg, angTo(V, e), 0, { explosion: true }); }
-    if (Math.random() < dt * 30) { const a = rand(0, TAU), d = V.r * rand(.4, 1); G.parts.push({ x: V.x + Math.cos(a) * d, y: V.y + Math.sin(a) * d, vx: -Math.cos(a) * d * 2, vy: -Math.sin(a) * d * 2, life: .45, max: .45, color: '#a050ff', size: 3 }); }
-  }
-  if (C.pozos) C.pozos = C.pozos.filter(V => V.t > 0);
+  updateMagias(dt);   // v0.72: magias del Nigromante
   for (const F of C.fx) F.t -= dt;
   C.fx = C.fx.filter(F => F.t > 0);
 }
@@ -400,12 +380,6 @@ function drawClass() {
   for (const K of C.clouds) {
     ctx.fillStyle = `rgba(110,170,60,${.22 * Math.min(1, K.t)})`; ctx.beginPath(); ctx.arc(K.x, K.y, K.r, 0, TAU); ctx.fill();
     ctx.strokeStyle = `rgba(155,224,90,${.4 * Math.min(1, K.t)})`; ctx.lineWidth = 2; ctx.stroke();
-  }
-  for (const V of C.pozos || []) {
-    const al = Math.min(1, V.t, (V.max - V.t) * 4);
-    ctx.fillStyle = `rgba(40,10,70,${.45 * al})`; ctx.beginPath(); ctx.arc(V.x, V.y, V.r, 0, TAU); ctx.fill();
-    ctx.strokeStyle = `rgba(160,80,255,${.6 * al})`; ctx.lineWidth = 3;
-    for (let i = 0; i < 3; i++) { const a0 = G.time * 4 + i * TAU / 3; ctx.beginPath(); ctx.arc(V.x, V.y, V.r * (.35 + .2 * i), a0, a0 + 2.2); ctx.stroke(); }
   }
   for (const L of C.linternas || []) {
     const al = Math.min(1, L.t);
@@ -421,6 +395,7 @@ function drawClass() {
     ctx.strokeStyle = on ? `rgba(255,210,122,${.5 + .4 * Math.sin(G.time * 8)})` : '#3a3348'; ctx.lineWidth = 2;
     for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.beginPath(); ctx.moveTo(T.x + Math.cos(a) * 6, T.y + Math.sin(a) * 6); ctx.lineTo(T.x + Math.cos(a) * 13, T.y + Math.sin(a) * 13); ctx.stroke(); }
   }
+  drawMagias();
   for (const F of C.fx) {
     const k = F.t / F.max;
     ctx.globalAlpha = k; ctx.strokeStyle = F.c;

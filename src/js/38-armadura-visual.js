@@ -74,6 +74,7 @@ import { arcoEnMano, arcoKey, drawArco, drawFlecha, tiroCuadro } from './37e-arc
 import { drawHoz, kusaCuadro, kusaKey, kusaMano } from './37f-kusarigama-hd.js';
 import { baculoKey, baculoMano, drawBaculo, drawBarreraHD, drawCorazonGris } from './37g-baculo-hd.js';
 import { drawAgujeros } from './37h-vacio.js';
+import { drawMagiasSuelo, hudMagias } from './26c-magias.js';
 import { drawZonasAire, drawZonasSuelo } from './16b-zonas-de-jefe.js';
 import { SPECS, SUB_T, SUB_UNLOCK, classRes, subLv } from './26-clases.js';
 import { PACTS, pact } from './27-pactos-de-piso.js';
@@ -717,7 +718,8 @@ function drawWeaponBar(p, w, h) {
   const SL = subLv(p);
   const ty = vert ? [11, 26, 38] : [18, 36, 48], pad = vert ? 7 : 10;
   fitText(ch.abil + (SL ? tr` Nv${SL}` : ''), ax + pad, sy + ty[0], sw - pad * 2, vert ? 11 : small ? 11 : 12, ready ? '#c77dff' : '#9d95ab');
-  hudText((ready ? (touch.on ? tr('Lista') : tr('F · Lista')) : `${Math.ceil(p.abilCd)} s`), ax + pad, sy + ty[1], vert ? 9 : 10, '#9d95ab', 'left', 400);
+  const mg = touch.on ? '' : hudMagias(p);   // v0.72: recargas de Q y E de las magias
+  hudText((ready ? (touch.on ? tr('Lista') : mg ? 'F ✓' : tr('F · Lista')) : `${mg ? 'F ' : ''}${Math.ceil(p.abilCd)} s`) + (mg ? ' · ' + mg : ''), ax + pad, sy + ty[1], vert ? 9 : 10, '#9d95ab', 'left', 400);
   const cr = classRes(p);
   if (cr) {
     if (cr.k !== undefined) { ctx.fillStyle = '#2e2a3c'; ctx.fillRect(ax + pad, sy + ty[2] - 4, sw - pad * 2, 4); ctx.fillStyle = cr.c; ctx.fillRect(ax + pad, sy + ty[2] - 4, (sw - pad * 2) * cr.k, 4); }
@@ -929,6 +931,7 @@ function render0() {
     }
   }
   drawAgujeros();   // v0.70: agujeros negros del Orbe del vacío, en el suelo
+  drawMagiasSuelo();   // v0.72: santuario, raíces, grietas y avisos de las magias del Nigromante
   for (const it of G.pickups) if (it.kind !== 'coin') drawPickup(it);
   for (const it of G.pickups) if (it.kind === 'coin') drawPickup(it);
   const ents = [...G.props, ...G.enemies, G.player].sort((a, b) => a.y - b.y);

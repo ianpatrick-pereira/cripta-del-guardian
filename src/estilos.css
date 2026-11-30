@@ -256,6 +256,8 @@ details.codex[open]{padding-bottom:12px}
 #bHab{right:96px;bottom:156px;width:56px;height:56px;border-color:rgba(199,125,255,.7)}
 #bEle{right:30px;bottom:192px;width:56px;height:56px;border-color:rgba(255,138,58,.75)}
 #bUse{right:190px;bottom:62px;width:64px;height:64px;border-color:var(--ember)}
+#bMagQ{right:186px;bottom:136px;width:52px;height:52px;font-size:9px;border-color:rgba(255,226,122,.7)}
+#bMagE{right:110px;bottom:218px;width:52px;height:52px;font-size:9px;border-color:rgba(255,226,122,.7)}
 #bPause{left:12px;top:128px;width:calc(42px * var(--ts, 1));height:calc(42px * var(--ts, 1));border-radius:8px}
 #epiText .lead{margin:0 0 12px}
 

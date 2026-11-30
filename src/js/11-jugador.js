@@ -8,8 +8,9 @@ import { noise, sfx } from './05-audio.js';
 import { G, rc } from './07-estado.js';
 import { moveEnt, pushOutProps } from './08-colisiones.js';
 import { addText, breakCracks, burst, damageProp, explode, later, shake } from './09-efectos.js';
-import { cssSize, keys, mouse, setWantAbil, setWantDash, setWantElem, setWantSwap, setWantUse, touch,
-  wantAbil, wantDash, wantElem, wantSwap, wantUse } from './10-entrada.js';
+import { cssSize, keys, mouse, setWantAbil, setWantDash, setWantElem, setWantMagE, setWantQ, setWantSwap, setWantUse, touch,
+  wantAbil, wantDash, wantElem, wantMagE, wantQ, wantSwap, wantUse } from './10-entrada.js';
+import { MAGIAS, castMagia, cdMagia, esMagia } from './26c-magias.js';
 import { styleAttack, styleCharge } from './12-armas-con-estilo-propio.js';
 import { armorSh, interact } from './13-armadura.js';
 import { hurtEnemy } from './14-enemigos.js';
@@ -128,6 +129,9 @@ function updatePlayer(dt) {
     }
   }
 
+  // v0.72: con una magia del Nigromante la Q lanza su hechizo; sin magia, cambia de arma como siempre
+  if (wantQ) { if (esMagia(p)) { if (!G.over) castMagia(p, 'Q'); } else setWantSwap(1); }
+  setWantQ(false);
   if (wantSwap) {
     const prev = p.cur;
     p.cur = wantSwap === 'a' ? 0 : wantSwap === 'b' ? 1 : 1 - p.cur;
@@ -165,7 +169,13 @@ function updatePlayer(dt) {
   if (touch.on) bu.hidden = !it;
   if (it) bu.textContent = { chest: tr('ABRIR'), shop: tr('COMPRAR'), portal: tr('BAJAR'), altar: tr('ELEGIR'), note: tr('LEER'), totem: tr('LUCHAR'), armor: tr('EQUIPAR'), prisoner: tr('LIBERAR'), merc: tr('LIBERAR'), lever: tr('PALANCA'), gamble: tr('APOSTAR'), mirror: tr('TOCAR'), exit: tr('SALIR'), cursed: tr('PACTO'), trial: tr('ACEPTAR'), forge: tr('FORJA') }[it.kind] || tr('TOMAR');
   if (wantUse && it) interact(p, it);
-  setWantUse(false);
+  else if ((wantUse || wantMagE) && esMagia(p) && !G.over) castMagia(p, 'E');   // v0.72: la E abre lo que tengas al lado; si no hay nada, lanza el hechizo E
+  setWantUse(false); setWantMagE(false);
+  if (touch.on) {
+    const mq = $('bMagQ'), me = $('bMagE'), on = esMagia(p);
+    mq.hidden = me.hidden = !on;
+    if (on) for (const [b, k] of [[mq, 'Q'], [me, 'E']]) { const c = cdMagia(p, k); b.textContent = c > 0 ? Math.ceil(c) + ' s' : MAGIAS[p.spec][k].n.split(' ')[0].toUpperCase(); }
+  }
 
   p.inv -= dt; p.sqT = (p.sqT || 0) - dt;
   p.shT += dt;

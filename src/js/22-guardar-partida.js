@@ -3,7 +3,7 @@
 import { WEAPONS, applyW, mkW } from './03-datos-del-juego.js';
 import { selChar, setSelChar } from './04-guardado.js';
 import { G, newRun } from './07-estado.js';
-import { subLv, tl } from './26-clases.js';
+import { SPECS, SUB_UNLOCK, subLv, tl } from './26-clases.js';
 import { DAILY, buildFloor } from './31-reto-diario.js';
 function snapRun() {
   const p = G.player;
@@ -22,7 +22,8 @@ function resumeRun(s) {
   p.cur = Math.min(p.cur, p.slots.length - 1);
   G.crystals = { fire: 0, water: 0, air: 0, earth: 0, ...(s.crystals || {}) };
   p.armor = s.armor || 0;
-  p.talents = (s.talents || []).slice(); p.spec = s.spec || ''; G.daily = s.daily || ''; p.subK = s.subK || 0; p.preK = s.preK || 0; p.cu = { ...(s.cu || {}) };
+  p.talents = (s.talents || []).slice(); p.spec = SPECS[s.spec] ? s.spec : ''; G.daily = s.daily || ''; p.subK = s.subK || 0; p.preK = s.preK || 0; p.cu = { ...(s.cu || {}) };
+  if (s.spec && !SPECS[s.spec]) { p.subK = 0; p.preK = SUB_UNLOCK - 1; }   // v0.72: subclase del Nigromante que ya no existe (Liche, Segador, Brujo): se vuelve a elegir en la próxima baja
   if (p.spec === 'paladin') { const L = subLv(p); p.maxSh += Number(L >= 2) + Number(L >= 4); }
   if (tl('muro')) { p.maxSh++; p.sh++; }
   buildFloor(s.floor);

@@ -57,6 +57,7 @@ function hurtEnemy(e, dmg, ang, kb, o = {}) {
   if (e.resist) dmg = Math.max(1, Math.round(dmg * e.resist));
   // v0.70: armadura que le quitó el Grimorio (se acumula): recibe más daño (redondeo al azar para que cuente aunque sea poco)
   if (e.almaArm) { const v = dmg * (1 + e.almaArm); dmg = Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); }
+  if (e.marcaT > 0 && e.marcaK) dmg = Math.max(1, Math.round(dmg * (1 + e.marcaK)));   // v0.72: marcado por la Lanza de luz
   if (e.isBoss) {
     const raw = dmg;
     dmg = Math.max(1, Math.min(bossCap(e), Math.round(dmg * bossExposeK(e))));
@@ -249,7 +250,9 @@ function blinkAway(e, minD) {
 const ZANCADA_MOB = 55;
 
 function updateEnemy(e, dt) {
-  const p = G.player, hidden = p.shadowT > 0 || p.veilT > 0, Df = D();
+  // v0.72: cegado por el Juicio sagrado: no te ve (vaga como si estuvieras oculto)
+  e.ciegoT = (e.ciegoT || 0) - dt; e.marcaT = (e.marcaT || 0) - dt;
+  const p = G.player, hidden = p.shadowT > 0 || p.veilT > 0 || (e.ciegoT > 0 && !e.isBoss), Df = D();
   if (e.lx !== undefined) { const mx = e.x - e.lx, my = e.y - e.ly; if (mx * mx + my * my > .25) { const ta = Math.atan2(my, mx); e.face2 = e.face2 === undefined ? ta : e.face2 + clamp(angDiff(ta, e.face2), -5 * dt, 5 * dt); } }
   if (e.lx !== undefined) e.paso = (e.paso || 0) + Math.min(12, Math.hypot(e.x - e.lx, e.y - e.ly)) / ZANCADA_MOB * TAU;   // pasos según lo que de verdad avanzó
   e.lx = e.x; e.ly = e.y;
