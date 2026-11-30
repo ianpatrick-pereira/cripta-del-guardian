@@ -312,6 +312,25 @@
   "se_carambano": { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 } },
   "se_impacto":   { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 1 } },
   "se_ola":       { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "desde": 1, "cuadros": 2, "fps": 5 } },
+  // El Señor del Osario (jefe del piso 4, v0.72). Una hoja por fase, como la Reina y el Devorador:
+  //   ossuary     fase 1, el Señor;  ossuary_f2  fase 2, el Señor Quebrado;  ossuary_f3  fase 3, el Osario Viviente
+  // fila 2: herido, pose de ataque (alza el cetro) y 2 cuadros de transformación (en la fase 3, de muerte)
+  "ossuary":    { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 }, "caminar": { "fila": 1, "cuadros": 4, "fps": 6 },
+                  "herido": { "fila": 2, "cuadros": 2 }, "muerte": { "fila": 2, "desde": 2, "cuadros": 2, "fps": 1.6 } },
+  "ossuary_f2": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 5 }, "caminar": { "fila": 1, "cuadros": 4, "fps": 8 },
+                  "herido": { "fila": 2, "cuadros": 2 }, "muerte": { "fila": 2, "desde": 2, "cuadros": 2, "fps": 1.6 } },
+  "ossuary_f3": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 5 }, "caminar": { "fila": 1, "cuadros": 4, "fps": 8 },
+                  "herido": { "fila": 2, "cuadros": 2 }, "muerte": { "fila": 2, "desde": 2, "cuadros": 2, "fps": 1.5 } },
+  // Ataques del Señor del Osario (01g-ataques-de-jefe/calaveras, cadenas, carga, femures, manos):
+  //   os_calavera calavera con fuego frío (2 cuadros), os_red red de cadenas que gira, os_estela estela de la embestida,
+  //   os_femur fémur que cae, os_impacto estallido de hielo y huesos, os_circulo anillo de huesos, os_mano mano que brota
+  "os_calavera": { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2, "fps": 10 } },
+  "os_red":      { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 } },
+  "os_estela":   { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 1 } },
+  "os_femur":    { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 } },
+  "os_impacto":  { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 1 } },
+  "os_circulo":  { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 1 } },
+  "os_mano":     { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "cuadros": 1 } },
   // Ojo vigía (v0.65, IA): torreta del desafío y esbirro del Devorador. Fila 0: flota y parpadea;
   // fila 1: carga el disparo («caminar», el ojo no camina), herido y 2 de muerte (revienta en sangre)
   "eye": { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 }, "caminar": { "fila": 1, "cuadros": 1 },

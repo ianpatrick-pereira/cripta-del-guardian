@@ -5,7 +5,7 @@ import { GRID, TAU, TILE, angTo, clamp, rand } from './01-utilidades.js';
 import { BOSS_DEFS, BOSS_MOVES, ENEMIES, ROOM_OBJ, SUB_DEFS, SUB_MOVES } from './01a-registro.js';
 import { ANIM, MAPS, SPR, SPR_DEFS, animKey, drawSpr, fxLuz, luzSuelo, mobKey, sombraSuelo, walkFrame, walkKey } from './02-pixel-art.js';
 // efectos que están pegados al suelo: se dibujan con borde suave y aparecen extendiéndose
-const SUELO = new Set(['a_charco', 'g_runas', 'v_vortice', 'g_impacto']);
+const SUELO = new Set(['a_charco', 'g_runas', 'v_vortice', 'g_impacto', 'os_circulo']);
 // punto de luz redondo y difuso de un color (se guarda uno por color)
 const PUNTOS = {};
 function puntoLuz(col) {
@@ -1010,7 +1010,7 @@ function render0() {
     }
     const B = G.enemies.find(e => e.isBoss);
     // v0.65: un jefe con hoja HD no lleva el punto rojo encima: brilla suave donde tiene el ojo (solo se nota en la oscuridad)
-    if (B && BOSSES[B.kind].spr && !BOSSES[B.kind].look) luzSuelo(B.x, B.y - 12, 26, '255,40,30', .35 + .1 * Math.sin(G.time * 4));
+    if (B && BOSSES[B.kind].spr && !BOSSES[B.kind].look) luzSuelo(B.x, B.y - 12, 26, BOSSES[B.kind].ojo || '255,40,30', .35 + .1 * Math.sin(G.time * 4));
     else if (B) { ctx.fillStyle = '#ff3a2a'; ctx.beginPath(); ctx.arc(B.x, B.y, 6, 0, TAU); ctx.fill(); }
   }
   for (const it of G.pickups) if (it.kind === 'portal' && Math.random() < .3) G.parts.push({ x: it.x + rand(-20, 20), y: it.y + rand(-28, 28), vx: 0, vy: -40, life: .6, max: .6, color: '#c77dff', size: 3 });
@@ -1048,7 +1048,7 @@ function render0() {
       const key = pr.anim || pr.spr, L = fxLuz(key), ss = pr.ss || 2.3;
       sombraSuelo(pr.x, pr.y + 14, 3 + ss * 2, .22);
       if (L && L[2]) luzSuelo(pr.x, pr.y + 10, ss * 16, L[0], L[2] * .3);
-      if (pr.anim) drawSpr(animKey(pr.anim, 'reposo', G.time + pr.x * .01), pr.x, pr.y, ss, { rot: Math.atan2(pr.vy, pr.vx) + (pr.rotOff || 0), luz: L ? L[1] : 0 });
+      if (pr.anim) drawSpr(animKey(pr.anim, 'reposo', G.time + pr.x * .01), pr.x, pr.y, ss, { rot: pr.gira ? G.time * pr.gira : Math.atan2(pr.vy, pr.vx) + (pr.rotOff || 0), luz: L ? L[1] : 0 });
       else drawSpr(pr.spr, pr.x, pr.y, ss, { rot: Math.atan2(pr.vy, pr.vx) + Math.PI / 4 });
       continue;
     }

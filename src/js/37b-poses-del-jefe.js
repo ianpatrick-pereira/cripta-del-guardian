@@ -137,7 +137,7 @@ function cuadroJefe(e, spr, P, ph2, antes = spr) {
     // el Devorador (poseAtq) solo abre el ojo al preparar y lanzar la Mirada Ardiente (si dispara de lado: el rayo
     // de su pose apunta a un costado) y el Agujero Negro
     const pa = BOSSES[e.kind].poseAtq;
-    if ((e.st === 'prep' && (!pa || pa.includes(e.next)) && (e.next !== 'mirada' || deLado(e))) || (e.st === 'mirada' && deLado(e)) || e.st === 'agujero' || ((e.st === 'red' || e.st === 'crias') && e.timer < .45) || e.st === 'hilos' || (e.st === 'veneno' && e.timer < .8) || (e.st === 'web' && e.timer < .5)) return H.cuadros[1];
+    if ((e.st === 'prep' && (!pa || pa.includes(e.next)) && (e.next !== 'mirada' || deLado(e))) || (e.st === 'mirada' && deLado(e)) || e.st === 'agujero' || ((e.st === 'red' || e.st === 'crias') && e.timer < .45) || e.st === 'hilos' || (e.st === 'veneno' && e.timer < .8) || (e.st === 'web' && e.timer < .5) || (e.st === 'calaveras' && e.timer < .5 + e.k * .42) || (e.st === 'femures' && e.timer < .6) || (e.st === 'manos' && e.timer < .7)) return H.cuadros[1];
   }
   const atq = (n, rapido = 6) => {
     const [anim, a, b] = ATQ[n], c = A[anim].cuadros;
