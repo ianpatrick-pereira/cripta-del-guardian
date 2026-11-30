@@ -64,6 +64,7 @@ function hurtEnemy(e, dmg, ang, kb, o = {}) {
     if (!(e.exposeT > 0) && raw > dmg * 1.6 && !(e.guardTxt > G.time)) { e.guardTxt = G.time + 1.2; addText(e.x, e.y - e.r - 26, tr('En guardia'), '#9d95ab', 11); }
   }
   e.hp -= dmg; e.flash = .1; e.hitT = .14;
+  if (e.mmT > 0) e.mmAcc = (e.mmAcc || 0) + dmg;   // v0.73: Marca de muerte del Asesino: guarda el daño
   // golpe fuerte (crítico, cargado, habilidad): micropausa y el enemigo se frena un instante
   const heavy = crit || kb >= 300 || o.cls;
   if (heavy && !o.explosion) G.hitstop = Math.max(G.hitstop, crit ? .045 : .03);

@@ -45,7 +45,7 @@ function nearestInteract(p) {
 }
 const dmgMul = () => (1 + .2 * rc('piedra')) * (pact('fragile') ? 1.4 : 1) * (G.player && G.player.earthT > 0 ? 1 + (G.player.earthK || .35) : 1) * (G.player && G.player.spec ? 1 + .08 * (subLv(G.player) - 1) : 1);
 /** segundos que tarda en recargarse una esquiva */
-const dashEspera = p => .85 * (rc('reloj') ? .6 : 1) * (1 - (p.slots[p.cur].dodge || 0)) * (subIs('shade') ? 1 - .06 * subLv(p) : 1);
+const dashEspera = p => .85 * (rc('reloj') ? .6 : 1) * (1 - (p.slots[p.cur].dodge || 0));
 // v0.69: el Asesino tiene 35 % de crítico (los demás, 10 %)
 const critChance = () => G.player.shadowT > 0 ? 1 : ((G.player.char === 'rogue' ? .35 : .1) + .15 * rc('ojo') + (tl('ojo2') ? .15 : 0)) * (pact('glass') ? 2 : 1);
 const maxEnergy = p => p.maxEn + 40 * rc('bateria');
@@ -87,7 +87,7 @@ function updatePlayer(dt) {
     if (rc('polvora')) { const bx = p.x, by = p.y; G.parts.push({ x: bx, y: by, vx: 0, vy: 0, life: .8, max: .8, color: '#2a2433', size: 10 }); later(.8, () => explode(bx, by, 70, 8, true)); }
   }
   setWantDash(false);
-  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (subIs('shade') ? .04 * subLv(p) : 0)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
+  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (p.njVelT > 0 ? p.njVelK || 0 : 0)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
   if (p.dashT > 0) {
     p.dashT -= dt;
     const dsp = p.lunge ? 720 : p.blink ? 1150 : 560;

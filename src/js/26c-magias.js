@@ -18,6 +18,7 @@ import { nearestEnemy } from './11-jugador.js';
 import { summonBones } from './12-armas-con-estilo-propio.js';
 import { hurtEnemy } from './14-enemigos.js';
 import { bestDmg, subLv } from './26-clases.js';
+import { NINJA, NJ_COL, castNinja, drawNinja, drawNinjaSuelo, updateNinja } from './26b-ninja.js';
 
 // nombre, recarga y descripción de los hechizos extra (Q y E); el principal (F) está en SPECS (26-clases.js)
 const MAGIAS = {
@@ -32,7 +33,8 @@ const MAGIAS = {
   tierra: {
     Q: { n: tr('Muro de hueso y piedra'), cd: 9, d: tr('Levantas un muro delante de ti que para los disparos enemigos unos segundos.') },
     E: { n: tr('Raíces del osario'), cd: 11, d: tr('Raíces y huesos brotan donde apuntas y atrapan a los enemigos sin dejarlos moverse.') }
-  }
+  },
+  ...NINJA   // v0.73: las sendas del Asesino usan el mismo sistema (F/Q/E, 26b-ninja.js)
 };
 // daño base de las magias (Patrick): un poco más que un arma de 4★ (bastón a 1 golpe cada 0,4 s, ×3,1 de la 4.ª estrella, +15 %),
 // sin importar qué arma lleves; si tu arma es aún más fuerte (5★, forjada), usa la del arma
@@ -72,7 +74,8 @@ function castMagia(p, k) {
   if (k !== 'F' && cdMagia(p, k) > 0) return false;
   const m = p.spec, L = subLv(p), base = dmgMagia(p), S = M();
   let ok = true;
-  if (m === 'luz') {
+  if (NINJA[m]) ok = castNinja(p, k, L);
+  else if (m === 'luz') {
     if (k === 'F') {   // Juicio sagrado: una columna (3 en Nv5) cae donde apuntas, daña mucho y ciega
       const c = puntoApunta(p, 300), pts = [c];
       if (L >= 5) for (let i = 0; i < 2; i++) { const a = rand(0, TAU); pts.push({ x: c.x + Math.cos(a) * 75, y: c.y + Math.sin(a) * 75, d: 0 }); }
@@ -130,7 +133,7 @@ function castMagia(p, k) {
     }
   } else ok = false;
   if (ok && k !== 'F') { p.mcd = p.mcd || {}; p.mcd[k] = MAGIAS[m][k].cd; }
-  if (ok && k !== 'F') pulso(p.x, p.y, { luz: '#ffe08a', sombra: '#b07aff', tierra: '#d09a60' }[m] || '#ece4cf', k === 'F' ? 52 : 38);   // v0.71: onda al lanzar
+  if (ok && k !== 'F') pulso(p.x, p.y, { luz: '#ffe08a', sombra: '#b07aff', tierra: '#d09a60', ...NJ_COL }[m] || '#ece4cf', k === 'F' ? 52 : 38);   // v0.71: onda al lanzar
   return ok;
 }
 function plagar(e, t, dmg) {
@@ -151,6 +154,7 @@ function plagaMuerte(p, e) {
 function updateMagias(dt) {
   const p = G.player;
   if (p && p.mcd) for (const k in p.mcd) p.mcd[k] -= dt;
+  updateNinja(dt);
   if (!G.magia) return;
   const S = G.magia;
   for (const C of S.cols) {
@@ -233,6 +237,7 @@ function updateMagias(dt) {
 
 // lo que va en el suelo (debajo de los personajes)
 function drawMagiasSuelo() {
+  drawNinjaSuelo();
   if (!G.magia) return;
   const S = G.magia;
   for (const Z of S.zonas) {
@@ -271,6 +276,7 @@ function drawMagiasSuelo() {
 }
 // lo que va por encima (columnas de luz, rayos, muros)
 function drawMagias() {
+  drawNinja();
   if (!G.magia) return;
   const S = G.magia, p = G.player;
   for (const W of S.muros) {

@@ -77,15 +77,16 @@ const SPECS = {
   ranger:    { cls: 'archer', n: tr('Explorador'),    c: '#6cc46a', d: tr('Cadencia y movimiento.'), abil: tr('Lluvia de flechas'), cd: 10,
                abilDesc: tr('Oleadas de flechas en todas direcciones.'),
                grow: tr('+4 % de cadencia y +10 % de Concentración por nivel; una oleada más por nivel.') },
-  shade:     { cls: 'rogue',  n: tr('Danzante'),      c: '#bb7cf0', d: tr('Velocidad.'), abil: tr('Danza de sombras'), cd: 12,
-               abilDesc: tr('Saltas a la espalda de varios enemigos cercanos y los apuñalas.'),
-               grow: tr('+4 % de velocidad y esquiva −6 % por nivel; la Danza alcanza a un enemigo más por nivel.') },
-  poisoner:  { cls: 'rogue',  n: tr('Envenenador'),   c: '#9be05a', d: tr('Veneno.'), abil: tr('Nube tóxica'), cd: 11,
-               abilDesc: tr('Lanza una nube venenosa que daña y ralentiza.'),
-               grow: tr('todos tus golpes envenenan y el veneno pega más por nivel; la nube es más grande y dura más.') },
-  ghost:     { cls: 'rogue',  n: tr('Espectro'),      c: '#8a84a0', d: tr('Invisibilidad.'), abil: tr('Sombra'), cd: 12,
-               abilDesc: tr('Invisible, más rápido y todo golpe es crítico.'),
-               grow: tr('el parpadeo te oculta más tiempo; golpear invisible hace más daño por nivel; la Sombra dura más.') },
+  // v0.73: las tres sendas del Asesino; la F es la técnica principal, Q y E las extra (26b-ninja.js). Viento: idea de Patrick
+  viento:    { cls: 'rogue',  n: tr('Senda del Viento'),   c: '#d8f0ff', d: tr('Katana y velocidad.'), abil: tr('Corte divino'), cd: 11, magia: true,
+               abilDesc: tr('Un corte sale de tu katana, crece hasta hacerse enorme y cruza la sala atravesando a todos. Q: Corredor fantasma. E: Los mil cortes.'),
+               grow: tr('las tres técnicas pegan más (hasta ×1,8 en Nv5); el corredor dura más y acumula más cortes; Nv5: dos cortes divinos.') },
+  umbra:     { cls: 'rogue',  n: tr('Senda de las Sombras'), c: '#8a6ab8', d: tr('Sigilo y engaño.'), abil: tr('Clones de sombra'), cd: 12, magia: true,
+               abilDesc: tr('Aparecen 2 clones de sombra que persiguen a los enemigos y los apuñalan por la espalda. Q: Bomba de humo. E: Marca de muerte.'),
+               grow: tr('los clones duran más y pegan más (3 en Nv5); el humo es más grande; la marca devuelve más daño.') },
+  llama:     { cls: 'rogue',  n: tr('Senda del Fuego'),    c: '#ff8a3a', d: tr('Técnicas explosivas.'), abil: tr('Dragón de fuego'), cd: 10, magia: true,
+               abilDesc: tr('Una llamarada en cono que quema a los enemigos y deja fuego en el suelo. Q: Kunai explosivo. E: Anillo de llamas.'),
+               grow: tr('el fuego llega más lejos y quema más; la explosión del kunai y el anillo son más grandes.') },
   // v0.72: las tres magias del Nigromante; la F es el hechizo principal, Q y E los extra (26c-magias.js)
   luz:       { cls: 'necro',  n: tr('Magia de Luz'),    c: '#ffe27a', d: tr('Dañar y proteger.'), abil: tr('Juicio sagrado'), cd: 12, magia: true,
                abilDesc: tr('Una columna de luz cae donde apuntas, hace mucho daño y deja ciegos a los enemigos 2 s. Q: Lanza de luz. E: Santuario.'),
@@ -181,27 +182,8 @@ function specAbility(p) {
       }
       sfx(700, .08, 'triangle', .04, -300);
     });
-  } else if (sp === 'shade') {
-    const tg = G.enemies.filter(e => !e.dead && !e.air && dist(e, p) < 340).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 2 + L);
-    if (!tg.length) { p.abilCd = 1; addText(p.x, p.y - 26, tr('No hay nadie cerca'), '#9d95ab', 12); return; }
-    p.inv = Math.max(p.inv, tg.length * .14 + .3); p.veilT = Math.max(p.veilT, tg.length * .14 + .4);
-    tg.forEach((e, i) => later(i * .14, () => {
-      if (e.dead || G.over) return;
-      const f = e.face2 ?? angTo(p, e), bx = e.x - Math.cos(f) * (e.r + 14), by = e.y - Math.sin(f) * (e.r + 14);
-      burst(p.x, p.y, '#3a3348', 8, 120, 4);
-      if (!solidAt(Math.floor(bx / TILE), Math.floor(by / TILE))) { p.x = bx; p.y = by; }
-      p.aim = angTo(p, e);
-      hurtEnemy(e, Math.round(base * 3), angTo(p, e), 200, { cls: true, src: w, back: true, melee: true });
-      sfx(700, .06, 'sawtooth', .04, -500);
-    }));
-  } else if (sp === 'poisoner') {
-    const t = nearestEnemy(p, 320), x = t ? t.x : p.x + Math.cos(p.aim) * 160, y = t ? t.y : p.y + Math.sin(p.aim) * 160;
-    C.clouds.push({ x, y, r: 80 + 8 * L, t: 4 + L, max: 4 + L, tick: 0, dmg: Math.max(1, Math.round(base * (.4 + .05 * L))) });
-    sfx(160, .5, 'sine', .05, -60); noise(.4, .04, 600);
-  } else if (sp === 'ghost') {
-    p.shadowT = 2 + .5 * L; sfx(200, .5, 'sine', .05, -120); burst(p.x, p.y, '#3a3348', 20, 140, 5);
   } else if (SPECS[sp] && SPECS[sp].magia) {
-    castMagia(p, 'F');   // v0.72: Juicio sagrado, Plaga de sombras o Terremoto
+    castMagia(p, 'F');   // v0.72: Juicio sagrado, Plaga de sombras o Terremoto; v0.73: técnicas del Asesino
   }
 }
 // cada baja hace crecer la subclase
@@ -232,7 +214,7 @@ function classDash(p) {
     G.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 4, dmg: Math.max(1, Math.round(bestDmg(p) * .5)), owner: 'player', kind: 'arrow', pierce: 0, hit: new Set(), life: .7, color: '#e3a24a' });
   }
   if (p.char === 'rogue') {
-    p.veilT = Math.max(p.veilT, (tl('sombra') ? 1.2 : .45) + .1 * cu('r_veil') + (subIs('ghost') ? .15 * subLv(p) : 0));
+    p.veilT = Math.max(p.veilT, (tl('sombra') ? 1.2 : .45) + .1 * cu('r_veil'));
     burst(p.x, p.y, '#3a3348', 12, 130, 4);
     if (tl('punales')) for (let i = 0; i < 6; i++) {
       const a = i * TAU / 6;
@@ -292,8 +274,6 @@ function classHit(e, dmg, ang, o) {
   const SL = subLv(p);
   if (subIs('berserker')) k *= 1 + .05 * SL;
   if (subIs('sniper') && !o.melee && dist(p, e) > 200) k *= 1 + .06 * SL;
-  if (subIs('ghost') && (p.veilT > 0 || p.shadowT > 0)) k *= 1.3 + .1 * SL;
-  if (subIs('poisoner')) { e.poison = 3; e.pdmg = Math.max(e.pdmg || 1, Math.round(bestDmg(p) * (.15 + .05 * SL))); }
   if (p.char === 'necro' && o.src && o.src.type === 'staff') {
     if (tl('gelido') && !e.isBoss) e.slowT = Math.max(e.slowT || 0, .8);
     if (tl('umbral') && p.hp <= 2) k *= 1.3;
@@ -302,7 +282,7 @@ function classHit(e, dmg, ang, o) {
   if (p.char === 'archer' && tl('cazador') && !o.melee && dist(p, e) > 200) k *= 1.3;
   if (p.char === 'archer' && rc('mira') && !o.melee && dist(p, e) > 200) k *= 1 + .25 * rc('mira');
   const bw = o.src && o.src.back ? o.src.back : 0, fc = e.type === 'warden' ? e.face : e.face2;
-  const behind = o.back || (fc !== undefined && Math.abs(angDiff(ang, fc)) < 1.15);
+  const behind = o.back || (p.humoIn && o.melee) || (!o.tecnica && fc !== undefined && Math.abs(angDiff(ang, fc)) < 1.15);
   if (p.char !== 'rogue' && bw && behind) k *= 1 + bw * .5;
   if (p.char === 'rogue') {
     if (behind) {
