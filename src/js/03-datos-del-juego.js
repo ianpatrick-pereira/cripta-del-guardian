@@ -243,4 +243,4 @@ for (const id of bossList()) BOSSES[id] = BOSS_DEFS[id].datos;
 // Otros módulos no pueden reasignar estas variables directamente (un import es de solo lectura): usan estas funciones.
 function setCUR_CHAR(v) { return (CUR_CHAR = v); }
 
-export { relicFor, wPower, applyW, BOSSES, BOTIN, CHARS, chgName, circ, CIRC_MAX, CIRCLES, circMod, cu, CUR_CHAR, D, DIFFS, ENEMY, FLOORS, mkW, OLEADAS, potMul, RARITY, RELICS, rollStars, rollWeapon, RORDER, setCUR_CHAR, skinOf, SKINS, STAR_MUL, START_COST, starterW, UPG, W, WEAPONS, weaponStats };
+export { REF_DPS, relicFor, wPower, applyW, BOSSES, BOTIN, CHARS, chgName, circ, CIRC_MAX, CIRCLES, circMod, cu, CUR_CHAR, D, DIFFS, ENEMY, FLOORS, mkW, OLEADAS, potMul, RARITY, RELICS, rollStars, rollWeapon, RORDER, setCUR_CHAR, skinOf, SKINS, STAR_MUL, START_COST, starterW, UPG, W, WEAPONS, weaponStats };

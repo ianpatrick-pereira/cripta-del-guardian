@@ -30,7 +30,7 @@ defWeapon('grimorio', {
   orden: 52,
   datos: { name: tr('Grimorio de almas'), type: 'staff', style: 'grimorio', shape: 'book', gem: '#c9a8ff', rarity: 'rare', dmg: 4, cd: .6, speed: 0, pierce: 0, shots: 2, en: 3, chg: 'grimorio', chgEn: 25 },
   familia: 'necro',
-  potencia: .8,
+  potencia: .96,   // 2026-11-30 (Patrick): +20 % (medía 0,95× la mediana)
   estilo: {
     d: tr('arranca el alma a 2 enemigos: los frena, pegan un 25 % menos y pierden armadura; guarda hasta 10 almas; R las lanza en un alma gigante'),
     esp: { n: tr('Hambre de almas'), d: tr('+10 % de alcance por nivel') },

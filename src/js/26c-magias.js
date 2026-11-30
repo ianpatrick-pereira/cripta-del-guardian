@@ -9,6 +9,7 @@ import { ctx } from './00-inicio.js';
 import { TAU, TILE, angTo, clamp, dist, rand } from './01-utilidades.js';
 import { ANIM, animKey, drawSpr } from './02-pixel-art.js';
 import { noise, sfx } from './05-audio.js';
+import { REF_DPS, STAR_MUL } from './03-datos-del-juego.js';
 import { G } from './07-estado.js';
 import { hitsWall, solidAt } from './08-colisiones.js';
 import { addText, burst, shake } from './09-efectos.js';
@@ -32,6 +33,10 @@ const MAGIAS = {
     E: { n: tr('Raíces del osario'), cd: 11, d: tr('Raíces y huesos brotan donde apuntas y atrapan a los enemigos sin dejarlos moverse.') }
   }
 };
+// daño base de las magias (Patrick): un poco más que un arma de 4★ (bastón a 1 golpe cada 0,4 s, ×3,1 de la 4.ª estrella, +15 %),
+// sin importar qué arma lleves; si tu arma es aún más fuerte (5★, forjada), usa la del arma
+const BASE_MAGIA = REF_DPS.staff * .4 * STAR_MUL[3] * 1.15;
+const dmgMagia = p => Math.max(BASE_MAGIA, bestDmg(p));
 const esMagia = p => !!(p && p.spec && MAGIAS[p.spec]);
 const M = () => G.magia || (G.magia = { cols: [], rayos: [], zonas: [], drenes: [], grietas: [], muros: [] });
 const cdMagia = (p, k) => (p.mcd && p.mcd[k]) || 0;
@@ -56,7 +61,7 @@ const vivos = () => G.enemies.filter(e => !e.dead && !e.air);
 function castMagia(p, k) {
   if (!esMagia(p)) return false;
   if (k !== 'F' && cdMagia(p, k) > 0) return false;
-  const m = p.spec, L = subLv(p), base = bestDmg(p), S = M();
+  const m = p.spec, L = subLv(p), base = dmgMagia(p), S = M();
   let ok = true;
   if (m === 'luz') {
     if (k === 'F') {   // Juicio sagrado: una columna (3 en Nv5) cae donde apuntas, daña mucho y ciega
@@ -126,7 +131,7 @@ function plagaMuerte(p, e) {
   if (!(e.plagaT > 0) || !esMagia(p) || p.spec !== 'sombra' || e.isBoss) return;
   const w = p.slots[p.cur]; if (!w) return;
   if ((G.allies || []).filter(A => A.plaga).length >= 3 + Math.floor(subLv(p) / 2)) return;
-  summonBones(p, w, false, Math.max(2, Math.round(bestDmg(p) * (.8 + .1 * subLv(p)))));
+  summonBones(p, w, false, Math.max(2, Math.round(dmgMagia(p) * (.8 + .1 * subLv(p)))));
   const A = G.allies[G.allies.length - 1];
   if (A) { A.x = e.x; A.y = e.y; A.t = 5 + .5 * subLv(p); A.plaga = true; }
   burst(e.x, e.y, '#7a3ab8', 10, 100);
