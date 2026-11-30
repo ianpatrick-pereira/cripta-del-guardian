@@ -88,7 +88,7 @@ function updatePlayer(dt) {
     if (rc('polvora')) { const bx = p.x, by = p.y; G.parts.push({ x: bx, y: by, vx: 0, vy: 0, life: .8, max: .8, color: '#2a2433', size: 10 }); later(.8, () => explode(bx, by, 70, 8, true)); }
   }
   setWantDash(false);
-  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (p.njVelT > 0 ? p.njVelK || 0 : 0)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
+  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (p.njVelT > 0 ? p.njVelK || 0 : 0) + (p.rageT > 0 && p.spec === 'furia' ? .2 : 0)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
   if (p.dashT > 0) {
     p.dashT -= dt;
     const dsp = p.lunge ? 720 : p.blink ? 1150 : 560;

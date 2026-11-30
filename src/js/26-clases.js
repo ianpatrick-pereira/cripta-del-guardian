@@ -1,4 +1,5 @@
 // ================= Clases: mecánicas, talentos y especialización =================
+import { bajaCaballero } from './25b-caballero.js';
 import { enBandera } from './26a-arquera.js';
 import { drawLinternaHD, pulsoLinterna } from './37g-baculo-hd.js';
 import { tr } from './00b-textos.js';
@@ -60,15 +61,16 @@ const TALENTS = {
 };
 // subclases: se eligen al entrar a la cripta y suben de nivel (Nv1 a Nv5) con cada enemigo que matas
 const SPECS = {
-  paladin:   { cls: 'knight', n: tr('Paladín'),       c: '#ffe27a', d: tr('Protección y curación.'), abil: tr('Juicio'), cd: 15,
-               abilDesc: tr('Te cura, te vuelve invulnerable 1,5 s y un anillo sagrado daña y empuja a todo lo cercano.'),
-               grow: tr('el anillo es más grande y cura más; +1 escudo máximo en Nv2 y Nv4; te curas 1 cada pocas bajas.') },
-  berserker: { cls: 'knight', n: tr('Berserker'),     c: '#d4474b', d: tr('Fuerza bruta.'), abil: tr('Furia'), cd: 16,
-               abilDesc: tr('Unos segundos con más daño, +20 % de velocidad y ataques un 30 % más rápidos.'),
-               grow: tr('+5 % de daño por nivel; la Furia dura más y pega más; desde Nv3 cada baja en Furia te cura.') },
-  guardian:  { cls: 'knight', n: tr('Guardián'),      c: '#8fb7d9', d: tr('Defensa y contraataque.'), abil: tr('Baluarte'), cd: 14,
-               abilDesc: tr('Invulnerable unos segundos; las balas que te tocan rebotan.'),
-               grow: tr('el Desvío se recarga antes y su contraataque pega más; el Baluarte dura más.') },
+  // v0.75: las tres sendas del Caballero (25b-caballero.js); la F es la técnica principal, Q y E las extra
+  bastion:   { cls: 'knight', n: tr('Senda del Bastión'), c: '#8fb7d9', d: tr('Defensa.'), abil: tr('Muralla de escudos'), cd: 13, magia: true,
+               abilDesc: tr('Una cúpula de escudos te rodea: eres invulnerable, las balas rebotan y al terminar empuja a los enemigos. Q: Embestida con escudo. E: Provocar.'),
+               grow: tr('las tres técnicas pegan más (hasta ×1,8 en Nv5); la cúpula y Provocar duran más; la embestida aturde más tiempo.') },
+  furia:     { cls: 'knight', n: tr('Senda del Berserker'), c: '#d4474b', d: tr('Furia.'), abil: tr('Furia sangrienta'), cd: 13, magia: true,
+               abilDesc: tr('Unos segundos con mucho más daño, ataques más rápidos y +20 % de velocidad; las bajas te curan. Q: Torbellino. E: Salto devastador.'),
+               grow: tr('la furia dura más y pega más (en Nv5 cada baja cura); el torbellino es más grande; el salto pega más.') },
+  campeon:   { cls: 'knight', n: tr('Senda del Campeón'), c: '#ffd27a', d: tr('Duelo con espada.'), abil: tr('Tajo del verdugo'), cd: 10, magia: true,
+               abilDesc: tr('Un golpe enorme en arco delante de ti: los enemigos con menos del 25 % de vida mueren en el acto y a los jefes les hace el triple. Q: Contraataque perfecto. E: Desafío.'),
+               grow: tr('las tres técnicas pegan más (hasta ×1,8 en Nv5); el tajo llega más lejos; el duelo potencia más.') },
   // v0.74: las tres sendas de la Arquera (26a-arquera.js); la F es la técnica principal, Q y E las extra
   tiradora:  { cls: 'archer', n: tr('Senda de la Tiradora'), c: '#ffd27a', d: tr('Golpes únicos enormes.'), abil: tr('Disparo perforante'), cd: 11, magia: true,
                abilDesc: tr('Apuntas medio segundo y disparas un tiro que cruza la sala, atraviesa paredes finas y a todos los enemigos; pega más cuanto más lejos. Q: Ojo de halcón. E: Tiro a la cabeza.'),
@@ -143,21 +145,7 @@ function setSpec(id) {
 
 function specAbility(p) {
   const sp = p.spec, w = p.slots[p.cur], base = bestDmg(p), C = CLS(), L = subLv(p);
-  if (sp === 'paladin') {
-    const R = 130 + 15 * L, heal = 1 + Math.floor(L / 2);
-    p.hp = Math.min(p.maxHp, p.hp + heal); p.inv = Math.max(p.inv, 1.5);
-    addText(p.x, p.y - 30, tr`+${heal} vida`, '#6cc46a', 13);
-    for (const e of G.enemies) if (!e.dead && !e.air && dist(e, p) < R + e.r) hurtEnemy(e, Math.round(base * (2.5 + .5 * L)), angTo(p, e), 420, { cls: true, explosion: true });
-    G.proj = G.proj.filter(pr => pr.owner === 'player' || dist(pr, p) > R);
-    C.fx.push({ ring: true, x: p.x, y: p.y, r: R, t: .45, max: .45, c: '#ffe27a' });
-    shake(8); sfx(600, .5, 'triangle', .06, 500);
-  } else if (sp === 'berserker') {
-    p.rageT = 4 + L; p.rageMul = 1.4 + .08 * L; addText(p.x, p.y - 30, tr('¡Furia!'), '#d4474b', 15); shake(6);
-    burst(p.x, p.y, '#d4474b', 24, 200); sfx(90, .5, 'sawtooth', .06, 60);
-  } else if (sp === 'guardian') {
-    const t = 2 + .5 * L;
-    p.bulwarkT = t; p.inv = Math.max(p.inv, t); sfx(300, .4, 'triangle', .06, 300); burst(p.x, p.y, '#8fb7d9', 18, 160);
-  } else if (SPECS[sp] && SPECS[sp].magia) {
+  if (SPECS[sp] && SPECS[sp].magia) {
     castMagia(p, 'F');   // v0.72: Juicio sagrado, Plaga de sombras o Terremoto; v0.73: técnicas del Asesino
   }
 }
@@ -175,10 +163,7 @@ function subKill(p, e) {
     p.maxHp += 1; p.hp = Math.min(p.maxHp, p.hp + 1);
     showBanner(tr`${S.n} Nv${L}`, S.c, tr`+1 vida máxima · +8 % de daño · ${S.abil} más fuerte`);
     burst(p.x, p.y, S.c, 26, 200); sfx(520, .2, 'triangle', .05, 400);
-    if (p.spec === 'paladin' && (L === 2 || L === 4)) { p.maxSh++; p.sh++; }
   }
-  if (p.spec === 'paladin' && L >= 2 && p.subK % (16 - 2 * L) === 0 && p.hp < p.maxHp) { p.hp++; addText(p.x, p.y - 22, '+1', '#ffe27a'); }
-  if (p.spec === 'berserker' && L >= 3 && p.rageT > 0 && p.hp < p.maxHp) { p.hp++; addText(p.x, p.y - 22, '+1', '#d4474b'); }
 }
 // esquiva propia de cada clase
 function classDash(p) {
@@ -219,9 +204,9 @@ function focusShot(p, w) {
 }
 // Desvío del Caballero: el golpe se anula y contraataca
 function parry(p) {
-  const big = tl('contra'), R = big ? 130 : 80, dmg = Math.max(2, Math.round(bestDmg(p) * (big ? 2.5 : 1.5) * (subIs('guardian') ? 1 + .15 * subLv(p) : 1)));
+  const big = tl('contra'), R = big ? 130 : 80, dmg = Math.max(2, Math.round(bestDmg(p) * (big ? 2.5 : 1.5)));
   dareCount('parry');
-  p.parryCd = Math.max(.5, (tl('egida') ? 1 : 2.5) - .3 * cu('k_parry') - (subIs('guardian') ? .2 * subLv(p) : 0)) * (rc('broquel') ? .6 : 1); p.parryT = 0; p.inv = .35;
+  p.parryCd = Math.max(.5, (tl('egida') ? 1 : 2.5) - .3 * cu('k_parry')) * (rc('broquel') ? .6 : 1); p.parryT = 0; p.inv = .35;
   for (const e of G.enemies) if (!e.dead && !e.air && dist(e, p) < R + e.r) { hurtEnemy(e, dmg, angTo(p, e), 380, { cls: true, melee: true }); if (big && !e.isBoss) e.slowT = Math.max(e.slowT || 0, 1.2); }
   for (const pr of G.proj) if (pr.owner === 'enemy' && dist(pr, p) < R) reflect(pr, angTo(p, pr), dmg);
   CLS().fx.push({ ring: true, x: p.x, y: p.y, r: R, t: .3, max: .3, c: '#ffd27a' });
@@ -246,7 +231,7 @@ function classHit(e, dmg, ang, o) {
   if (p.revenge && o.melee) { k *= (tl('furia') ? 2 : 1.5) + .1 * cu('k_bash') + .5 * rc('guantelete'); if (!p.revUsed) addText(e.x, e.y - e.r - 20, tr('Represalia'), '#d4474b', 11); p.revUsed = true; }
   if (p.rageT > 0) k *= p.rageMul || 1.6;
   const SL = subLv(p);
-  if (subIs('berserker')) k *= 1 + .05 * SL;
+  if (p.duelo === e) k *= p.dueloK || 1.6;   // v0.75: Desafío del Caballero
   if (enBandera(p)) k *= G.arquera.bandera.k;   // v0.74: Estandarte de guerra
   if (p.char === 'necro' && o.src && o.src.type === 'staff') {
     if (tl('gelido') && !e.isBoss) e.slowT = Math.max(e.slowT || 0, .8);
@@ -276,6 +261,7 @@ function classKill(e, src) {
   const p = G.player;
   subKill(p, e);
   plagaMuerte(p, e);
+  bajaCaballero(p, e, subLv(p));
   if (p.char === 'archer' && dist(p, e) > 200) dareCount('far');
   if (src && src.veil) { p.veilT = Math.max(p.veilT, src.veil); burst(p.x, p.y, '#3a3348', 6, 90, 4); }
   if (p.char === 'rogue') {

@@ -47,7 +47,7 @@ const ICONO = {
   'upg:hp': 'corazon', 'upg:coin': 'moneda', 'upg:en': 'rayo', 'upg:k_parry': 'escudo', 'upg:k_bash': 'puno',
   'upg:a_focus': 'ojo', 'upg:a_gold': 'flecha', 'upg:r_back': 'espada', 'upg:r_veil': 'humo', 'upg:n_alma': 'calavera', 'upg:n_nova': 'copo',
   'abil:knight': 'escudo', 'abil:archer': 'flecha', 'abil:rogue': 'capa', 'abil:necro': 'calavera',
-  'spec:paladin': 'cruz', 'spec:berserker': 'llama', 'spec:guardian': 'escudo', 'spec:tiradora': 'mira', 'spec:ingeniera': 'trampa',
+  'spec:bastion': 'escudo', 'spec:furia': 'llama', 'spec:campeon': 'espada', 'spec:tiradora': 'mira', 'spec:ingeniera': 'trampa',
   'spec:capitana': 'bandera', 'spec:viento': 'bota', 'spec:umbra': 'capa', 'spec:llama': 'llama', 'spec:luz': 'estrella', 'spec:sombra': 'humo', 'spec:tierra': 'espinas',
   'pet:owl': 'buho', 'pet:wolf': 'lobo', 'pet:fairy': 'estrella',
   // pactos

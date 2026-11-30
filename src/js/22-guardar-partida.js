@@ -24,7 +24,6 @@ function resumeRun(s) {
   p.armor = s.armor || 0;
   p.talents = (s.talents || []).slice(); p.spec = SPECS[s.spec] ? s.spec : ''; G.daily = s.daily || ''; p.subK = s.subK || 0; p.preK = s.preK || 0; p.cu = { ...(s.cu || {}) };
   if (s.spec && !SPECS[s.spec]) { p.subK = 0; p.preK = SUB_UNLOCK - 1; }   // v0.72: subclase del Nigromante que ya no existe (Liche, Segador, Brujo): se vuelve a elegir en la próxima baja
-  if (p.spec === 'paladin') { const L = subLv(p); p.maxSh += Number(L >= 2) + Number(L >= 4); }
   if (tl('muro')) { p.maxSh++; p.sh++; }
   buildFloor(s.floor);
 }

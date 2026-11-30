@@ -119,6 +119,7 @@ function empuje(p) {
   if (p.swing && p.swing.dur > 0) { const k = Math.sin(Math.min(1, p.swing.t / p.swing.dur) * Math.PI) * 3; dx += Math.cos(p.swing.a) * k; dy += Math.sin(p.swing.a) * k * .6; }
   const R = G.pul && G.pul.retro, e = R ? G.time - R.t0 : 9;
   if (e >= 0 && e < .1) { const k = (1 - e / .1) * 2; dx -= Math.cos(R.a) * k; dy -= Math.sin(R.a) * k * .6; }
+  dy -= p.saltoH || 0;   // v0.75: Salto devastador del Caballero
   return { dx, dy };
 }
 
