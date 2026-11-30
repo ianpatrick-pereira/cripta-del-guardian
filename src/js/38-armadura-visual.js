@@ -74,7 +74,7 @@ import { arcoEnMano, arcoKey, drawArco, drawFlecha, tiroCuadro } from './37e-arc
 import { drawHoz, kusaCuadro, kusaKey, kusaMano } from './37f-kusarigama-hd.js';
 import { baculoKey, baculoMano, drawBaculo, drawBarreraHD, drawCorazonGris } from './37g-baculo-hd.js';
 import { drawAgujeros } from './37h-vacio.js';
-import { drawOndas, escalaTexto, pulidoJugador } from './37i-pulido.js';
+import { drawOndas, empuje, escalaTexto, estelaProy, pulidoJugador } from './37i-pulido.js';
 import { drawMagiasSuelo, hudMagias } from './26c-magias.js';
 import { drawZonasAire, drawZonasSuelo } from './16b-zonas-de-jefe.js';
 import { SPECS, SUB_T, SUB_UNLOCK, classRes, subLv } from './26-clases.js';
@@ -389,7 +389,8 @@ function drawPlayer(p) {
   const pp = paso(p.walk, CON_PIES.has(p.spr) && anda);
   const opP = { flip: p.flip, rot: pp.rot, alpha: p.shadowT > 0 || p.veilT > 0 ? .35 : 1, sx: psx, sy: psy }, yP = p.y - 2 + bob + pp.dy * .4;
   if (!dead) opP.rot += pulidoJugador(p, spr, yP, opP, anda);   // v0.71: polvo al pisar, estela al esquivar, se inclina al correr
-  if (!blink) drawSpr(spr, p.x, yP, 2, opP);
+  const em = dead ? { dx: 0, dy: 0 } : empuje(p);   // v0.71: paso hacia el golpe / retroceso al disparar
+  if (!blink) drawSpr(spr, p.x + em.dx, yP + em.dy, 2, opP);
   if (!back && !dead) drawW();
   setWREACT(1);
   if (dead) return;
@@ -408,7 +409,7 @@ function drawPlayer(p) {
 const bossCv = document.createElement('canvas'); bossCv.width = bossCv.height = 64;
 const bctx = bossCv.getContext('2d');
 function drawBoss(e) {
-  const ph2 = e.phase >= 2, white = e.flash > 0;
+  const ph2 = e.phase >= 2, white = e.flash > .05;
   const mv = BOSS_MOVES[e.st]; if (mv && mv.aviso) mv.aviso(e);
   let lift = 0;
   if (e.air && e.tgt) {
@@ -451,7 +452,7 @@ function drawBoss(e) {
 }
 
 function drawSub(e) {
-  const p = G.player, white = e.flash > 0;
+  const p = G.player, white = e.flash > .05;
   const mv = SUB_MOVES[e.st], sd = SUB_DEFS[e.sk] || /** @type {any} */ ({}); if (mv && mv.aviso) mv.aviso(e);
   drawShadow(e.x, e.y, e.r);
   const lift = e.lift || 0;
@@ -478,7 +479,7 @@ function drawEnemy(e) {
   if (e.isSub) { drawSub(e); return; }
   drawShadow(e.x, e.y, e.r);
   if (e.mirror) { ctx.fillStyle = `rgba(199,125,255,${.16 + .08 * Math.sin(G.time * 5)})`; ctx.beginPath(); ctx.arc(e.x, e.y - 6, e.r + 12, 0, TAU); ctx.fill(); }
-  const p = G.player, la = angTo(e, p), white = e.flash > 0;
+  const p = G.player, la = angTo(e, p), white = e.flash > .05;
   // cada enemigo ajusta su forma y dibuja sus detalles en su archivo de 01b-enemigos/
   const ed = ENEMIES[e.type] || /** @type {any} */ ({}), f = { sx: 1, sy: 1, alpha: 1, oy: 0 };
   if (ed.forma) ed.forma(e, f);
@@ -1049,6 +1050,7 @@ function render0() {
     }
   }
   for (const pr of G.proj) {
+    if (pr.owner === 'player') estelaProy(pr);   // v0.71: cola detrás de lo que disparas
     if (pr.kind === 'ball' && pr.owner === 'player' && drawFlecha(pr)) continue;   // v0.68: bala del mosquete HD
     // v0.64: flechas de enemigos con dibujo propio (diagonales en el PNG: +45°)
     // v0.64: lo que vuela lleva sombra en el suelo y, si es de energía, alumbra lo que tiene debajo

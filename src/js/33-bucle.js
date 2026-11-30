@@ -1,4 +1,5 @@
 // ================= Bucle =================
+import { chispaGolpe } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { $ } from './00-inicio.js';
 import { TAU, TILE, angDiff, angTo, clamp, dist, esc, rand } from './01-utilidades.js';
@@ -197,6 +198,7 @@ function update(dt) {
         pr.hit.add(e);
         hurtEnemy(e, pr.dmg, Math.atan2(pr.vy, pr.vx), pr.kb || (pr.kind === 'power' ? 300 : 140), { src: pr.src, fx: pr.fx });
         if (pr.alPegar) pr.alPegar(e);   // v0.70: efecto propio al tocar (alma devoradora)
+        chispaGolpe(pr.x, pr.y, pr.color);   // v0.71: anillo y chispas donde pega
         impactoFlecha(pr);   // v0.68: astillas de la flecha HD
         if (pr.fx === 'chain') chainHit(e, pr.dmg, pr.src);
         if (pr.split) splitShot(pr);

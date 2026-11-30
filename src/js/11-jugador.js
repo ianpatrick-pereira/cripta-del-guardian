@@ -1,5 +1,5 @@
 // ================= Jugador =================
-import { pulso } from './37i-pulido.js';
+import { destelloDisparo, pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { $ } from './00-inicio.js';
 import { TAU, angDiff, angTo, dist, rand } from './01-utilidades.js';
@@ -287,6 +287,7 @@ function attack(p) {
 }
 function shootPlayer(p, w, a, dmg, extra = {}) {
   const staff = w.type === 'staff';
+  destelloDisparo(p.x + Math.cos(a) * 16, p.y + Math.sin(a) * 16, staff ? w.gem : '#ffe8a0', a);   // v0.71: destello al disparar
   G.proj.push(Object.assign({
     x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 14, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
     r: staff ? (w.big ? 11 : 7) : 4, dmg, owner: 'player', kind: staff ? 'magic' : 'arrow', pierce: w.pierce + (w.elOn && w.el === 'air' ? 1 : 0) + (tl('perfora') && !staff ? 1 : 0), hit: new Set(),

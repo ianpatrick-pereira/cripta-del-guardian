@@ -67,6 +67,20 @@ function pulidoJugador(p, spr, y, opts, anda) {
 function drawOndas() {
   if (!G.pul) return;
   for (const o of G.pul.ondas) {
+    if (o.boca) {   // destello al disparar: un punto de luz que se apaga
+      const k = 1 - o.t / o.max;
+      ctx.globalAlpha = .85 * (1 - k); ctx.fillStyle = o.color; ctx.beginPath(); ctx.arc(o.x, o.y + 4, o.R * (1 - .5 * k), 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff8e0'; ctx.beginPath(); ctx.arc(o.x, o.y + 4, o.R * .45 * (1 - k), 0, TAU); ctx.fill();
+      continue;
+    }
+    if (o.chispa) {
+      const k = 1 - o.t / o.max, r = o.R * (.4 + .6 * k);
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = o.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(o.x, o.y + 4, r, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#fff8e0';
+      for (let i = 0; i < 4; i++) { const a = o.rot + i * Math.PI / 2, d = r * 1.25; ctx.fillRect(o.x + Math.cos(a) * d - 1.5, o.y + 4 + Math.sin(a) * d - 1.5, 3, 3); }
+      continue;
+    }
     const k = 1 - o.t / o.max, e = 1 - (1 - k) * (1 - k);   // sale rápido y frena
     ctx.globalAlpha = (1 - k) * .8; ctx.strokeStyle = o.color; ctx.lineWidth = 4 * (1 - k) + 1;
     ctx.beginPath(); ctx.ellipse(o.x, o.y + 4, o.R * e, o.R * e * .6, 0, 0, TAU); ctx.stroke();
@@ -74,7 +88,41 @@ function drawOndas() {
   ctx.globalAlpha = 1;
 }
 
+// estela de lo que dispara el jugador: una cola que se afina detrás de la flecha, bala u orbe
+function estelaProy(pr) {
+  const v = Math.hypot(pr.vx, pr.vy); if (v < 150 || pr.ghost || pr.thrown) return;
+  const len = Math.min(46, v * .055), ux = pr.vx / v, uy = pr.vy / v, w = Math.max(2, (pr.r || 4) * 1.1);
+  const g = ctx.createLinearGradient(pr.x, pr.y, pr.x - ux * len, pr.y - uy * len);
+  const c = pr.color && pr.color[0] === '#' && pr.color.length === 7 ? pr.color : '#ece4cf';
+  g.addColorStop(0, c + '99'); g.addColorStop(1, c + '00');
+  ctx.strokeStyle = g; ctx.lineCap = 'round';
+  ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pr.x - ux * 3, pr.y - uy * 3); ctx.lineTo(pr.x - ux * len, pr.y - uy * len); ctx.stroke();
+  ctx.lineWidth = w * .4; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(pr.x - ux * 3, pr.y - uy * 3); ctx.lineTo(pr.x - ux * len * .5, pr.y - uy * len * .5); ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+
+// golpe de un proyectil: anillo corto y 4 rayitas en cruz que se abren
+function chispaGolpe(x, y, color = '#ece4cf') {
+  const S = P(); if (S.ondas.length > 40) return;
+  S.ondas.push({ x, y: y - 4, color, R: 14, t: .16, max: .16, chispa: true, rot: azar(0, 1.5) });
+}
+// destello en la boca del arma al disparar
+function destelloDisparo(x, y, color = '#ffe8a0', a = 0) {
+  const S = P(); S.retro = { a, t0: G.time };   // el cuerpo retrocede un poco con el disparo
+  if (S.ondas.length > 40) return;
+  S.ondas.push({ x, y: y - 4, color, R: 6, t: .07, max: .07, boca: true });
+}
+
+// cuánto se mueve el cuerpo al atacar: un paso hacia el golpe cuerpo a cuerpo, un retroceso al disparar
+function empuje(p) {
+  let dx = 0, dy = 0;
+  if (p.swing && p.swing.dur > 0) { const k = Math.sin(Math.min(1, p.swing.t / p.swing.dur) * Math.PI) * 3; dx += Math.cos(p.swing.a) * k; dy += Math.sin(p.swing.a) * k * .6; }
+  const R = G.pul && G.pul.retro, e = R ? G.time - R.t0 : 9;
+  if (e >= 0 && e < .1) { const k = (1 - e / .1) * 2; dx -= Math.cos(R.a) * k; dy -= Math.sin(R.a) * k * .6; }
+  return { dx, dy };
+}
+
 // números y avisos: aparecen un poco más grandes y se asientan (0,12 s)
 const escalaTexto = t => 1 + .45 * Math.max(0, (t.life - .68) / .12);
 
-export { drawOndas, escalaTexto, polvo, pulidoJugador, pulso };
+export { drawOndas, empuje, escalaTexto, estelaProy, destelloDisparo, chispaGolpe, polvo, pulidoJugador, pulso };
