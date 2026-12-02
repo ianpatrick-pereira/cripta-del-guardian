@@ -18,6 +18,8 @@ import { hurtEnemy, quien } from './14-enemigos.js';
 import { bestDmg } from './26-clases.js';
 
 const BESTIA_COL = '#d86a3a';
+/** fila de la hoja beast_atq que usa cada arma (la de las púas, «extra», la pone el cargado de la Cola) */
+const FILA_BESTIA = { garras: 'reposo', colmillos: 'caminar', cuernos: 'herido', cola: 'muerte' };
 const esBestia = p => !!p && p.char === 'beast';
 /** sangrado (el mismo del Asesino, 26b): cada carga quita 1,2 % de la vida por segundo durante 3 s */
 function sangrar(e, n = 1) {
@@ -69,6 +71,7 @@ function saltoBestia(p) {
 function golpeBestia(p, w, o) {
   const { a, dmg, range = w.range, arc = w.arc, kb = 200, sangre = 0, dur = .14, spin = false } = o;
   p.swing = { t: 0, dur, a, arc: spin ? TAU : arc, range, dir: (p.swingDir = -(p.swingDir || 1)), spin, puno: o.puno };
+  if (!o.puno) { p.bAtqAt = G.time; p.bAtqFila = FILA_BESTIA[w.style] || 'reposo'; }   // v0.79: pose de ataque (beast_atq)
   const vidas = G.enemies.map(e => e.dead ? undefined : e.hp);
   meleeHit(p, w, range, spin ? TAU : arc, dmg, kb, spin);
   let n = 0;

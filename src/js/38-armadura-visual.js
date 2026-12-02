@@ -183,7 +183,7 @@ function cajaDibujo(key) {
 }
 /** dibuja el arma centrada en (x, y); las largas van inclinadas. largo: tamaño en el mundo de lo más largo del arma */
 function drawWeaponSuelo(w, x, y, largo = 30) {
-  const key = espadaKey(w) || arcoKey(w) || kusaKey(w) || baculoKey(w), c = key && cajaDibujo(key);
+  const key = espadaKey(w) || arcoKey(w) || kusaKey(w) || baculoKey(w) || iconoBestia(w), c = key && cajaDibujo(key);
   if (!c) { drawWeapon(w, x - 10, y, -.6); return; }
   const larga = Math.max(c.w, c.h) > 1.6 * Math.min(c.w, c.h);
   const tam = larga ? largo : largo * .75, s = tam / (Math.max(c.w, c.h) * c.k), rot = larga ? (c.h > c.w ? .6 : -.6) : 0;
@@ -196,6 +196,7 @@ function drawWeapon(w, x, y, a, scale = 1) {
   const ak = arcoKey(w); if (ak) { drawArco(ak, x, y, a, scale); return; }   // v0.68: arco HD
   const kk = kusaKey(w); if (kk) { drawHoz(kk, x, y, .6 * scale, a); return; }   // v0.69: hoz del kusarigama HD
   const bk = baculoKey(w); if (bk) { drawBaculo(bk, x, y, a, scale); return; }   // v0.70: báculo HD del Nigromante
+  const ib = iconoBestia(w); if (ib) { drawSpr(ib, x + 13 * scale, y, 1.7 * scale); return; }   // v0.79: armas de la Bestia (su cuerpo)
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(scale, scale);
   const c = w.tint || RARITY[w.rarity].c;
   const shape = w.shape || (w.type === 'bow' ? 'bow' : 'sword');
@@ -310,6 +311,7 @@ function playerFrame(p) {
   const t = !G.over && tiroCuadro(p); if (t) return t.key;    // v0.68: la Arquera disparando con el arco HD
   const kc = !G.over && kusaCuadro(p); if (kc) return kc.key;  // v0.69: el Asesino lanzando el kusarigama
   const hc = !G.over && hechizoCuadro(p); if (hc) return hc;    // v0.70: el Nigromante lanzando hechizos
+  const bc = !G.over && bestiaCuadro(p); if (bc) return bc;     // v0.79: la Bestia atacando con su cuerpo
   if (G.over && !G.won && A.muerte) return animKey(p.spr, 'muerte', 1.4 - G.endT, true);
   if (A.herido && p.sqT > -.08) return A.herido.cuadros[0];   // golpe recibido: ~0,26 s
   if (A.caminar && p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40) {
@@ -331,6 +333,17 @@ function hechizoCuadro(p) {
   return 'necro_atq~' + fila + '~' + (t < .07 ? 1 : t < .22 ? 2 : 3);   // prepara, lanza (se sostiene), vuelve
 }
 const ARMA_BESTIA = new Set(['garras', 'colmillos', 'cuernos', 'cola']);
+// v0.79: la Bestia atacando (hoja beast_atq): cada arma usa su fila (p.bAtqFila, la pone golpeBestia en 25c) durante ~0,3 s.
+// En Forma Inmutable pelea a puñetazos con otro cuerpo, así que no usa estas poses
+const BESTIA_ATQ = .3;
+function bestiaCuadro(p) {
+  if (p.spr !== 'beast' || !ANIM.beast_atq || p.inmutT > G.time) return null;
+  const t = G.time - (p.bAtqAt ?? -9); if (t < 0 || t > BESTIA_ATQ) return null;
+  return 'beast_atq~' + (p.bAtqFila || 'reposo') + '~' + Math.min(3, Math.floor(t / BESTIA_ATQ * 4));
+}
+// íconos de las armas de la Bestia (beast_armas): en la barra de armas y en el suelo
+const ICONO_BESTIA = { garras: 0, colmillos: 1, cuernos: 2, cola: 3 };
+const iconoBestia = w => ANIM.beast_armas && ICONO_BESTIA[w.style] != null ? ANIM.beast_armas.reposo.cuadros[ICONO_BESTIA[w.style]] : null;
 function drawPlayer(p) {
   const dead = G.over && !G.won;
   drawShadow(p.x, p.y + 4, p.r);

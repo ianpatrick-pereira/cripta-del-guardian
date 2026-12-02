@@ -21,6 +21,7 @@ defWeapon('cola', {
     // Lluvia de púas: dispara púas en abanico hacia donde apuntas (en anillo desde 4★) que atraviesan y frenan
     cargado(p, w, { a, S, dm }) {
       const n = 3 + 2 * S, ring = S >= 4, spread = ring ? TAU / n : .2;
+      p.bAtqAt = G.time; p.bAtqFila = 'extra';   // v0.79: lanza las púas con la cola (beast_atq)
       for (let i = 0; i < n; i++) {
         const an = a + (ring ? i * spread : (i - (n - 1) / 2) * spread);
         G.proj.push({ x: p.x + Math.cos(an) * 14, y: p.y + Math.sin(an) * 14, vx: Math.cos(an) * 520, vy: Math.sin(an) * 520, r: 5, dmg: dm(.9), owner: 'player', kind: 'arrow', pierce: 1, hit: new Set(), life: .6, color: '#e0d6bc', src: w, fx: 'slow' });

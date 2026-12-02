@@ -176,7 +176,7 @@ function textos() {
 // con el nombre del PNG (lo que usan los menús) y cada cuadro con «clave~animación~número».
 const { leerPng } = require('./herramientas/png.js');
 const LETRAS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-const ANIMS_OK = ['reposo', 'caminar', 'herido', 'muerte'];
+const ANIMS_OK = ['reposo', 'caminar', 'herido', 'muerte', 'extra'];   // extra: quinta fila (v0.79, ataques de la Bestia)
 function leerAnimaciones() {
   const f = path.join(sprDir, 'animaciones.jsonc');
   if (!fs.existsSync(f)) return {};

@@ -388,6 +388,11 @@
   "archer_atq": { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 } },
   // Ataques del Asesino (v0.69, IA con fondo verde; manos vacías, el arma va aparte). reposo = estocadas rápidas,
   // caminar = tajo amplio, herido = lanzar, muerte = embestida de sombra (agacharse, lanzarse, caer, levantarse)
+  // Ataques de la Bestia (v0.79, IA, misma paleta que beast.png): reposo = zarpazo, caminar = mordida, herido = cornada,
+  // muerte = coletazo, extra = lanzar púas con la cola. beast_armas: íconos de Garras, Colmillos, Cuernos y Cola
+  "beast_atq":  { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+                  "herido": { "fila": 2, "cuadros": 4 }, "muerte": { "fila": 3, "cuadros": 4 }, "extra": { "fila": 4, "cuadros": 4 } },
+  "beast_armas": { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
   "rogue_atq":  { "cuadro": [64, 64], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
                   "herido": { "fila": 2, "cuadros": 4 }, "muerte": { "fila": 3, "cuadros": 4 } },
   // Hechizos del Nigromante (v0.70, manos vacías; el báculo va aparte). reposo = hechizo rápido con una mano,
