@@ -14,7 +14,7 @@ import { cu } from './03-datos-del-juego.js';
 import { G } from './07-estado.js';
 import { addText, burst, shake, showBanner } from './09-efectos.js';
 import { meleeHit } from './11-jugador.js';
-import { hurtEnemy } from './14-enemigos.js';
+import { hurtEnemy, quien } from './14-enemigos.js';
 import { bestDmg } from './26-clases.js';
 
 const BESTIA_COL = '#d86a3a';
@@ -29,11 +29,10 @@ function bestiaK(p) {
   let k = 1;
   if (p.hp * 2 <= p.maxHp) k *= 1.3;                  // Instinto salvaje
   if (p.rugidoT > G.time) k *= 1.25;                  // Rugido
-  if (p.inmutT > G.time) k *= 1 + .05 * (p.adaptN || 0);   // Forma Inmutable: +5 % por adaptación
   return k;
 }
 const sedCada = () => 10 - cu('b_sed');
-const bestiaVel = p => !esBestia(p) ? 0 : (p.hp * 2 <= p.maxHp ? .15 : 0) + (p.inmutT > G.time ? .03 * (p.adaptN || 0) : 0);
+const bestiaVel = p => !esBestia(p) ? 0 : (p.hp * 2 <= p.maxHp ? .15 : 0) + (p.inmutT > G.time ? Math.min(.3, .015 * adaptTotal(p)) : 0);
 /** Sed de sangre: cada 10 golpes cuerpo a cuerpo que aciertan, 1 de vida */
 function sedDeSangre(p) {
   if (!esBestia(p)) return;
@@ -124,7 +123,7 @@ function bestiaRes(p) {
 //   E · Aullido letal: empuja a todos hacia las esquinas de la sala y los deja lentos.
 const BESTIA_SENDA = {
   bestia: {
-    Q: { n: tr('Forma Inmutable'), cd: 180, d: tr('Durante 2 minutos te vuelves más grande y blanca. Cada 5 s te adaptas a los enemigos: más daño, más velocidad y menos daño recibido.') },
+    Q: { n: tr('Forma Inmutable'), cd: 180, d: tr('Durante 2 minutos te vuelves más grande y blanca y te adaptas a cada ataque: cada 3 golpes del mismo enemigo subes un nivel contra él (hasta 10). Cada nivel te quita un 10 % de su daño y te da más daño contra él; en el nivel 10 ya no te hace nada.') },
     E: { n: tr('Aullido letal'), cd: 14, d: tr('Un aullido que empuja a todos los enemigos hacia las esquinas de la sala y los deja muy lentos.') }
   },
   coloso: {
@@ -138,7 +137,18 @@ const BESTIA_SENDA = {
 };
 const BS_COL = { bestia: '#f2ecdc', coloso: '#c8a070', alfa: '#8a7ad8' };
 const BASE_BESTIA = 8 * .4 * 3.1 * 1.15 * 1.3;   // REF_DPS.staff·0,4·STAR_MUL[3]·1,15·1,3, como las otras sendas
-const ADAPT_MAX = L => 8 + 2 * L;                // adaptaciones como máximo (10 en Nv1, 18 en Nv5)
+// Forma Inmutable (v0.77, como la pidió Patrick): se adapta a CADA ataque por separado.
+// Cada 3 golpes del mismo atacante (p.adapt[quién].n) sube un nivel de adaptación a ese ataque, hasta 10:
+// −10 % de daño de ese atacante por nivel (en el 10 ya no le hace nada) y +5 % de daño contra él por nivel
+// (+1 % más por nivel de la senda). Todos los niveles juntos dan velocidad (+1,5 % cada uno, hasta +30 %).
+const ADAPT_GOLPES = 3, ADAPT_TOPE = 10;
+const adaptTotal = p => Object.values(p.adapt || {}).reduce((a, x) => a + x.lv, 0);
+/** daño extra de la Bestia contra un enemigo al que ya se adaptó */
+function adaptK(p, e) {
+  if (!(p.inmutT > G.time) || !p.adapt) return 1;
+  const A = p.adapt[quien(e) || ''];
+  return A ? 1 + (.05 + .01 * (p.adaptL || 1)) * A.lv : 1;
+}
 const BS = () => G.bestia || (G.bestia = { aullido: null, ondas: [], carga: null, grietas: [], caza: null });
 const vivosB = () => G.enemies.filter(e => !e.dead && !e.air);
 function castBestia(p, k, L) {
@@ -162,8 +172,8 @@ function castBestia(p, k, L) {
     return true;
   }
   if (k === 'Q') {   // Forma Inmutable
-    p.inmutT = G.time + 120; p.adaptN = 0; p.adaptAt = G.time; p.adaptMax = ADAPT_MAX(L);
-    showBanner(tr('Forma Inmutable'), '#f2ecdc', tr('Cada 5 s te adaptas'));
+    p.inmutT = G.time + 120; p.adapt = {}; p.adaptL = L;
+    showBanner(tr('Forma Inmutable'), '#f2ecdc', tr('Cada 3 golpes te adaptas a ese ataque'));
     burst(p.x, p.y, '#f2ecdc', 30, 220); shake(8); sfx(70, .8, 'sawtooth', .07, -20); noise(.5, .05, 400);
     return true;
   }
@@ -187,15 +197,7 @@ function esquina(r, e) {
 function updateBestia(dt) {
   const p = G.player; if (!p) return;
   // Forma Inmutable: se adapta cada 5 s
-  if (p.inmutT > G.time && G.time - p.adaptAt >= 5) {
-    p.adaptAt = G.time;
-    if ((p.adaptN || 0) < (p.adaptMax || 10)) {
-      p.adaptN = (p.adaptN || 0) + 1;
-      addText(p.x, p.y - 36, tr`Adaptación ${p.adaptN}`, '#f2ecdc', 12);
-      BS().ondas.push({ x: p.x, y: p.y, R: 60, t: .4, max: .4, c: '#f2ecdc' }); sfx(520, .15, 'triangle', .04, 300);
-    }
-  }
-  if (p.inmutT && p.inmutT <= G.time) { p.inmutT = 0; p.adaptN = 0; }
+  if (p.inmutT && p.inmutT <= G.time) { p.inmutT = 0; p.adapt = null; }
   updateColosoAlfa(dt);
   const S = G.bestia; if (!S) return;
   const A = S.aullido;
@@ -335,11 +337,18 @@ function drawColosoAlfa() {
   if (S.caza) for (const l of S.caza.lineas) { ctx.strokeStyle = `rgba(138,122,216,${l.t / .18})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke(); }
 }
 
-/** daño que recibe la Bestia en Forma Inmutable: −4 % por adaptación (hasta −60 %) */
-function defensaBestia(p, d) {
+/** daño que recibe la Bestia: Piel de piedra y Forma Inmutable (se adapta a quien la golpea) */
+function defensaBestia(p, d, por) {
   d = pielDePiedra(p, d);
-  if (!(p.inmutT > G.time) || !p.adaptN) return d;
-  const r = d * (1 - Math.min(.6, .04 * p.adaptN));
+  if (!(p.inmutT > G.time)) return d;
+  const k = por || tr('un golpe'), A = p.adapt[k] || (p.adapt[k] = { n: 0, lv: 0 });
+  const r = d * (1 - A.lv / ADAPT_TOPE);   // se reduce con lo ya adaptado (antes de este golpe)
+  if (A.lv < ADAPT_TOPE && ++A.n % ADAPT_GOLPES === 0) {
+    A.lv++;
+    addText(p.x, p.y - 36, A.lv >= ADAPT_TOPE ? tr`¡Inmune a ${k}!` : tr`Adaptación ${A.lv}/10 · ${k}`, '#f2ecdc', 12);
+    BS().ondas.push({ x: p.x, y: p.y, R: 60, t: .4, max: .4, c: '#f2ecdc' }); sfx(520 + 40 * A.lv, .15, 'triangle', .04, 300);
+  }
+  if (A.lv >= ADAPT_TOPE) { addText(p.x, p.y - 26, tr('Adaptado'), '#f2ecdc', 11); return 0; }
   return Math.floor(r) + (Math.random() < r % 1 ? 1 : 0);
 }
 /** tamaño del dibujo de la Bestia (más grande en Forma Inmutable) */
@@ -362,4 +371,4 @@ function drawBestia() {
   ctx.globalAlpha = 1;
 }
 
-export { BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };
+export { adaptK, BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };

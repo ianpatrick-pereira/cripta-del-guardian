@@ -1516,7 +1516,6 @@
   "¡GRRAAH!": "GRRAAH!",
   "Instinto salvaje": "Wild instinct",
   "Forma Inmutable": "Immutable Form",
-  "Durante 2 minutos te vuelves más grande y blanca. Cada 5 s te adaptas a los enemigos: más daño, más velocidad y menos daño recibido.": "For 2 minutes you grow bigger and turn white. Every 5 s you adapt to your enemies: more damage, more speed and less damage taken.",
   "Aullido letal": "Lethal howl",
   "Un aullido que empuja a todos los enemigos hacia las esquinas de la sala y los deja muy lentos.": "A howl that drives every enemy into the corners of the room and leaves them very slow.",
   "Piel de piedra": "Stone skin",
@@ -1527,9 +1526,7 @@
   "Cacería salvaje": "Wild hunt",
   "Tú y tu manada caen sobre todos los enemigos cercanos: cada uno golpea tres veces.": "You and your pack fall on every nearby enemy: each of you strikes three times.",
   "¡Presa!": "Prey!",
-  "Cada 5 s te adaptas": "You adapt every 5 s",
   "¡AUUUU!": "AWOOOO!",
-  "Adaptación {0}": "Adaptation {0}",
   "¡A cazar!": "Hunt!",
   "¡Presa del Alfa!": "Alpha's prey!",
   "¡Cacería!": "Hunt!",
@@ -1538,7 +1535,6 @@
   "Adaptación.": "Adaptation.",
   "Olor a sangre": "Scent of blood",
   "Marcas a un enemigo: pierde parte de su vida, pega menos y tus golpes le hacen más daño. Q: Forma Inmutable. E: Aullido letal.": "Mark an enemy: it loses part of its health, hits weaker and your attacks deal more damage to it. Q: Immutable Form. E: Lethal howl.",
-  "la marca quita más vida y dura más; la Forma Inmutable se adapta más veces; el Aullido pega más y frena más tiempo.": "the mark takes more health and lasts longer; Immutable Form adapts more times; the Howl hits harder and slows longer.",
   "Senda del Coloso": "Path of the Colossus",
   "Cuernos y aguante.": "Horns and endurance.",
   "Embistes en línea recta arrastrando a todos; los que chocan contra la pared quedan aturdidos más tiempo. Q: Piel de piedra. E: Terremoto.": "You charge in a straight line dragging everyone along; those slammed into a wall stay stunned longer. Q: Stone skin. E: Earthquake.",
@@ -1547,5 +1543,11 @@
   "La manada.": "The pack.",
   "Aullido de la manada": "Pack howl",
   "Invocas bestias menores de sombra que pelean a tu lado. Q: Marca del Alfa. E: Cacería salvaje.": "Summon lesser shadow beasts that fight at your side. Q: Alpha's mark. E: Wild hunt.",
-  "más bestias (3 en Nv3, 4 en Nv5) que pegan más y duran más; la marca y la cacería pegan más.": "more beasts (3 at Lv3, 4 at Lv5) that hit harder and last longer; the mark and the hunt hit harder."
+  "más bestias (3 en Nv3, 4 en Nv5) que pegan más y duran más; la marca y la cacería pegan más.": "more beasts (3 at Lv3, 4 at Lv5) that hit harder and last longer; the mark and the hunt hit harder.",
+  "Durante 2 minutos te vuelves más grande y blanca y te adaptas a cada ataque: cada 3 golpes del mismo enemigo subes un nivel contra él (hasta 10). Cada nivel te quita un 10 % de su daño y te da más daño contra él; en el nivel 10 ya no te hace nada.": "For 2 minutes you grow bigger, turn white and adapt to every attack: every 3 hits from the same enemy raise your level against it (up to 10). Each level removes 10% of its damage and gives you more damage against it; at level 10 it can no longer hurt you.",
+  "Cada 3 golpes te adaptas a ese ataque": "Every 3 hits you adapt to that attack",
+  "¡Inmune a {0}!": "Immune to {0}!",
+  "Adaptación {0}/10 · {1}": "Adaptation {0}/10 · {1}",
+  "Adaptado": "Adapted",
+  "la marca quita más vida y dura más; la Forma Inmutable hace más daño a lo que ya conoce; el Aullido pega más y frena más tiempo.": "the mark takes more health and lasts longer; Immutable Form deals more damage to what it already knows; the Howl hits harder and slows longer."
 }

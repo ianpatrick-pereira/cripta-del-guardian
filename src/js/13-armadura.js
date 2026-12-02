@@ -140,7 +140,7 @@ function hurtPlayer(d, por, debil = G.actor && G.actor.almaT > 0 ? G.actor.almaK
   if (p.grisN > 0) { p.grisN--; p.inv = .6; addText(p.x, p.y - 26, tr('Corazón gris'), '#cfcfd8', 12); sfx(500, .12, 'triangle', .04, -250); corazonGrisRoto(p); return false; }
   d += G.floor >= 11 ? 3 : G.floor >= 7 ? 2 : G.floor >= 3 ? 1 : 0;
   if (pact('fragile')) d += 1;
-  d = defensaBestia(p, d); if (d <= 0) { p.inv = .3; return false; }   // v0.77: Forma Inmutable
+  d = defensaBestia(p, d, por); if (d <= 0) { p.inv = .3; return false; }   // v0.77: Forma Inmutable
   { const r = defensaCaballero(p, d); if (r === false) return false; if (r !== d && r <= 0) { p.inv = .4; return false; } d = r; }   // v0.75: Contraataque, Provocar y Desafío
   // v0.70: quien no tiene alma (Grimorio) pega menos; la parte suelta se redondea al azar
   if (debil > 0) { d *= 1 - debil; d = Math.floor(d) + (Math.random() < d % 1 ? 1 : 0); if (d <= 0) { p.inv = .4; addText(p.x, p.y - 26, tr('Sin alma'), '#c9a8ff', 12); return false; } }

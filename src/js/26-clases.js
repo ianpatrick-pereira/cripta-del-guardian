@@ -1,5 +1,5 @@
 // ================= Clases: mecánicas, talentos y especialización =================
-import { bestiaK, bestiaRes, saltoBestia } from './25c-bestia.js';
+import { adaptK, bestiaK, bestiaRes, saltoBestia } from './25c-bestia.js';
 import { bajaCaballero } from './25b-caballero.js';
 import { enBandera } from './26a-arquera.js';
 import { drawLinternaHD, pulsoLinterna } from './37g-baculo-hd.js';
@@ -65,7 +65,7 @@ const SPECS = {
   // v0.77: Senda de La Bestia (idea de Patrick; 25c-bestia.js)
   bestia:    { cls: 'beast',  n: tr('Senda de La Bestia'), c: '#f2ecdc', d: tr('Adaptación.'), abil: tr('Olor a sangre'), cd: 10, magia: true,
                abilDesc: tr('Marcas a un enemigo: pierde parte de su vida, pega menos y tus golpes le hacen más daño. Q: Forma Inmutable. E: Aullido letal.'),
-               grow: tr('la marca quita más vida y dura más; la Forma Inmutable se adapta más veces; el Aullido pega más y frena más tiempo.') },
+               grow: tr('la marca quita más vida y dura más; la Forma Inmutable hace más daño a lo que ya conoce; el Aullido pega más y frena más tiempo.') },
   coloso:    { cls: 'beast',  n: tr('Senda del Coloso'), c: '#c8a070', d: tr('Cuernos y aguante.'), abil: tr('Estampida'), cd: 10, magia: true,
                abilDesc: tr('Embistes en línea recta arrastrando a todos; los que chocan contra la pared quedan aturdidos más tiempo. Q: Piel de piedra. E: Terremoto.'),
                grow: tr('las tres técnicas pegan más (hasta ×1,8 en Nv5); la estampida y el terremoto aturden más.') },
@@ -245,7 +245,7 @@ function classHit(e, dmg, ang, o) {
   if (p.rageT > 0) k *= p.rageMul || 1.6;
   const SL = subLv(p);
   if (p.duelo === e) k *= p.dueloK || 1.6;
-  if (p.char === 'beast') k *= bestiaK(p);   // v0.77: Instinto salvaje y Rugido
+  if (p.char === 'beast') k *= bestiaK(p) * adaptK(p, e);   // v0.77: Instinto salvaje, Rugido y Forma Inmutable
   if (e.olorT > G.time) k *= e.olorK || 1.25;   // v0.77: Olor a sangre
   if (e.alfaT > G.time) k *= e.alfaK || 1.5;    // v0.77: Marca del Alfa   // v0.75: Desafío del Caballero
   if (enBandera(p)) k *= G.arquera.bandera.k;   // v0.74: Estandarte de guerra
