@@ -378,6 +378,7 @@ function punoInmutable(p) {
   const w = p.slots[p.cur], base = punoBase(p);
   const n = p.punoT > G.time ? ((p.punoN || 0) + 1) % 3 : 0; p.punoN = n; p.punoT = G.time + .8;
   p.cd = n === 2 ? .45 : .28;
+  p.punoAt = G.time; p.punoFila = ['reposo', 'caminar', 'herido'][n];   // qué golpe va (para una hoja de golpes, si la hay)
   if (n < 2) { golpeBestia(p, w, { a: p.aim, dmg: Math.round(base), range: 56, arc: 1.5, kb: 280, dur: .12, puno: true }); sfx(150, .06, 'square', .04, -60); noise(.05, .05, 900); }
   else {
     golpeBestia(p, w, { a: p.aim, dmg: Math.round(base * 1.8), range: 82, arc: 2.4, kb: 520, dur: .2, puno: true, alPegar: e => aturdirI(e, .6) });
@@ -389,6 +390,7 @@ function golpazoInmutable(p) {
   if (!esBestia(p) || !(p.inmutT > G.time)) return false;
   const w = p.slots[p.cur], R = 130;
   p.cd = Math.max(p.cd, .5);
+  p.punoAt = G.time; p.punoFila = 'muerte';
   golpeBestia(p, w, { a: p.aim, dmg: Math.round(punoBase(p) * 3.5), range: R, kb: 600, dur: .3, spin: true, puno: true, alPegar: e => aturdirI(e, 1.2) });
   BS().ondas.push({ x: p.x, y: p.y, R, t: .45, max: .45, c: '#f2ecdc' });
   addText(p.x, p.y - 32, tr('¡Golpazo!'), '#f2ecdc', 13); shake(9); sfx(70, .3, 'sawtooth', .07, -30); noise(.25, .08, 350);
