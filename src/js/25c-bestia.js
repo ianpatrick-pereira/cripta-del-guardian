@@ -29,10 +29,14 @@ function bestiaK(p) {
   let k = 1;
   if (p.hp * 2 <= p.maxHp) k *= 1.3;                  // Instinto salvaje
   if (p.rugidoT > G.time) k *= 1.25;                  // Rugido
+  if (p.inmutT > G.time) k *= INM_DANO * (1 + Math.min(.6, .02 * adaptTotal(p)));   // Forma Inmutable: +30 % base, +2 % por adaptación
   return k;
 }
 const sedCada = () => 10 - cu('b_sed');
-const bestiaVel = p => !esBestia(p) ? 0 : (p.hp * 2 <= p.maxHp ? .15 : 0) + (p.inmutT > G.time ? Math.min(.3, .015 * adaptTotal(p)) : 0);
+// Forma Inmutable (v0.79, Patrick): al transformarse ya gana daño, resistencia y velocidad base, y cada adaptación los sube
+const INM_DANO = 1.3, INM_RES = .2, INM_VEL = .2, INM_VIDA = 4;
+const inmRes = p => INM_RES + Math.min(.3, .015 * adaptTotal(p));   // 20 % base, +1,5 % por adaptación (tope 50 %)
+const bestiaVel = p => !esBestia(p) ? 0 : (p.hp * 2 <= p.maxHp ? .15 : 0) + (p.inmutT > G.time ? INM_VEL + Math.min(.3, .015 * adaptTotal(p)) : 0);
 /** Sed de sangre: cada 10 golpes cuerpo a cuerpo que aciertan, 1 de vida */
 function sedDeSangre(p) {
   if (!esBestia(p)) return;
@@ -129,7 +133,7 @@ function bestiaRes(p) {
 //   E · Aullido letal: empuja a todos hacia las esquinas de la sala y los deja lentos.
 const BESTIA_SENDA = {
   bestia: {
-    Q: { n: tr('Forma Inmutable'), cd: 180, d: tr('Durante 2 minutos te vuelves más grande y blanca y te adaptas a cada ataque: cada 3 golpes del mismo enemigo subes un nivel contra él (hasta 10). Cada nivel te quita un 10 % de su daño y te da más daño contra él; en el nivel 10 ya no te hace nada.') },
+    Q: { n: tr('Forma Inmutable'), cd: 180, d: tr('Durante 2 minutos te vuelves más grande y blanca, peleas a puñetazos y ganas +4 de vida máxima, +30 % de daño, 20 % de resistencia, +20 % de velocidad y regeneras vida poco a poco. Cada 3 golpes del mismo ataque te adaptas a él (hasta 10 niveles): te quita un 10 % de su daño por nivel (inmune en el 10) y cada adaptación sube tu daño, resistencia y velocidad.') },
     E: { n: tr('Aullido letal'), cd: 14, d: tr('Un aullido que empuja a todos los enemigos hacia las esquinas de la sala y los deja muy lentos.') }
   },
   coloso: {
@@ -154,7 +158,7 @@ function adaptK(p, e) {
   if (!(p.inmutT > G.time) || !p.adapt) return 1;
   // contra quien ya conoce: +5-15 % por nivel (golpes y disparos suyos); además cada adaptación sube +2 % el daño contra todo (hasta +60 %)
   const q = quien(e) || '', lv = (p.adapt[q] ? p.adapt[q].lv : 0) + (p.adapt[tr`${q} (a distancia)`] ? p.adapt[tr`${q} (a distancia)`].lv : 0);
-  return (1 + (.05 + .01 * (p.adaptL || 1)) * lv) * (1 + Math.min(.6, .02 * adaptTotal(p)));
+  return 1 + (.05 + .01 * (p.adaptL || 1)) * lv;
 }
 const BS = () => G.bestia || (G.bestia = { aullido: null, ondas: [], carga: null, grietas: [], caza: null });
 const vivosB = () => G.enemies.filter(e => !e.dead && !e.air);
@@ -179,7 +183,7 @@ function castBestia(p, k, L) {
     return true;
   }
   if (k === 'Q') {   // Forma Inmutable
-    p.inmutT = G.time + 120; p.adapt = {}; p.adaptL = L;
+    p.inmutT = G.time + 120; p.adapt = {}; p.adaptL = L; p.maxHp += INM_VIDA; p.hp += INM_VIDA; p.inmVida = INM_VIDA; p.inmRegen = 0;
     showBanner(tr('Forma Inmutable'), '#f2ecdc', tr('Peleas a puñetazos. Cada 3 golpes iguales te adaptas a ese ataque'));
     burst(p.x, p.y, '#f2ecdc', 30, 220); shake(8); sfx(70, .8, 'sawtooth', .07, -20); noise(.5, .05, 400);
     return true;
@@ -203,8 +207,12 @@ function esquina(r, e) {
 }
 function updateBestia(dt) {
   const p = G.player; if (!p) return;
-  // Forma Inmutable: se adapta cada 5 s
-  if (p.inmutT && p.inmutT <= G.time) { p.inmutT = 0; p.adapt = null; }
+  // Forma Inmutable: al terminar devuelve la vida extra; mientras dura, regenera 1 de vida lento (cada 8 s, −0,2 s por adaptación, mínimo 4 s)
+  if (p.inmutT && p.inmutT <= G.time) { p.inmutT = 0; p.adapt = null; p.maxHp -= p.inmVida || 0; p.hp = Math.min(p.hp, p.maxHp); p.inmVida = 0; }
+  else if (p.inmutT > G.time && !G.over && (p.inmRegen = (p.inmRegen || 0) + dt) >= Math.max(4, 8 - .2 * adaptTotal(p))) {
+    p.inmRegen = 0;
+    if (p.hp < p.maxHp) { p.hp++; addText(p.x, p.y - 24, tr('+1 vida'), '#f2ecdc', 11); }
+  }
   updateColosoAlfa(dt);
   const S = G.bestia; if (!S) return;
   const A = S.aullido;
@@ -348,8 +356,8 @@ function drawColosoAlfa() {
 function defensaBestia(p, d, por) {
   d = pielDePiedra(p, d);
   if (!(p.inmutT > G.time)) return d;
-  const k0 = por || tr('un golpe'), k = G.actor ? k0 : tr`${k0} (a distancia)`, A = p.adapt[k] || (p.adapt[k] = { n: 0, lv: 0 });
-  const r = d * (1 - A.lv / ADAPT_TOPE);   // se reduce con lo ya adaptado (antes de este golpe)
+  const k0 = por || tr('un golpe'), k = G.golpeDist ? tr`${k0} (a distancia)` : k0, A = p.adapt[k] || (p.adapt[k] = { n: 0, lv: 0 });
+  const r = d * (1 - inmRes(p)) * (1 - A.lv / ADAPT_TOPE);   // resistencia de la forma y lo ya adaptado a ese ataque (antes de este golpe)
   if (A.lv < ADAPT_TOPE && ++A.n % ADAPT_GOLPES === 0) {
     A.lv++;
     addText(p.x, p.y - 36, A.lv >= ADAPT_TOPE ? tr`¡Inmune a ${k}!` : tr`Adaptación ${A.lv}/10 · ${k}`, '#f2ecdc', 12);
@@ -361,7 +369,7 @@ function defensaBestia(p, d, por) {
 // v0.78: en Forma Inmutable no usa las armas: pelea a puñetazos, mucho más fuertes y sin gastar energía.
 // Combo de 3 (el tercero es un golpe pesado que empuja y aturde); el ataque cargado es un golpazo al suelo alrededor.
 const aturdirI = (e, t) => { t = e.isBoss ? t / 3 : e.isSub ? t / 2 : t; e.aturdT = Math.max(e.aturdT || 0, t); e.slowT = Math.max(e.slowT || 0, t); e.slowK = e.isBoss ? .5 : .05; };
-const punoBase = p => Math.max(4, bestDmg(p)) * (2.2 + .1 * (p.adaptL || 1));
+const punoBase = p => Math.max(4, bestDmg(p)) * (1.8 + .1 * (p.adaptL || 1));   // más el +30 % de la forma
 function punoInmutable(p) {
   if (!esBestia(p) || !(p.inmutT > G.time)) return false;
   const w = p.slots[p.cur], base = punoBase(p);
