@@ -220,7 +220,7 @@ function esquina(r, e) {
 function updateBestia(dt) {
   const p = G.player; if (!p) return;
   // Forma Inmutable: al terminar devuelve la vida extra; mientras dura, regenera 1 de vida lento (cada 8 s, −0,2 s por adaptación, mínimo 4 s)
-  if (p.inmutT && p.inmutT <= G.time) { p.inmutT = 0; p.adapt = null; p.maxHp -= p.inmVida || 0; p.hp = Math.min(p.hp, p.maxHp); p.inmVida = 0; }
+  if (p.inmutT && p.inmutT <= G.time) { p.inmutT = 0; p.inmutFinT = G.time; p.adapt = null; p.maxHp -= p.inmVida || 0; p.hp = Math.min(p.hp, p.maxHp); p.inmVida = 0; }
   else if (p.inmutT > G.time && !G.over && (p.inmRegen = (p.inmRegen || 0) + dt) >= Math.max(4, 8 - .2 * adaptTotal(p))) {
     p.inmRegen = 0;
     if (p.hp < p.maxHp) { p.hp++; addText(p.x, p.y - 24, tr('+1 vida'), '#f2ecdc', 11); }
