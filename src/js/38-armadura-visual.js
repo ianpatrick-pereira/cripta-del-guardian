@@ -341,7 +341,7 @@ function drawPlayer(p) {
     && !(arcoKey(w) && arcoEnMano(p) && !tiroCuadro(p));   // y el arco colgando de la mano, también
   const drawW = () => {
     // v0.77: las armas de la Bestia son su cuerpo: solo se dibuja el golpe
-    if (ARMA_BESTIA.has(w.style)) { if (p.swing) drawGolpeBestia(p, w, p.swing, Math.min(1, p.swing.t / p.swing.dur)); return; }
+    if (ARMA_BESTIA.has(w.style) || (p.char === 'beast' && p.inmutT > G.time)) { if (p.swing) drawGolpeBestia(p, w, p.swing, Math.min(1, p.swing.t / p.swing.dur)); return; }
     if (w.style === 'shield') {
       const push = p.swing ? Math.sin(Math.min(1, p.swing.t / p.swing.dur) * Math.PI) * 12 : 0, a = p.swing ? p.swing.a : p.aim;
       if (p.swing && drawEmpujon(p, w, p.swing, Math.min(1, p.swing.t / p.swing.dur))) drawWeapon(w, p.x + Math.cos(a) * (9 + push), p.y + 2 + bob + Math.sin(a) * (7 + push), a);   // v0.67: escudo HD

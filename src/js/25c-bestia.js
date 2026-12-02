@@ -64,7 +64,7 @@ function saltoBestia(p) {
 /** zarpazo/mordida/cornada: un golpe en arco que además desangra (n cargas) */
 function golpeBestia(p, w, o) {
   const { a, dmg, range = w.range, arc = w.arc, kb = 200, sangre = 0, dur = .14, spin = false } = o;
-  p.swing = { t: 0, dur, a, arc: spin ? TAU : arc, range, dir: (p.swingDir = -(p.swingDir || 1)), spin };
+  p.swing = { t: 0, dur, a, arc: spin ? TAU : arc, range, dir: (p.swingDir = -(p.swingDir || 1)), spin, puno: o.puno };
   const vidas = G.enemies.map(e => e.dead ? undefined : e.hp);
   meleeHit(p, w, range, spin ? TAU : arc, dmg, kb, spin);
   let n = 0;
@@ -75,6 +75,12 @@ function golpeBestia(p, w, o) {
 /** dibujo de los golpes de la Bestia (no lleva arma en la mano: es su cuerpo) */
 function drawGolpeBestia(p, w, s, prog) {
   const al = 1 - prog, from = s.a - s.dir * s.arc / 2;
+  if (s.puno && !s.spin) {   // puñetazo de la Forma Inmutable: un impacto blanco delante y una onda
+    const R = s.range * (.55 + .45 * Math.min(1, prog * 2.5)), cx = p.x + Math.cos(s.a) * R, cy = p.y + Math.sin(s.a) * R;
+    ctx.fillStyle = `rgba(242,236,220,${.85 * al})`; ctx.beginPath(); ctx.arc(cx, cy, 7 + 5 * prog, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(255,214,120,${.7 * al})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 10 + s.range * .35 * prog, s.a - s.arc / 2, s.a + s.arc / 2); ctx.stroke();
+    return;
+  }
   if (s.spin) {   // coletazo: un anillo que gira
     ctx.strokeStyle = `rgba(216,106,58,${.5 * al})`; ctx.lineWidth = 10;
     ctx.beginPath(); ctx.arc(p.x, p.y, s.range * .8, s.a + prog * TAU, s.a + prog * TAU + TAU * .75); ctx.stroke();
@@ -146,8 +152,9 @@ const adaptTotal = p => Object.values(p.adapt || {}).reduce((a, x) => a + x.lv, 
 /** daño extra de la Bestia contra un enemigo al que ya se adaptó */
 function adaptK(p, e) {
   if (!(p.inmutT > G.time) || !p.adapt) return 1;
-  const A = p.adapt[quien(e) || ''];
-  return A ? 1 + (.05 + .01 * (p.adaptL || 1)) * A.lv : 1;
+  // contra quien ya conoce: +5-15 % por nivel (golpes y disparos suyos); además cada adaptación sube +2 % el daño contra todo (hasta +60 %)
+  const q = quien(e) || '', lv = (p.adapt[q] ? p.adapt[q].lv : 0) + (p.adapt[tr`${q} (a distancia)`] ? p.adapt[tr`${q} (a distancia)`].lv : 0);
+  return (1 + (.05 + .01 * (p.adaptL || 1)) * lv) * (1 + Math.min(.6, .02 * adaptTotal(p)));
 }
 const BS = () => G.bestia || (G.bestia = { aullido: null, ondas: [], carga: null, grietas: [], caza: null });
 const vivosB = () => G.enemies.filter(e => !e.dead && !e.air);
@@ -173,7 +180,7 @@ function castBestia(p, k, L) {
   }
   if (k === 'Q') {   // Forma Inmutable
     p.inmutT = G.time + 120; p.adapt = {}; p.adaptL = L;
-    showBanner(tr('Forma Inmutable'), '#f2ecdc', tr('Cada 3 golpes te adaptas a ese ataque'));
+    showBanner(tr('Forma Inmutable'), '#f2ecdc', tr('Peleas a puñetazos. Cada 3 golpes iguales te adaptas a ese ataque'));
     burst(p.x, p.y, '#f2ecdc', 30, 220); shake(8); sfx(70, .8, 'sawtooth', .07, -20); noise(.5, .05, 400);
     return true;
   }
@@ -341,7 +348,7 @@ function drawColosoAlfa() {
 function defensaBestia(p, d, por) {
   d = pielDePiedra(p, d);
   if (!(p.inmutT > G.time)) return d;
-  const k = por || tr('un golpe'), A = p.adapt[k] || (p.adapt[k] = { n: 0, lv: 0 });
+  const k0 = por || tr('un golpe'), k = G.actor ? k0 : tr`${k0} (a distancia)`, A = p.adapt[k] || (p.adapt[k] = { n: 0, lv: 0 });
   const r = d * (1 - A.lv / ADAPT_TOPE);   // se reduce con lo ya adaptado (antes de este golpe)
   if (A.lv < ADAPT_TOPE && ++A.n % ADAPT_GOLPES === 0) {
     A.lv++;
@@ -350,6 +357,31 @@ function defensaBestia(p, d, por) {
   }
   if (A.lv >= ADAPT_TOPE) { addText(p.x, p.y - 26, tr('Adaptado'), '#f2ecdc', 11); return 0; }
   return Math.floor(r) + (Math.random() < r % 1 ? 1 : 0);
+}
+// v0.78: en Forma Inmutable no usa las armas: pelea a puñetazos, mucho más fuertes y sin gastar energía.
+// Combo de 3 (el tercero es un golpe pesado que empuja y aturde); el ataque cargado es un golpazo al suelo alrededor.
+const aturdirI = (e, t) => { t = e.isBoss ? t / 3 : e.isSub ? t / 2 : t; e.aturdT = Math.max(e.aturdT || 0, t); e.slowT = Math.max(e.slowT || 0, t); e.slowK = e.isBoss ? .5 : .05; };
+const punoBase = p => Math.max(4, bestDmg(p)) * (2.2 + .1 * (p.adaptL || 1));
+function punoInmutable(p) {
+  if (!esBestia(p) || !(p.inmutT > G.time)) return false;
+  const w = p.slots[p.cur], base = punoBase(p);
+  const n = p.punoT > G.time ? ((p.punoN || 0) + 1) % 3 : 0; p.punoN = n; p.punoT = G.time + .8;
+  p.cd = n === 2 ? .45 : .28;
+  if (n < 2) { golpeBestia(p, w, { a: p.aim, dmg: Math.round(base), range: 56, arc: 1.5, kb: 280, dur: .12, puno: true }); sfx(150, .06, 'square', .04, -60); noise(.05, .05, 900); }
+  else {
+    golpeBestia(p, w, { a: p.aim, dmg: Math.round(base * 1.8), range: 82, arc: 2.4, kb: 520, dur: .2, puno: true, alPegar: e => aturdirI(e, .6) });
+    shake(5); sfx(90, .14, 'sawtooth', .06, -40); noise(.12, .07, 500);
+  }
+  return true;
+}
+function golpazoInmutable(p) {
+  if (!esBestia(p) || !(p.inmutT > G.time)) return false;
+  const w = p.slots[p.cur], R = 130;
+  p.cd = Math.max(p.cd, .5);
+  golpeBestia(p, w, { a: p.aim, dmg: Math.round(punoBase(p) * 3.5), range: R, kb: 600, dur: .3, spin: true, puno: true, alPegar: e => aturdirI(e, 1.2) });
+  BS().ondas.push({ x: p.x, y: p.y, R, t: .45, max: .45, c: '#f2ecdc' });
+  addText(p.x, p.y - 32, tr('¡Golpazo!'), '#f2ecdc', 13); shake(9); sfx(70, .3, 'sawtooth', .07, -30); noise(.25, .08, 350);
+  return true;
 }
 /** tamaño del dibujo de la Bestia (más grande en Forma Inmutable) */
 const tamBestia = p => p.inmutT > G.time ? 1.3 : 1;
@@ -371,4 +403,4 @@ function drawBestia() {
   ctx.globalAlpha = 1;
 }
 
-export { adaptK, BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };
+export { adaptK, golpazoInmutable, punoInmutable, BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };

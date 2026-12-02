@@ -1,6 +1,6 @@
 // ================= Jugador =================
 import { enBandera } from './26a-arquera.js';
-import { bestiaVel, rugido } from './25c-bestia.js';
+import { bestiaVel, golpazoInmutable, punoInmutable, rugido } from './25c-bestia.js';
 import { destelloDisparo, pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { $ } from './00-inicio.js';
@@ -224,6 +224,7 @@ function novaAlmas(p) {
 
 function attack(p) {
   p.atkN = (p.atkN || 0) + 1;   // la guía del primer piso cuenta los ataques
+  if (punoInmutable(p)) return;   // v0.78: la Forma Inmutable pelea a puñetazos
   const w = p.slots[p.cur], cost = w.en || 0;
   p.cd = w.cd * (p.rageT > 0 ? .7 : 1) * (enBandera(p) ? .75 : 1);   // v0.74: el Estandarte de guerra acelera los disparos
   if (p.char === 'knight' && w.type === 'melee') p.parryT = tl('egida') ? .3 : .2;
@@ -327,6 +328,7 @@ function reflect(pr, a, dmg) {
   sfx(1200, .05, 'square', .02);
 }
 function chargedAttack(p) {
+  if (golpazoInmutable(p)) return;
   const w = p.slots[p.cur], cost = w.chgEn || 10;
   if (p.en < cost) { addText(p.x, p.y - 26, tr`Carga: necesitas ${cost} de energía`, '#5aa4e8', 12); sfx(120, .08, 'square', .03); return; }
   p.en -= cost; p.chgN = (p.chgN || 0) + 1;
