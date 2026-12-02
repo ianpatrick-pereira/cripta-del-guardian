@@ -1,46 +1,54 @@
 # Informe de balance
 
-Generado por `node pruebas/balance.js armas`.
+Generado por `node pruebas/balance.js 2 clases`.
 
 El bot juega peor que una persona (no recoge botín ni elige bien las mejoras): compara clases, pisos y armas entre sí, no mide la dificultad real.
 
 ## Límites (pruebas/balance-limites.jsonc)
 
-**✓ Ningún límite roto** (23 armas comprobadas)
+**✓ Ningún límite roto** (8 pisos y 5 clases comprobados)
 
-- ⚠ Arma «Arco explosivo»: 1.80× la mediana (aviso fuera de 0.6–1.7)
-- ⚠ Arma «Ojo del abismo»: 1.85× la mediana (aviso fuera de 0.6–1.7)
-- ⚠ Arma «Tomo de protección»: 0.47× la mediana (aviso fuera de 0.6–1.7)
+- ⚠ Piso 3: 3.9× más difícil que el piso 2 (aviso desde 1.8×)
+- ⚠ Piso 4: 2.0× más difícil que el piso 3 (aviso desde 1.8×)
+- ⚠ Piso 7: 2.2× más difícil que el piso 6 (aviso desde 1.8×)
+- ⚠ Asesino necesita 2.3× las vidas de Caballero (aviso desde 2×)
 
+## Dificultad por piso
 
-## Armas a 3★ (piso 4)
+El bot es inmortal: cada celda dice cuántas barras de vida llenas habría necesitado para terminar el piso (media de 2 partidas). 1 = justo una vida entera. Una persona con mejoras, reliquias y pociones necesita menos; lo útil es ver dónde sube de golpe.
 
-Daño por segundo, en manos de la clase que la domina. «Contra un blanco»: dos enemigos quietos y energía infinita (lo fuerte que es el arma). «Contra un grupo»: seis enemigos que se mueven y atacan, con la energía normal y sin recoger orbes (lo que rinde en una pelea; favorece a las armas que golpean a varios a la vez). Mediana contra un blanco: 29.1. Marcadas: contra un blanco, más de 1.7× (⬆) o menos de 0.6× (⬇) la mediana (los avisos de pruebas/balance-limites.jsonc).
+| Piso | Caballero | Tirador | Asesino | Nigromante | Bestia | Salas | Subjefe | Jefe |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 13.6 | 1.8 | 14.5 | 6.5 | 10.8 | 0.4 | 1.1 | 7.9 |
+| 2 | 8.0 | 3.7 | 16.9 | 5.9 | 9.1 | 1.5 | 1.5 | 5.7 |
+| 3 | 32.1 | 15.1 | 66.8 | 23.6 | 31.9 | 4.3 | 8.1 | 21.6 |
+| 4 | 51.3 | 50.2 | 116.8 | 66.4 | 50.0 | 18.7 | 18.6 | 29.6 |
+| 5 | 49.1 | 48.8 | 121.9 | 105.6 | 70.6 | 23.2 | 30.1 | 25.9 |
+| 6 | 27.4 | 41.8 | 43.1 | 49.4 | 34.9 | 10.7 | 12.8 | 15.8 |
+| 7 | 56.4 | 90.2 | 147.5 | 74.6 | 73.0 | 12.3 | 38.8 | 37.3 |
+| 8 | 65.0 | 127.0 | 173.1 | 105.2 | 73.6 | 20.2 | 41.8 | 46.8 |
 
-| Arma | Rareza | Clase | Contra un blanco (daño/s) | × mediana | Contra un grupo (daño/s) | Grupo despejado | Energía al final |
-|---|---|---|---|---|---|---|---|
-| Ojo del abismo ⬆ | epic | Nigromante | 53.9 | 1.85 | 21.8 | 3/3 | 37 % |
-| Arco explosivo ⬆ | epic | Tirador | 52.2 | 1.80 | 29.4 | 3/3 | 30 % |
-| Lanza de guardia | uncommon | Caballero | 44.3 | 1.52 | 45.6 | 3/3 | 86 % |
-| Katana | common | Asesino | 43.4 | 1.49 | 46.9 | 3/3 | 48 % |
-| Kusarigama | uncommon | Asesino | 41.2 | 1.42 | 33.6 | 2/3 | 52 % |
-| Guadaña | epic | Asesino | 40.2 | 1.38 | 76.0 | 3/3 | 85 % |
-| Ballesta pesada | rare | Tirador | 38.8 | 1.34 | 33.3 | 3/3 | 38 % |
-| Espada de hierro | uncommon | Caballero | 33.9 | 1.17 | 41.7 | 3/3 | 96 % |
-| Arco triple | rare | Tirador | 32.7 | 1.12 | 24.1 | 3/3 | 28 % |
-| Estrellas ninja | rare | Asesino | 31.7 | 1.09 | 29.1 | 3/3 | 26 % |
-| Martillo de guerra | rare | Caballero | 30.0 | 1.03 | 42.0 | 3/3 | 100 % |
-| Arco corto | common | Tirador | 29.1 | 1.00 | 18.1 | 3/3 | 45 % |
-| Báculo de almas | common | Nigromante | 28.8 | 0.99 | 9.5 | 1/3 | 27 % |
-| Grimorio de almas | rare | Nigromante | 27.6 | 0.95 | 11.4 | 1/3 | 26 % |
-| Espada corta | rare | Caballero | 26.4 | 0.91 | 28.8 | 3/3 | 77 % |
-| Garrote | common | Caballero | 26.2 | 0.90 | 37.9 | 3/3 | 99 % |
-| Espada oxidada | common | Caballero | 26.0 | 0.89 | 33.8 | 3/3 | 100 % |
-| Mosquete | rare | Tirador | 25.4 | 0.87 | 58.2 | 3/3 | 79 % |
-| Escudo de púas | uncommon | Caballero | 23.4 | 0.80 | 20.7 | 3/3 | 83 % |
-| Honda | common | Tirador | 22.7 | 0.78 | 12.4 | 1/3 | 11 % |
-| Orbe del vacío | uncommon | Nigromante | 21.9 | 0.75 | 23.4 | 3/3 | 49 % |
-| Linterna de almas | uncommon | Nigromante | 21.5 | 0.74 | 8.7 | 0/3 | 86 % |
-| Tomo de protección ⬇ | rare | Nigromante | 13.7 | 0.47 | 6.6 | 0/3 | 39 % |
+| Clase | Vidas por piso (media) | Minutos por piso | Salas que no pudo terminar |
+|---|---|---|---|
+| Caballero | 37.9 | 3.7 | 2 |
+| Tirador | 47.3 | 6.2 | 29 |
+| Asesino | 87.6 | 4.0 | 5 |
+| Nigromante | 54.7 | 6.3 | 43 |
+| Bestia | 44.2 | 4.0 | 6 |
 
-_138 partidas en 392 s._
+### Quién hace más daño
+
+- Elena, Corazón de la Cripta: 8 % del daño recibido
+- El Gemelo de Aldric: 8 % del daño recibido
+- Fantasma: 8 % del daño recibido
+- Obispo de Ceniza: 7 % del daño recibido
+- El Obispo Hueco: 7 % del daño recibido
+- Embestidor: 6 % del daño recibido
+- Excavador: 6 % del daño recibido
+- El Señor del Osario: 6 % del daño recibido
+- Escudero: 5 % del daño recibido
+- La Forjadora: 5 % del daño recibido
+- Herrero Fundido: 5 % del daño recibido
+- El Devorador de Luz: 4 % del daño recibido
+
+_80 partidas en 287 s._

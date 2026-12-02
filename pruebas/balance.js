@@ -138,9 +138,9 @@ const probarArma = ([id, ch, blanco]) => {
     for (let i = 1; i < 8; i++) { const k = porPiso[i] / Math.max(.1, porPiso[i - 1]), txt = `Piso ${i + 1}: ${k.toFixed(1)}× más difícil que el piso ${i}`;
       if (k > L.pisos.saltoFallo) fallos.push(`${txt} (límite ${L.pisos.saltoFallo}×)`); else if (k > L.pisos.saltoAviso) avisos.push(`${txt} (aviso desde ${L.pisos.saltoAviso}×)`); }
     const cl = CLASES.map(ch => ({ ch, v: vidas(C.filter(t => t.ch === ch)) })).sort((a, b) => a.v - b.v), k = cl[cl.length - 1].v / Math.max(.1, cl[0].v);
-    const txt = `${NOMBRE[cl[2].ch]} necesita ${k.toFixed(1)}× las vidas de ${NOMBRE[cl[0].ch]}`;
+    const txt = `${NOMBRE[cl[cl.length - 1].ch]} necesita ${k.toFixed(1)}× las vidas de ${NOMBRE[cl[0].ch]}`;
     if (k > L.clases.diferenciaFallo) fallos.push(`${txt} (límite ${L.clases.diferenciaFallo}×)`); else if (k > L.clases.diferenciaAviso) avisos.push(`${txt} (aviso desde ${L.clases.diferenciaAviso}×)`);
-    ok.push('8 pisos y 3 clases comprobados');
+    ok.push(`8 pisos y ${CLASES.length} clases comprobados`);
   }
   md.splice(6, 0, '## Límites (pruebas/balance-limites.jsonc)', '',
     fallos.length ? `**✗ ${fallos.length} límites rotos**` : `**✓ Ningún límite roto** (${ok.join(', ')})`, '',

@@ -10,7 +10,7 @@ import { espLv } from '../12-armas-con-estilo-propio.js';
 import { almaVuela } from '../37g-baculo-hd.js';
 defWeapon('tomo', {
   orden: 55,
-  datos: { name: tr('Tomo de protección'), type: 'staff', style: 'tomo', shape: 'book', gem: '#ffd27a', rarity: 'rare', dmg: 2, cd: .38, speed: 520, pierce: 0, shots: 4, en: 2, chg: 'tomo', chgEn: 15 },
+  datos: { name: tr('Tomo de protección'), type: 'staff', style: 'tomo', shape: 'book', gem: '#ffd27a', rarity: 'rare', dmg: 3, cd: .38, speed: 520, pierce: 0, shots: 4, en: 2, chg: 'tomo', chgEn: 15 },
   familia: 'necro',
   potencia: 1.15,
   estilo: {
