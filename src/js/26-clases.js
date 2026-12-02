@@ -1,5 +1,5 @@
 // ================= Clases: mecánicas, talentos y especialización =================
-import { adaptK, bestiaK, bestiaRes, saltoBestia } from './25c-bestia.js';
+import { devorar, adaptK, bestiaK, bestiaRes, saltoBestia } from './25c-bestia.js';
 import { bajaCaballero } from './25b-caballero.js';
 import { enBandera } from './26a-arquera.js';
 import { drawLinternaHD, pulsoLinterna } from './37g-baculo-hd.js';
@@ -278,6 +278,7 @@ function classKill(e, src) {
   subKill(p, e);
   plagaMuerte(p, e);
   bajaCaballero(p, e, subLv(p));
+  devorar(p, e);   // v0.79: la Bestia se cura al matar
   if (p.char === 'archer' && dist(p, e) > 200) dareCount('far');
   if (src && src.veil) { p.veilT = Math.max(p.veilT, src.veil); burst(p.x, p.y, '#3a3348', 6, 90, 4); }
   if (p.char === 'rogue') {

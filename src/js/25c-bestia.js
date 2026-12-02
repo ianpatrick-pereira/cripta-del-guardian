@@ -18,6 +18,14 @@ import { hurtEnemy, quien } from './14-enemigos.js';
 import { bestDmg } from './26-clases.js';
 
 const BESTIA_COL = '#d86a3a';
+// v0.79 (Patrick: le costaba aguantar fuera de la Forma Inmutable): Fuerza bestial y Piel gruesa siempre activas,
+// y Devorar: cada enemigo que matas tiene un 30 % de curarte 1 (subjefes y jefes, 2 seguros)
+const FUERZA_BESTIAL = 1.15, PIEL_GRUESA = .15, DEVORAR = .3;
+function devorar(p, e) {
+  if (!esBestia(p) || p.hp >= p.maxHp) return;
+  const n = e.isBoss || e.isSub ? 2 : Math.random() < DEVORAR ? 1 : 0; if (!n) return;
+  p.hp = Math.min(p.maxHp, p.hp + n); addText(p.x, p.y - 24, tr`Devorar +${n}`, '#d4474b', 12); burst(e.x, e.y, '#b0303a', 8, 90);
+}
 /** fila de la hoja beast_atq que usa cada arma (la de las púas, «extra», la pone el cargado de la Cola) */
 const FILA_BESTIA = { garras: 'reposo', colmillos: 'caminar', cuernos: 'herido', cola: 'muerte' };
 const esBestia = p => !!p && p.char === 'beast';
@@ -28,7 +36,7 @@ function sangrar(e, n = 1) {
 }
 /** daño extra de la clase sobre cada golpe (lo llama classHit) */
 function bestiaK(p) {
-  let k = 1;
+  let k = FUERZA_BESTIAL;                              // v0.79: Fuerza bestial (+15 % de daño siempre)
   if (p.hp * 2 <= p.maxHp) k *= 1.3;                  // Instinto salvaje
   if (p.rugidoT > G.time) k *= 1.25;                  // Rugido
   if (p.inmutT > G.time) k *= INM_DANO * (1 + Math.min(.6, .02 * adaptTotal(p)));   // Forma Inmutable: +30 % base, +2 % por adaptación
@@ -357,7 +365,9 @@ function drawColosoAlfa() {
 
 /** daño que recibe la Bestia: Piel de piedra y Forma Inmutable (se adapta a quien la golpea) */
 function defensaBestia(p, d, por) {
+  if (!esBestia(p)) return d;
   d = pielDePiedra(p, d);
+  { const r = d * (1 - PIEL_GRUESA); d = Math.floor(r) + (Math.random() < r % 1 ? 1 : 0); }   // Piel gruesa: −15 % de daño
   if (!(p.inmutT > G.time)) return d;
   const k0 = por || tr('un golpe'), k = G.golpeDist ? tr`${k0} (a distancia)` : k0, A = p.adapt[k] || (p.adapt[k] = { n: 0, lv: 0 });
   const r = d * (1 - inmRes(p)) * (1 - A.lv / ADAPT_TOPE);   // resistencia de la forma y lo ya adaptado a ese ataque (antes de este golpe)
@@ -416,4 +426,4 @@ function drawBestia() {
   ctx.globalAlpha = 1;
 }
 
-export { adaptK, golpazoInmutable, punoInmutable, BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };
+export { devorar, adaptK, golpazoInmutable, punoInmutable, BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };
