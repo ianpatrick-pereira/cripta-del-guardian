@@ -182,7 +182,7 @@ const CHARS = {
   // v0.77: la Bestia (pelea con su cuerpo: garras, colmillos, cuernos y cola)
   beast:  { name: tr('Bestia'), spr: 'beast', hp: 10, sh: 3, speed: 195, en: 80, start: ['garras', 'colmillos'], abil: tr('Rugido'), abilDesc: tr('Un rugido que aturde a los enemigos cercanos y te da +25 % de daño durante 4 s.'), cd: 12, cost: 25,
             role: tr('Una criatura que pelea con su propio cuerpo'), fam: tr('garras, colmillos, cuernos y cola'),
-            mech: tr('Instinto salvaje: con la mitad de la vida o menos haces +30 % de daño y corres más. Sed de sangre: cada 10 golpes que aciertas te curan 1. Esquiva: un salto que araña a todo lo que atraviesas. Fuerza bestial: +15 % de daño. Piel gruesa: recibes un 15 % menos de daño. Devorar: cada enemigo que matas puede curarte 1.') },
+            mech: tr('Instinto salvaje: con la mitad de la vida o menos haces +30 % de daño y corres más. Sed de sangre: cada 10 golpes que aciertas te curan 1. Esquiva: un salto que araña a todo lo que atraviesas. Fuerza bestial: +15 % de daño. Piel gruesa: recibes un 15 % menos de daño. Frenesí: cada baja te da +6 % de daño y velocidad durante 5 s (hasta 5 veces).') },
 };
 const UPG = {
   hp:   { name: tr('Vitalidad'),      desc: tr('+1 de vida máxima por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },

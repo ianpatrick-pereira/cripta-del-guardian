@@ -19,12 +19,13 @@ import { bestDmg } from './26-clases.js';
 
 const BESTIA_COL = '#d86a3a';
 // v0.79 (Patrick: le costaba aguantar fuera de la Forma Inmutable): Fuerza bestial y Piel gruesa siempre activas,
-// y Devorar: cada enemigo que matas tiene un 30 % de curarte 1 (subjefes y jefes, 2 seguros)
-const FUERZA_BESTIAL = 1.15, PIEL_GRUESA = .15, DEVORAR = .3;
-function devorar(p, e) {
-  if (!esBestia(p) || p.hp >= p.maxHp) return;
-  const n = e.isBoss || e.isSub ? 2 : Math.random() < DEVORAR ? 1 : 0; if (!n) return;
-  p.hp = Math.min(p.maxHp, p.hp + n); addText(p.x, p.y - 24, tr`Devorar +${n}`, '#d4474b', 12); burst(e.x, e.y, '#b0303a', 8, 90);
+// y Frenesí (elegida por Patrick): cada baja da +6 % de daño y velocidad durante 5 s, acumulable hasta 5 veces
+const FUERZA_BESTIAL = 1.15, PIEL_GRUESA = .15, FRENESI = .06, FRENESI_MAX = 5, FRENESI_T = 5;
+const frenesiN = p => p.frenT > G.time ? p.frenN || 0 : 0;
+function frenesi(p) {
+  if (!esBestia(p)) return;
+  p.frenN = Math.min(FRENESI_MAX, frenesiN(p) + 1); p.frenT = G.time + FRENESI_T;
+  addText(p.x, p.y - 24, tr`Frenesí ×${p.frenN}`, '#d86a3a', 11);
 }
 /** fila de la hoja beast_atq que usa cada arma (la de las púas, «extra», la pone el cargado de la Cola) */
 const FILA_BESTIA = { garras: 'reposo', colmillos: 'caminar', cuernos: 'herido', cola: 'muerte' };
@@ -36,7 +37,7 @@ function sangrar(e, n = 1) {
 }
 /** daño extra de la clase sobre cada golpe (lo llama classHit) */
 function bestiaK(p) {
-  let k = FUERZA_BESTIAL;                              // v0.79: Fuerza bestial (+15 % de daño siempre)
+  let k = FUERZA_BESTIAL * (1 + FRENESI * frenesiN(p));   // v0.79: Fuerza bestial (+15 % siempre) y Frenesí
   if (p.hp * 2 <= p.maxHp) k *= 1.3;                  // Instinto salvaje
   if (p.rugidoT > G.time) k *= 1.25;                  // Rugido
   if (p.inmutT > G.time) k *= INM_DANO * (1 + Math.min(.6, .02 * adaptTotal(p)));   // Forma Inmutable: +30 % base, +2 % por adaptación
@@ -46,7 +47,7 @@ const sedCada = () => 10 - cu('b_sed');
 // Forma Inmutable (v0.79, Patrick): al transformarse ya gana daño, resistencia y velocidad base, y cada adaptación los sube
 const INM_DANO = 1.3, INM_RES = .2, INM_VEL = .2, INM_VIDA = 4;
 const inmRes = p => INM_RES + Math.min(.3, .015 * adaptTotal(p));   // 20 % base, +1,5 % por adaptación (tope 50 %)
-const bestiaVel = p => !esBestia(p) ? 0 : (p.hp * 2 <= p.maxHp ? .15 : 0) + (p.inmutT > G.time ? INM_VEL + Math.min(.3, .015 * adaptTotal(p)) : 0);
+const bestiaVel = p => !esBestia(p) ? 0 : (p.hp * 2 <= p.maxHp ? .15 : 0) + FRENESI * frenesiN(p) + (p.inmutT > G.time ? INM_VEL + Math.min(.3, .015 * adaptTotal(p)) : 0);
 /** Sed de sangre: cada 10 golpes cuerpo a cuerpo que aciertan, 1 de vida */
 function sedDeSangre(p) {
   if (!esBestia(p)) return;
@@ -426,4 +427,4 @@ function drawBestia() {
   ctx.globalAlpha = 1;
 }
 
-export { devorar, adaptK, golpazoInmutable, punoInmutable, BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };
+export { frenesi, adaptK, golpazoInmutable, punoInmutable, BESTIA_SENDA, BS_COL, castBestia, defensaBestia, drawBestia, tamBestia, updateBestia, BESTIA_COL, bestiaK, bestiaRes, bestiaVel, drawGolpeBestia, esBestia, golpeBestia, rugido, saltoBestia, sangrar, sedDeSangre };

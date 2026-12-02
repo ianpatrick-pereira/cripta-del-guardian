@@ -1508,7 +1508,7 @@
   "Un rugido que aturde a los enemigos cercanos y te da +25 % de daño durante 4 s.": "A roar that stuns nearby enemies and gives you +25% damage for 4 s.",
   "Una criatura que pelea con su propio cuerpo": "A creature that fights with its own body",
   "garras, colmillos, cuernos y cola": "claws, fangs, horns and tail",
-  "Instinto salvaje: con la mitad de la vida o menos haces +30 % de daño y corres más. Sed de sangre: cada 10 golpes que aciertas te curan 1. Esquiva: un salto que araña a todo lo que atraviesas. Fuerza bestial: +15 % de daño. Piel gruesa: recibes un 15 % menos de daño. Devorar: cada enemigo que matas puede curarte 1.": "Wild instinct: at half health or less you deal +30% damage and run faster. Bloodthirst: every 10 hits that land heal you 1. Dodge: a pounce that claws everything you pass through. Beastly strength: +15% damage. Thick hide: you take 15% less damage. Devour: every enemy you kill may heal you 1.",
+  "Instinto salvaje: con la mitad de la vida o menos haces +30 % de daño y corres más. Sed de sangre: cada 10 golpes que aciertas te curan 1. Esquiva: un salto que araña a todo lo que atraviesas. Fuerza bestial: +15 % de daño. Piel gruesa: recibes un 15 % menos de daño. Frenesí: cada baja te da +6 % de daño y velocidad durante 5 s (hasta 5 veces).": "Wild instinct: at half health or less you deal +30% damage and run faster. Bloodthirst: every 10 hits that land heal you 1. Dodge: a pounce that claws everything you pass through. Beastly strength: +15% damage. Thick hide: you take 15% less damage. Frenzy: each kill gives you +6% damage and speed for 5 s (up to 5 times).",
   "Rugido atronador": "Thunderous roar",
   "El Rugido llega 15 px más lejos y aturde 0,2 s más por nivel": "Roar reaches 15 px farther and stuns 0.2 s longer per level",
   "Sed insaciable": "Insatiable thirst",
@@ -1552,5 +1552,5 @@
   "Adaptación {0}/10 · {1}": "Adaptation {0}/10 · {1}",
   "Adaptado": "Adapted",
   "la marca quita más vida y dura más; la Forma Inmutable hace más daño a lo que ya conoce; el Aullido pega más y frena más tiempo.": "the mark takes more health and lasts longer; Immutable Form deals more damage to what it already knows; the Howl hits harder and slows longer.",
-  "Devorar +{0}": "Devour +{0}"
+  "Frenesí ×{0}": "Frenzy ×{0}"
 }
