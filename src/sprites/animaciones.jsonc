@@ -17,7 +17,7 @@
     "herido":  { "fila": 2, "cuadros": 1 },
     "muerte":  { "fila": 2, "desde": 1, "cuadros": 3, "fps": 6 }
   },
-  // Bestia (v0.77): dibujo PROVISIONAL hecho por código (herramientas: tools/bestia.py en el hilo) hasta que llegue su hoja HD.
+  // Bestia (v0.77): hoja HD por IA con fondo verde (mismo tamaño que el Caballero).
   // Fila 0: reposo; fila 1: caminar; fila 2: herida + 3 de muerte.
   "beast": {
     "cuadro": [64, 64],
