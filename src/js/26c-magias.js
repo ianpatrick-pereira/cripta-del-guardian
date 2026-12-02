@@ -18,6 +18,7 @@ import { nearestEnemy } from './11-jugador.js';
 import { summonBones } from './12-armas-con-estilo-propio.js';
 import { hurtEnemy } from './14-enemigos.js';
 import { bestDmg, subLv } from './26-clases.js';
+import { BESTIA_SENDA, BS_COL, castBestia, drawBestia, updateBestia } from './25c-bestia.js';
 import { CABALLERO, CB_COL, castCaballero, drawCaballero, drawCaballeroSuelo, updateCaballero } from './25b-caballero.js';
 import { ARQUERA, AQ_COL, castArquera, drawArquera, drawArqueraSuelo, updateArquera } from './26a-arquera.js';
 import { NINJA, NJ_COL, castNinja, drawNinja, drawNinjaSuelo, updateNinja } from './26b-ninja.js';
@@ -36,6 +37,7 @@ const MAGIAS = {
     Q: { n: tr('Muro de hueso y piedra'), cd: 9, d: tr('Levantas un muro delante de ti que para los disparos enemigos unos segundos.') },
     E: { n: tr('Raíces del osario'), cd: 11, d: tr('Raíces y huesos brotan donde apuntas y atrapan a los enemigos sin dejarlos moverse.') }
   },
+  ...BESTIA_SENDA,   // v0.77: Senda de La Bestia (25c-bestia.js)
   ...CABALLERO,   // v0.75: y las del Caballero (25b-caballero.js)
   ...ARQUERA,   // v0.74: y las de la Arquera (26a-arquera.js)
   ...NINJA   // v0.73: las sendas del Asesino usan el mismo sistema (F/Q/E, 26b-ninja.js)
@@ -78,7 +80,8 @@ function castMagia(p, k) {
   if (k !== 'F' && cdMagia(p, k) > 0) return false;
   const m = p.spec, L = subLv(p), base = dmgMagia(p), S = M();
   let ok = true;
-  if (CABALLERO[m]) ok = castCaballero(p, k, L);
+  if (BESTIA_SENDA[m]) ok = castBestia(p, k, L);
+  else if (CABALLERO[m]) ok = castCaballero(p, k, L);
   else if (ARQUERA[m]) ok = castArquera(p, k, L);
   else if (NINJA[m]) ok = castNinja(p, k, L);
   else if (m === 'luz') {
@@ -139,7 +142,7 @@ function castMagia(p, k) {
     }
   } else ok = false;
   if (ok && k !== 'F') { p.mcd = p.mcd || {}; p.mcd[k] = MAGIAS[m][k].cd * (1 - p.ms.cd); }
-  if (ok && k !== 'F') pulso(p.x, p.y, { luz: '#ffe08a', sombra: '#b07aff', tierra: '#d09a60', ...NJ_COL, ...AQ_COL, ...CB_COL }[m] || '#ece4cf', k === 'F' ? 52 : 38);   // v0.71: onda al lanzar
+  if (ok && k !== 'F') pulso(p.x, p.y, { luz: '#ffe08a', sombra: '#b07aff', tierra: '#d09a60', ...NJ_COL, ...AQ_COL, ...CB_COL, ...BS_COL }[m] || '#ece4cf', k === 'F' ? 52 : 38);   // v0.71: onda al lanzar
   return ok;
 }
 function plagar(e, t, dmg) {
@@ -160,7 +163,7 @@ function plagaMuerte(p, e) {
 function updateMagias(dt) {
   const p = G.player;
   if (p && p.mcd) for (const k in p.mcd) p.mcd[k] -= dt;
-  updateNinja(dt); updateArquera(dt); updateCaballero(dt);
+  updateNinja(dt); updateArquera(dt); updateCaballero(dt); updateBestia(dt);
   if (!G.magia) return;
   const S = G.magia;
   for (const C of S.cols) {
@@ -282,7 +285,7 @@ function drawMagiasSuelo() {
 }
 // lo que va por encima (columnas de luz, rayos, muros)
 function drawMagias() {
-  drawNinja(); drawArquera(); drawCaballero();
+  drawNinja(); drawArquera(); drawCaballero(); drawBestia();
   if (!G.magia) return;
   const S = G.magia, p = G.player;
   for (const W of S.muros) {

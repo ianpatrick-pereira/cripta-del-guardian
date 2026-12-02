@@ -1,5 +1,6 @@
 // ================= Jugador =================
 import { enBandera } from './26a-arquera.js';
+import { bestiaVel, rugido } from './25c-bestia.js';
 import { destelloDisparo, pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { $ } from './00-inicio.js';
@@ -88,7 +89,7 @@ function updatePlayer(dt) {
     if (rc('polvora')) { const bx = p.x, by = p.y; G.parts.push({ x: bx, y: by, vx: 0, vy: 0, life: .8, max: .8, color: '#2a2433', size: 10 }); later(.8, () => explode(bx, by, 70, 8, true)); }
   }
   setWantDash(false);
-  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (p.njVelT > 0 ? p.njVelK || 0 : 0) + (p.rageT > 0 && p.spec === 'furia' ? .2 : 0)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
+  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (p.njVelT > 0 ? p.njVelK || 0 : 0) + (p.rageT > 0 && p.spec === 'furia' ? .2 : 0) + bestiaVel(p)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
   if (p.dashT > 0) {
     p.dashT -= dt;
     const dsp = p.lunge ? 720 : p.blink ? 1150 : 560;
@@ -190,8 +191,8 @@ function updatePlayer(dt) {
 
 function useAbility(p) {
   const ch = CHARS[p.char];
-  (G.vfx || (G.vfx = [])).push({ k: 'glyph', x: p.x, y: p.y + 6, t: 0, max: .7, r: 40, c: { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a' });
-  pulso(p.x, p.y, { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' }[p.char] || '#ffd27a', 56);   // v0.71: onda al lanzar la habilidad
+  (G.vfx || (G.vfx = [])).push({ k: 'glyph', x: p.x, y: p.y + 6, t: 0, max: .7, r: 40, c: { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0', beast: '#d86a3a' }[p.char] || '#ffd27a' });
+  pulso(p.x, p.y, { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0', beast: '#d86a3a' }[p.char] || '#ffd27a', 56);   // v0.71: onda al lanzar la habilidad
   if (p.spec) { p.abilCd = SPECS[p.spec].cd * (1 - p.ms.cd); specAbility(p); return; }
   p.abilCd = ch.cd * (1 - p.ms.cd);
   if (p.char === 'knight') { const t = 2.5 + rc('estandarte'); p.bulwarkT = t; p.inv = Math.max(p.inv, t); sfx(300, .4, 'triangle', .06, 300); burst(p.x, p.y, '#e3a24a', 18, 160); }
@@ -203,7 +204,8 @@ function useAbility(p) {
       }
       sfx(700, .08, 'triangle', .04, -300);
     });
-  } else if (p.char === 'necro') { novaAlmas(p); if (rc('filacteria')) p.abilCd *= .7; }
+  } else if (p.char === 'beast') rugido(p);
+  else if (p.char === 'necro') { novaAlmas(p); if (rc('filacteria')) p.abilCd *= .7; }
   else { p.shadowT = 5 + rc('capa'); sfx(200, .5, 'sine', .05, -120); burst(p.x, p.y, '#3a3348', 20, 140, 5); }   // v0.69: 5 s (antes 3)
 }
 // v0.69: Nova de almas del Nigromante: daña, empuja y congela a todo lo cercano

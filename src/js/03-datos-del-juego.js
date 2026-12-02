@@ -43,6 +43,11 @@ const CHG_LV = {
   grimorio: [tr('Cosecha de almas'), tr('Cosecha voraz'), tr('Cosecha profunda'), tr('Cosecha del abismo'), tr('Juicio de almas')],
   linterna: [tr('Linterna'), tr('Linterna duradera'), tr('Linterna eterna'), tr('Linterna sagrada'), tr('Faro de almas')],
   tomo:     [tr('Barrera'), tr('Barrera firme'), tr('Barrera duradera'), tr('Barrera triple'), tr('Santuario')],
+  // armas de la Bestia (v0.77)
+  garras:    [tr('Desgarro'), tr('Desgarro feroz'), tr('Tormenta de garras'), tr('Frenesí de garras'), tr('Carnicería')],
+  colmillos: [tr('Mordida feroz'), tr('Mordida salvaje'), tr('Mordida sangrienta'), tr('Mordida voraz'), tr('Fauces del abismo')],
+  cuernos:   [tr('Embestida'), tr('Embestida brutal'), tr('Doble embestida'), tr('Estampida'), tr('Avalancha')],
+  cola:      [tr('Púas'), tr('Lluvia de púas'), tr('Abanico de púas'), tr('Anillo de púas'), tr('Tormenta de púas')],
 };
 const chgName = w => CHG_LV[w.chg][(w.stars || 1) - 1];
 const FX_NAME = { stun: tr('aturde'), push: tr('empuja lejos'), slow: tr('ralentiza'), burn: tr('quema'), poison: tr('envenena'), explode: tr('explota'), chain: tr('rayo en cadena'), homing: tr('teledirigido') };
@@ -61,7 +66,7 @@ for (const id in WEAPON_DEFS) if (WEAPON_DEFS[id].potencia) PW[id] = WEAPON_DEFS
 const baseDmg = b => REF_DPS[b.type] * b.cd / (b.shots || 1) * (PW[b.id] || 1);
 // cada clase domina una familia de armas: +30 % con las suyas, −30 % con las de otra clase; los bastones son neutrales
 let CUR_CHAR = 'knight';
-const FAMILY = { knight: [], archer: [], rogue: [], necro: [] };
+const FAMILY = { knight: [], archer: [], rogue: [], necro: [], beast: [] };
 for (const id of weaponList()) if (WEAPON_DEFS[id].familia) FAMILY[WEAPON_DEFS[id].familia].push(id);
 function affinity(id, ch = CUR_CHAR) {
   if (FAMILY[ch] && FAMILY[ch].includes(id)) return 1;
@@ -174,6 +179,10 @@ const CHARS = {
   necro:  { name: tr('Nigromante'), spr: 'necro',  hp: 5, sh: 3, speed: 185, en: 180, start: ['almas', 'linterna'], abil: tr('Nova de almas'), abilDesc: tr('Una explosión de almas a tu alrededor que daña, empuja y congela a los enemigos un momento.'), cd: 11, cost: 25,
             role: tr('Hechizos a distancia y magia de soporte'), fam: tr('báculo, orbe, grimorio, ojo, linterna y tomo'),
             mech: tr('Hechizo potenciado: cada 4 hechizos, el siguiente sale gratis, más grande, con +50 % de daño y atravesando 3 enemigos. Mucha energía y poca vida. Armas de soporte: la Linterna te cura y el Tomo te protege.') },
+  // v0.77: la Bestia (pelea con su cuerpo: garras, colmillos, cuernos y cola)
+  beast:  { name: tr('Bestia'), spr: 'beast', hp: 9, sh: 2, speed: 195, en: 80, start: ['garras', 'colmillos'], abil: tr('Rugido'), abilDesc: tr('Un rugido que aturde a los enemigos cercanos y te da +25 % de daño durante 4 s.'), cd: 12, cost: 25,
+            role: tr('Una criatura que pelea con su propio cuerpo'), fam: tr('garras, colmillos, cuernos y cola'),
+            mech: tr('Instinto salvaje: con la mitad de la vida o menos haces +30 % de daño y corres más. Sed de sangre: cada 10 golpes que aciertas te curan 1. Esquiva: un salto que araña a todo lo que atraviesas. Mucha vida y poco escudo.') },
 };
 const UPG = {
   hp:   { name: tr('Vitalidad'),      desc: tr('+1 de vida máxima por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
@@ -187,6 +196,8 @@ const UPG = {
   r_back:  { cls: 'rogue',  name: tr('Instinto letal'),  desc: tr('+20 % de daño por la espalda por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
   r_veil:  { cls: 'rogue',  name: tr('Pasos ligeros'),   desc: tr('+0,1 s de invisibilidad al esquivar y +3 % de velocidad por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
   n_alma:  { cls: 'necro',  name: tr('Almas hambrientas'), desc: tr('El hechizo potenciado hace +15 % de daño por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
+  b_ruge:  { cls: 'beast',  name: tr('Rugido atronador'), desc: tr('El Rugido llega 15 px más lejos y aturde 0,2 s más por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
+  b_sed:   { cls: 'beast',  name: tr('Sed insaciable'), desc: tr('La Sed de sangre cura con 1 golpe menos por nivel (10 → 5)'), max: 5, cost: [2, 3, 4, 5, 6] },
   n_nova:  { cls: 'necro',  name: tr('Nova profunda'),   desc: tr('La Nova de almas llega 15 px más lejos y congela 0,2 s más por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
 };
 // nivel de una mejora de clase comprada para esta partida

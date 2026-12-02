@@ -1,4 +1,5 @@
 // ================= Clases: mecánicas, talentos y especialización =================
+import { bestiaK, bestiaRes, saltoBestia } from './25c-bestia.js';
 import { bajaCaballero } from './25b-caballero.js';
 import { enBandera } from './26a-arquera.js';
 import { drawLinternaHD, pulsoLinterna } from './37g-baculo-hd.js';
@@ -61,6 +62,16 @@ const TALENTS = {
 };
 // subclases: se eligen al entrar a la cripta y suben de nivel (Nv1 a Nv5) con cada enemigo que matas
 const SPECS = {
+  // v0.77: Senda de La Bestia (idea de Patrick; 25c-bestia.js)
+  bestia:    { cls: 'beast',  n: tr('Senda de La Bestia'), c: '#f2ecdc', d: tr('Adaptación.'), abil: tr('Olor a sangre'), cd: 10, magia: true,
+               abilDesc: tr('Marcas a un enemigo: pierde parte de su vida, pega menos y tus golpes le hacen más daño. Q: Forma Inmutable. E: Aullido letal.'),
+               grow: tr('la marca quita más vida y dura más; la Forma Inmutable se adapta más veces; el Aullido pega más y frena más tiempo.') },
+  coloso:    { cls: 'beast',  n: tr('Senda del Coloso'), c: '#c8a070', d: tr('Cuernos y aguante.'), abil: tr('Estampida'), cd: 10, magia: true,
+               abilDesc: tr('Embistes en línea recta arrastrando a todos; los que chocan contra la pared quedan aturdidos más tiempo. Q: Piel de piedra. E: Terremoto.'),
+               grow: tr('las tres técnicas pegan más (hasta ×1,8 en Nv5); la estampida y el terremoto aturden más.') },
+  alfa:      { cls: 'beast',  n: tr('Senda del Alfa'), c: '#8a7ad8', d: tr('La manada.'), abil: tr('Aullido de la manada'), cd: 16, magia: true,
+               abilDesc: tr('Invocas bestias menores de sombra que pelean a tu lado. Q: Marca del Alfa. E: Cacería salvaje.'),
+               grow: tr('más bestias (3 en Nv3, 4 en Nv5) que pegan más y duran más; la marca y la cacería pegan más.') },
   // v0.75: las tres sendas del Caballero (25b-caballero.js); la F es la técnica principal, Q y E las extra
   bastion:   { cls: 'knight', n: tr('Senda del Bastión'), c: '#8fb7d9', d: tr('Defensa.'), abil: tr('Muralla de escudos'), cd: 13, magia: true,
                abilDesc: tr('Una cúpula de escudos te rodea: eres invulnerable, las balas rebotan y al terminar empuja a los enemigos. Q: Embestida con escudo. E: Provocar.'),
@@ -130,6 +141,7 @@ function offerSpec() {
   if (!G || G.over || G.player.spec) return;
   if (G.choice) { later(1, offerSpec); return; }
   const ids = Object.keys(SPECS).filter(k => SPECS[k].cls === G.player.char);
+  if (!ids.length) return;   // clase sin sendas todavía
   openChoice(tr('Subclase · la barra azul crece con cada enemigo que mates'), tr`${CHARS[G.player.char].name}: elige tu camino`, ids, () => {}, 'spec');
 }
 function setSpec(id) {
@@ -172,6 +184,7 @@ function classDash(p) {
     const a = p.aim + (i - 2) * .2;
     G.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 4, dmg: Math.max(1, Math.round(bestDmg(p) * .5)), owner: 'player', kind: 'arrow', pierce: 0, hit: new Set(), life: .7, color: '#e3a24a' });
   }
+  if (p.char === 'beast') saltoBestia(p);   // v0.77: la esquiva de la Bestia es un salto que araña
   if (p.char === 'rogue') {
     p.veilT = Math.max(p.veilT, (tl('sombra') ? 1.2 : .45) + .1 * cu('r_veil'));
     burst(p.x, p.y, '#3a3348', 12, 130, 4);
@@ -231,7 +244,10 @@ function classHit(e, dmg, ang, o) {
   if (p.revenge && o.melee) { k *= (tl('furia') ? 2 : 1.5) + .1 * cu('k_bash') + .5 * rc('guantelete'); if (!p.revUsed) addText(e.x, e.y - e.r - 20, tr('Represalia'), '#d4474b', 11); p.revUsed = true; }
   if (p.rageT > 0) k *= p.rageMul || 1.6;
   const SL = subLv(p);
-  if (p.duelo === e) k *= p.dueloK || 1.6;   // v0.75: Desafío del Caballero
+  if (p.duelo === e) k *= p.dueloK || 1.6;
+  if (p.char === 'beast') k *= bestiaK(p);   // v0.77: Instinto salvaje y Rugido
+  if (e.olorT > G.time) k *= e.olorK || 1.25;   // v0.77: Olor a sangre
+  if (e.alfaT > G.time) k *= e.alfaK || 1.5;    // v0.77: Marca del Alfa   // v0.75: Desafío del Caballero
   if (enBandera(p)) k *= G.arquera.bandera.k;   // v0.74: Estandarte de guerra
   if (p.char === 'necro' && o.src && o.src.type === 'staff') {
     if (tl('gelido') && !e.isBoss) e.slowT = Math.max(e.slowT || 0, .8);
@@ -279,6 +295,7 @@ function classRes(p) {
   if (p.char === 'knight') return p.revenge ? { t: tr('Represalia lista'), c: '#d4474b' } : p.parryCd > 0 ? { t: tr`Desvío ${Math.ceil(p.parryCd)} s`, c: '#6b6480' } : { t: tr('Desvío listo'), c: '#ffd27a' };
   if (p.char === 'archer') return { k: p.focus / 100, c: p.focus >= 100 ? '#ffd27a' : '#c9a46a' };
   if (p.char === 'rogue' && p.combo) return { t: tr`Combo +${Math.round(p.combo * comboStep(p) * 100)} %`, c: '#bb7cf0' };
+  if (p.char === 'beast') return bestiaRes(p);
   if (p.char === 'necro') { const n = cadaHechizos(p), k = ((p.hechN || 0) % n) / (n - 1); return { k: Math.min(1, k), c: k >= 1 ? '#b98cff' : '#6b5a8a' }; }
   return null;
 }

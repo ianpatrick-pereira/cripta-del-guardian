@@ -22,7 +22,7 @@ const preparar = ({ seed, save }) => {
   localStorage.clear();
   if (save) localStorage.setItem('cripta-guardian-v1', JSON.stringify(save));
 };
-const SAVE_BASE = { gems: 50, chars: { knight: true, archer: true, rogue: true, necro: true } };
+const SAVE_BASE = { gems: 50, chars: { knight: true, archer: true, rogue: true, necro: true, beast: true } };
 
 // ---------- funciones que corren dentro de la página ----------
 // el bot: persigue al enemigo más cercano, mantiene distancia si dispara, carga, esquiva y usa habilidades
@@ -63,7 +63,7 @@ const BOT = `window.__bot = (frames, godmode) => {
 window.__simR = (n, o = {}) => { const T = window.__cripta; T.bot(o); for (let i = 0; i < n; i++) { if (T.resolve()) T.bot(o); T.sim(1); } };`;
 
 // ---------- escenarios ----------
-const CLASES = ['knight', 'archer', 'rogue', 'necro'], NOMBRE = { knight: 'Caballero', archer: 'Tirador', rogue: 'Asesino', necro: 'Nigromante' };
+const CLASES = ['knight', 'archer', 'rogue', 'necro', 'beast'], NOMBRE = { knight: 'Caballero', archer: 'Tirador', rogue: 'Asesino', necro: 'Nigromante', beast: 'Bestia' };
 const escenarios = [];
 // 1) cada clase en cada piso: despeja las salas de combate, la del subjefe y la del jefe
 const casoClase = (ch, piso) => ({ grupo: 'clases', id: `${NOMBRE[ch]} · piso ${piso}`, seed: piso * 31 + ch.length, run: async pg => pg.evaluate(([ch, piso]) => {

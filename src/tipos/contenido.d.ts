@@ -26,19 +26,19 @@ export interface DefEnemigo {
 }
 
 export type Rareza = 'common' | 'uncommon' | 'rare' | 'epic';
-export type Clase = 'knight' | 'archer' | 'rogue' | 'necro';
+export type Clase = 'knight' | 'archer' | 'rogue' | 'necro' | 'beast';
 export interface DatosArma {
   name: string;
   type: 'melee' | 'bow' | 'staff';
   shape: 'blowgun' | 'book' | 'boomer' | 'bow' | 'claws' | 'dagger' | 'great' | 'hammer' | 'katar' | 'kunai' | 'musket' | 'rod'
-    | 'scythe' | 'shield' | 'shuriken' | 'sickle' | 'sling' | 'spear' | 'staff' | 'sword' | 'twin' | 'whip' | 'xbow';
+    | 'scythe' | 'shield' | 'shuriken' | 'sickle' | 'sling' | 'spear' | 'staff' | 'sword' | 'twin' | 'whip' | 'xbow' | 'fangs' | 'horns' | 'tail';
   rarity: Rareza;
   /** daño y tiempo entre ataques (s) */
   dmg: number; cd: number;
   /** energía por ataque */
   en: number;
   /** ataque cargado y su coste de energía */
-  chg: 'almas' | 'bash' | 'blast' | 'boomer' | 'grimorio' | 'lash' | 'legion' | 'linterna' | 'lunge' | 'nova' | 'power' | 'quake' | 'ray' | 'reap' | 'spin' | 'tomo' | 'vacio' | 'volley';
+  chg: 'almas' | 'bash' | 'blast' | 'boomer' | 'grimorio' | 'lash' | 'legion' | 'linterna' | 'lunge' | 'nova' | 'power' | 'quake' | 'ray' | 'reap' | 'spin' | 'tomo' | 'vacio' | 'volley' | 'garras' | 'colmillos' | 'cuernos' | 'cola';
   chgEn: number;
   /** cuerpo a cuerpo: alcance y ángulo del golpe */
   range?: number; arc?: number;
@@ -46,7 +46,7 @@ export interface DatosArma {
   speed?: number; pierce?: number; shots?: number;
   /** efecto al golpear */
   fx?: 'burn' | 'chain' | 'explode' | 'homing' | 'poison' | 'push' | 'slow' | 'stun';
-  style?: 'almas' | 'beam' | 'boomer' | 'grimoire' | 'grimorio' | 'linterna' | 'musket' | 'ojo' | 'shield' | 'sickle' | 'tomo' | 'vacio' | 'whip';
+  style?: 'almas' | 'beam' | 'boomer' | 'grimoire' | 'grimorio' | 'linterna' | 'musket' | 'ojo' | 'shield' | 'sickle' | 'tomo' | 'vacio' | 'whip' | 'garras' | 'colmillos' | 'cuernos' | 'cola';
   /** color de la gema del dibujo y tinte */
   gem?: string; tint?: string;
   leech?: boolean; big?: boolean;

@@ -122,10 +122,12 @@ function updateAllies(dt) {
     A.t -= dt; A.cd -= dt; A.rise = Math.max(0, A.rise - dt);
     let tgt = null, bd = 420;
     for (const e of G.enemies) if (!e.dead && !e.air && roomAt(e.x, e.y) === G.cur) { const d = dist(A, e); if (d < bd) { bd = d; tgt = e; } }
+    if (A.lobo) { const m = G.enemies.find(e => !e.dead && !e.air && e.alfaT > G.time); if (m) { tgt = m; bd = dist(A, m); } }   // v0.77: la manada va por la presa del Alfa
+    const vel = A.lobo ? 240 : 150;
     if (tgt) {
       const a = angTo(A, tgt); A.flip = Math.cos(a) < 0;
-      if (bd > tgt.r + A.r + 4) moveEnt(A, Math.cos(a) * 150 * dt, Math.sin(a) * 150 * dt);
-      else if (A.cd <= 0) { A.cd = A.big ? .55 : .7; hurtEnemy(tgt, A.dmg, a, A.big ? 260 : 120, { src: A.w, melee: true }); burst(tgt.x, tgt.y, '#d8d0b8', 3, 70); }
+      if (bd > tgt.r + A.r + 4) moveEnt(A, Math.cos(a) * vel * dt, Math.sin(a) * vel * dt);
+      else if (A.cd <= 0) { A.cd = A.lobo ? .5 : A.big ? .55 : .7; hurtEnemy(tgt, A.dmg, a, A.big ? 260 : 120, { src: A.w, melee: true }); burst(tgt.x, tgt.y, '#d8d0b8', 3, 70); }
     } else if (dist(A, p) > 50) { const a = angTo(A, p); moveEnt(A, Math.cos(a) * 170 * dt, Math.sin(a) * 170 * dt); A.flip = Math.cos(a) < 0; }
     if (A.t <= 0) burst(A.x, A.y, '#d8d0b8', 10, 110);
   }
@@ -198,6 +200,7 @@ function drawStyles() {
   for (const A of G.allies || []) {
     ctx.fillStyle = 'rgba(155,224,160,.18)'; ctx.beginPath(); ctx.arc(A.x, A.y + 4, A.r + 6, 0, TAU); ctx.fill();
     drawShadow(A.x, A.y + 4, A.r);
+    if (A.lobo) { drawSpr('beast', A.x, A.y - 4 - (A.rise || 0) * 20, 1.5, { flip: A.flip, alpha: Math.min(1, A.t * 2) * .9, tint: '#5a4a8a' }); continue; }   // v0.77: bestia menor de sombra (Alfa)
     drawSpr(A.merc ? 'knight' : 'skel', A.x, A.y - (A.rise || 0) * 20, A.merc ? 2 : A.big ? 3 : 2, { flip: A.flip, alpha: Math.min(1, A.t * 2) * .9 });
   }
   const beam = (a, len, wd, col, al, ww = w, big = false) => {

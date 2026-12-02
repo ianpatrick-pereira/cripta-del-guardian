@@ -45,9 +45,9 @@ const ICONO = {
   verdugo: 'calavera', toxina: 'gota', frenesi: 'llama', sombra: 'humo', sangre: 'corazon', filo: 'espada', humo: 'humo', punales: 'espada', acecho: 'ojo',
   // mejoras del altar (upg:), habilidades de clase (abil:), subclases (spec:) y compañeros (pet:) (v0.61)
   'upg:hp': 'corazon', 'upg:coin': 'moneda', 'upg:en': 'rayo', 'upg:k_parry': 'escudo', 'upg:k_bash': 'puno',
-  'upg:a_focus': 'ojo', 'upg:a_gold': 'flecha', 'upg:r_back': 'espada', 'upg:r_veil': 'humo', 'upg:n_alma': 'calavera', 'upg:n_nova': 'copo',
-  'abil:knight': 'escudo', 'abil:archer': 'flecha', 'abil:rogue': 'capa', 'abil:necro': 'calavera',
-  'spec:bastion': 'escudo', 'spec:furia': 'llama', 'spec:campeon': 'espada', 'spec:tiradora': 'mira', 'spec:ingeniera': 'trampa',
+  'upg:a_focus': 'ojo', 'upg:a_gold': 'flecha', 'upg:r_back': 'espada', 'upg:r_veil': 'humo', 'upg:n_alma': 'calavera', 'upg:n_nova': 'copo', 'upg:b_ruge': 'puno', 'upg:b_sed': 'gota',
+  'abil:knight': 'escudo', 'abil:archer': 'flecha', 'abil:rogue': 'capa', 'abil:necro': 'calavera', 'abil:beast': 'lobo',
+  'spec:bestia': 'lobo', 'spec:coloso': 'puno', 'spec:alfa': 'lobo', 'spec:bastion': 'escudo', 'spec:furia': 'llama', 'spec:campeon': 'espada', 'spec:tiradora': 'mira', 'spec:ingeniera': 'trampa',
   'spec:capitana': 'bandera', 'spec:viento': 'bota', 'spec:umbra': 'capa', 'spec:llama': 'llama', 'spec:luz': 'estrella', 'spec:sombra': 'humo', 'spec:tierra': 'espinas',
   'pet:owl': 'buho', 'pet:wolf': 'lobo', 'pet:fairy': 'estrella',
   // pactos
@@ -55,7 +55,7 @@ const ICONO = {
 };
 const cache = {}, canv = {};
 // color propio de cada clase (iconos de habilidades y mejoras de clase)
-const CLS_COLOR = { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0' };
+const CLS_COLOR = { knight: '#ffd27a', archer: '#9be07a', rogue: '#b98cff', necro: '#9be0a0', beast: '#d86a3a' };
 // el icono de una mejora como lienzo (para dibujarlo dentro del juego)
 function iconCanvas(id, color) {
   const key = id + color;

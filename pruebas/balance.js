@@ -18,7 +18,7 @@ const { preparar, BOT, SAVE_BASE } = require('./probar.js');
 const JUEGO = 'file://' + path.join(__dirname, '..', 'cripta.html');
 const SALIDA = path.join(__dirname, 'informe-balance.md');
 const args = process.argv.slice(2), N = +args.find(a => /^\d+$/.test(a)) || 6, solo = args.find(a => /^[a-z]+$/.test(a)), CI = args.includes('--ci');
-const CLASES = ['knight', 'archer', 'rogue', 'necro'], NOMBRE = { knight: 'Caballero', archer: 'Tirador', rogue: 'Asesino', necro: 'Nigromante' };
+const CLASES = ['knight', 'archer', 'rogue', 'necro', 'beast'], NOMBRE = { knight: 'Caballero', archer: 'Tirador', rogue: 'Asesino', necro: 'Nigromante', beast: 'Bestia' };
 
 const jugarPiso = ([ch, piso]) => {
   // el bot es inmortal: se mide cuánta vida le habría hecho falta (no si gana), que depende menos de lo bien que juega

@@ -73,6 +73,7 @@ import { drawOlaHD, drawRocaHD, drawVientoHD } from './37d-poderes-hd.js';
 import { arcoEnMano, arcoKey, drawArco, drawFlecha, tiroCuadro } from './37e-arco-hd.js';
 import { drawHoz, kusaCuadro, kusaKey, kusaMano } from './37f-kusarigama-hd.js';
 import { baculoKey, baculoMano, drawBaculo, drawBarreraHD, drawCorazonGris } from './37g-baculo-hd.js';
+import { drawGolpeBestia, tamBestia } from './25c-bestia.js';
 import { drawAgujeros } from './37h-vacio.js';
 import { drawOndas, empuje, escalaTexto, estelaProy, pulidoJugador } from './37i-pulido.js';
 import { drawMagiasSuelo, hudMagias } from './26c-magias.js';
@@ -91,13 +92,13 @@ import { drawLavaSea, drawLavaSteam, drawLighting, drawShadow, drawTiles } from 
 import { STAR_COL, WREACT, drawVfx, haloSpr, setWREACT, swingTrail, weaponDeco } from './37-armas-visual.js';
 // colores de src/sprites/<clase>.png que se tiñen con el color de la armadura (si cambias esos colores en el PNG, cámbialos aquí).
 // El caballero (v0.62, dibujo de la IA) tiene 5 tonos de acero, de oscuro a claro: se tiñen con una escala hecha con los 2 colores.
-const ARMOR_PARTS = { knight: ['#4a4c58', '#5f6973', '#7d8a92', '#9aa7ab', '#c9ccca'], archer: ['#242623', '#2f2f2b', '#393833', '#41413c', '#4b4b45', '#5b594a', '#686755'], rogue: ['#1c161f', '#221b25', '#27202b', '#2c2431', '#312936', '#372d3b', '#3c3242', '#433950'], necro: ['#301a2a', '#391e2f', '#432236', '#4b263b', '#532940', '#5f2d45', '#69314b'] };
+const ARMOR_PARTS = { knight: ['#4a4c58', '#5f6973', '#7d8a92', '#9aa7ab', '#c9ccca'], archer: ['#242623', '#2f2f2b', '#393833', '#41413c', '#4b4b45', '#5b594a', '#686755'], rogue: ['#1c161f', '#221b25', '#27202b', '#2c2431', '#312936', '#372d3b', '#3c3242', '#433950'], necro: ['#301a2a', '#391e2f', '#432236', '#4b263b', '#532940', '#5f2d45', '#69314b'], beast: ['#1e1612', '#2a1e18', '#36271f', '#433026', '#503a2e', '#5e4536'] };
 const ARMOR_COLS = [['#7e7c8a', '#a6a4b0'], ['#3f8a4a', '#6cc46a'], ['#2f6ab0', '#5aa4e8'], ['#7a42b8', '#bb7cf0'], ['#c08020', '#ffc850']];
 // colores de detalle que cambia cada aspecto (penacho y hombreras, cinturón y botas, ojos y bufanda).
 // Arquera (v0.68): la armadura tiñe la capa (7 tonos) y el aspecto, el cuero.
 // Asesino (v0.69): la armadura tiñe el traje (8 tonos, las sombras más negras no) y el aspecto, la cinta roja (4 tonos).
 // Caballero: penacho y capa; el 3.º y 4.º (sus sombras) se oscurecen solos a partir de los 2 colores del aspecto.
-const SKIN_PARTS = { knight: ['#b8393e', '#36446a', '#7a262d', '#2a2a36'], archer: ['#633f35', '#774d3f', '#865d4a', '#956b53'], rogue: ['#b01e29', '#6d1020', '#8c1824', '#3c0e16'], necro: ['#2e094a', '#560d86', '#811ab9', '#af32df'] };
+const SKIN_PARTS = { knight: ['#b8393e', '#36446a', '#7a262d', '#2a2a36'], archer: ['#633f35', '#774d3f', '#865d4a', '#956b53'], rogue: ['#b01e29', '#6d1020', '#8c1824', '#3c0e16'], necro: ['#2e094a', '#560d86', '#811ab9', '#af32df'], beast: ['#ff3b2f', '#b0201a', '#ff8a5a', '#6a1410'] };
 // Nigromante (v0.70): la armadura tiñe la túnica (7 tonos) y el aspecto, el brillo de los ojos (4 tonos).
 // mezcla dos colores #rrggbb (t = 0 da a, t = 1 da b)
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -267,6 +268,15 @@ function drawWeapon(w, x, y, a, scale = 1) {
   } else if (shape === 'claws') {
     ctx.fillStyle = '#3a3348'; ctx.fillRect(-2, -6, 8, 12);
     ctx.strokeStyle = c; ctx.lineWidth = 2; for (const oy of [-5, 0, 5]) { ctx.beginPath(); ctx.moveTo(6, oy); ctx.quadraticCurveTo(14, oy, 20, oy + 3); ctx.stroke(); }
+  } else if (shape === 'fangs') {   // v0.77: Colmillos de la Bestia (en el suelo y en el inventario)
+    ctx.fillStyle = '#5e4536'; ctx.beginPath(); ctx.ellipse(10, 0, 11, 7, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = c; for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(3 + i * 6, sg * 6); ctx.lineTo(5 + i * 6, sg * 1); ctx.lineTo(7 + i * 6, sg * 6); ctx.fill(); }
+  } else if (shape === 'horns') {   // v0.77: Cuernos de la Bestia
+    ctx.fillStyle = '#5e4536'; ctx.fillRect(-2, -4, 8, 8);
+    ctx.fillStyle = c; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(4, sg * 3); ctx.quadraticCurveTo(18, sg * 14, 26, sg * 4); ctx.quadraticCurveTo(16, sg * 7, 4, sg * 0.5); ctx.fill(); }
+  } else if (shape === 'tail') {   // v0.77: Cola de la Bestia
+    ctx.strokeStyle = '#5e4536'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-2, 0); ctx.quadraticCurveTo(10, -10, 22, 0); ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(20, -5); ctx.lineTo(32, 1); ctx.lineTo(20, 5); ctx.fill();
   } else if (shape === 'shuriken') {
     ctx.fillStyle = c; ctx.save(); ctx.translate(10, 0); ctx.rotate(G ? G.time * 3 : 0);
     for (let i = 0; i < 4; i++) { ctx.rotate(TAU / 4); ctx.beginPath(); ctx.moveTo(-2.5, 0); ctx.lineTo(0, -10); ctx.lineTo(2.5, 0); ctx.fill(); }
@@ -320,6 +330,7 @@ function hechizoCuadro(p) {
   if (t < 0 || t > HECHIZO) return null;
   return 'necro_atq~' + fila + '~' + (t < .07 ? 1 : t < .22 ? 2 : 3);   // prepara, lanza (se sostiene), vuelve
 }
+const ARMA_BESTIA = new Set(['garras', 'colmillos', 'cuernos', 'cola']);
 function drawPlayer(p) {
   const dead = G.over && !G.won;
   drawShadow(p.x, p.y + 4, p.r);
@@ -329,6 +340,8 @@ function drawPlayer(p) {
   const back = Math.sin(p.aim) < -.3 && !(w.type === 'melee' && !w.style && espadaKey(w) && espadaEnMano(p))   // la espada HD en la mano va siempre delante
     && !(arcoKey(w) && arcoEnMano(p) && !tiroCuadro(p));   // y el arco colgando de la mano, también
   const drawW = () => {
+    // v0.77: las armas de la Bestia son su cuerpo: solo se dibuja el golpe
+    if (ARMA_BESTIA.has(w.style)) { if (p.swing) drawGolpeBestia(p, w, p.swing, Math.min(1, p.swing.t / p.swing.dur)); return; }
     if (w.style === 'shield') {
       const push = p.swing ? Math.sin(Math.min(1, p.swing.t / p.swing.dur) * Math.PI) * 12 : 0, a = p.swing ? p.swing.a : p.aim;
       if (p.swing && drawEmpujon(p, w, p.swing, Math.min(1, p.swing.t / p.swing.dur))) drawWeapon(w, p.x + Math.cos(a) * (9 + push), p.y + 2 + bob + Math.sin(a) * (7 + push), a);   // v0.67: escudo HD
@@ -390,7 +403,10 @@ function drawPlayer(p) {
   const opP = { flip: p.flip, rot: pp.rot, alpha: p.shadowT > 0 || p.veilT > 0 ? .35 : 1, sx: psx, sy: psy }, yP = p.y - 2 + bob + pp.dy * .4;
   if (!dead) opP.rot += pulidoJugador(p, spr, yP, opP, anda);   // v0.71: polvo al pisar, estela al esquivar, se inclina al correr
   const em = dead ? { dx: 0, dy: 0 } : empuje(p);   // v0.71: paso hacia el golpe / retroceso al disparar
-  if (!blink) drawSpr(spr, p.x + em.dx, yP + em.dy, 2, opP);
+  const tb = tamBestia(p);   // v0.77: Forma Inmutable: más grande y blanca
+  if (tb > 1) { opP.sx *= tb; opP.sy *= tb; }
+  if (!blink) drawSpr(spr, p.x + em.dx, yP + em.dy - (tb - 1) * 14, 2, opP);
+  if (!blink && tb > 1) drawSpr(spr, p.x + em.dx, yP + em.dy - (tb - 1) * 14, 2, { ...opP, white: true, alpha: .55 + .1 * Math.sin(G.time * 4) });
   if (!back && !dead) drawW();
   setWREACT(1);
   if (dead) return;
