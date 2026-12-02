@@ -19,6 +19,8 @@
     <button class="tbtn" id="bHab" type="button">HABIL.</button>
     <button class="tbtn" id="bEle" type="button" hidden>ELEM.</button>
     <button class="tbtn" id="bUse" type="button" hidden>TOMAR</button>
+    <button class="tbtn" id="bMagQ" type="button" hidden>Q</button>
+    <button class="tbtn" id="bMagE" type="button" hidden>E</button>
     </div>
     <button class="tbtn" id="bPause" type="button" aria-label="Pausa">II</button>
   </div>
@@ -26,13 +28,14 @@
   <div class="overlay lobby" id="ovStart">
     <div class="panel">
       <header class="lhead">
-        <div><p class="eyebrow">Prototipo jugable · <span>v0.63</span></p><h1>Cripta del Guardián</h1></div>
+        <div><p class="eyebrow">Prototipo jugable · <span>v0.64</span></p><h1>Cripta del Guardián</h1></div>
         <span class="gempill" id="gemCount"></span>
       </header>
       <p class="lead">Desciende ocho pisos, despeja cada sala, junta reliquias y derrota al jefe de cada nivel. Las gemas que encuentres se guardan aunque mueras.</p>
       <nav class="tabs" role="tablist" aria-label="Menú">
         <button type="button" role="tab" data-tab="pj" aria-selected="true">Personaje</button>
         <button type="button" role="tab" data-tab="prep" aria-selected="false">Preparación</button>
+        <button type="button" role="tab" data-tab="maes" aria-selected="false">Maestría</button>
         <button type="button" role="tab" data-tab="arch" aria-selected="false">Archivo</button>
         <button type="button" role="tab" data-tab="opt" aria-selected="false">Opciones</button>
       </nav>
@@ -53,6 +56,9 @@
         <div class="chips" id="swList"></div>
         <h3>Altar de almas</h3>
         <div class="upgs" id="upgList"></div>
+      </section>
+      <section class="pane" data-pane="maes" role="tabpanel" hidden>
+        <div class="maes" id="maesBox"></div>
       </section>
       <section class="pane" data-pane="arch" role="tabpanel" hidden>
         <details class="codex" open><summary>Bestiario <span id="beastCount"></span></summary><div class="beasts" id="beastList"></div></details>

@@ -10,7 +10,8 @@ const CERCA = 1.5;
 // calidad gráfica: 2 alta (pantallas retina a resolución completa), 1 media, 0 baja (se dibuja a 3/4 y el navegador lo estira).
 // En «auto» empieza en alta (en media si la pantalla es táctil: los celulares tienen muchos píxeles y poca
 // potencia) y baja un nivel si el juego va lento varios segundos seguidos.
-const GFX_DPR = [.75, 1, 2], GFX_NAME = { auto: tr('Automática'), 2: tr('Alta'), 1: tr('Media'), 0: tr('Baja') };
+const GFX_DPR = [.75, 1, 1.5],   // v0.70: «alta» a 1,5× (a 2× una pantalla retina dibujaba 4 veces los píxeles y bajaba a 25-40 fps)
+      GFX_NAME = { auto: tr('Automática'), 2: tr('Alta'), 1: tr('Media'), 0: tr('Baja') };
 const QL0 = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 1 : 2;
 let QL = QL0, perfEma = 16, slowT = 0;
 const gfxLevel = () => SAVE.opt.gfx === 'auto' || SAVE.opt.gfx === undefined ? QL : +SAVE.opt.gfx;

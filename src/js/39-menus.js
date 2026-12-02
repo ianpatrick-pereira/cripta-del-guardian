@@ -7,6 +7,7 @@ import { SPR } from './02-pixel-art.js';
 import { BOSSES, CHARS, CIRC_MAX, CIRCLES, SKINS, skinOf, CUR_CHAR, D, DIFFS, ENEMY, FLOORS, RARITY, START_COST, UPG, W, WEAPONS, mkW, rollWeapon,
   setCUR_CHAR, starterW, weaponStats } from './03-datos-del-juego.js';
 import { SAVE, selChar, setSelChar, writeSave } from './04-guardado.js';
+import { MAES_HITOS, MAES_RAMAS, MAES_TOTAL, maesComprar, maesInfo, maesPuede, maesReiniciar } from './04b-maestria.js';
 import { AC, setAC, sfx } from './05-audio.js';
 import { G, newRun, paused, setPaused, setStarted, started } from './07-estado.js';
 import { keys, mouse, setWantAbil, setWantDash, setWantElem, touch, wantAbil, wantDash,
@@ -53,6 +54,24 @@ function setLobbyTab(t) {
   document.querySelectorAll('#ovStart [data-pane]').forEach(x => { /** @type {HTMLElement} */ (x).hidden = /** @type {HTMLElement} */ (x).dataset.pane !== t; });
 }
 document.querySelectorAll('#ovStart [data-tab]').forEach(b => b.addEventListener('click', () => setLobbyTab(/** @type {HTMLElement} */ (b).dataset.tab)));
+// v0.76: Maestría de la clase elegida: nivel sin tope, experiencia y el Árbol de la Cripta
+function renderMaestria() {
+  const cls = selChar, c = CHARS[cls], I = maesInfo(cls), box = $('maesBox');
+  if (!SAVE.chars[cls]) { box.innerHTML = tr`<p class="hint">Desbloquea a ${esc(c.name)} para empezar su maestría.</p>`; return; }
+  const titulo = I.lv >= 50 ? tr(' · Leyenda de la Cripta') : '';
+  box.innerHTML = `<div class="mhead"><div class="mlv">${tr`Nv ${I.lv}`}</div><div class="mtx"><b style="color:${CLS_COLOR[cls]}">${esc(c.name)}</b>${titulo}` +
+    `<div class="mbar"><u style="width:${Math.round(100 * I.xp / I.sig)}%"></u></div>${tr`${I.xp} / ${I.sig} de experiencia para el nivel ${I.lv + 1}`}` +
+    ` · <span class="mpts">${I.libres === 1 ? tr('1 punto libre') : tr`${I.libres} puntos libres`}</span>` + (I.leyenda ? tr` · Leyenda: +${I.leyenda} % de daño` : '') + `</div>` +
+    (I.gastados ? `<button class="small ghost" type="button" id="maesReset">${tr('Devolver puntos')}</button>` : '') + `</div>` +
+    `<p class="hint">${tr`Cada partida da experiencia a la clase que jugaste, aunque pierdas: bajas, pisos superados y la victoria, más con dificultad alta y círculos. Cada nivel da un punto. Cada nodo se abre al llenar el anterior de su rama. Con el árbol lleno (${MAES_TOTAL} puntos), cada nivel extra suma +1 % de daño. Devolver los puntos es gratis.`}</p>` +
+    `<div class="mramas">${MAES_RAMAS.map(R => `<div class="mrama" style="--rc:${R.c}"><h4>${esc(R.n)}</h4>` + R.nodos.map((N, i) => {
+      const r = Math.min(I.pts[N.id] || 0, N.max), prev = i ? R.nodos[i - 1] : null, abierto = !prev || (I.pts[prev.id] || 0) >= prev.max, puede = maesPuede(cls, N.id);
+      return (i ? '<i class="mflecha">▼</i>' : '') + `<button class="mnodo${puede ? ' puede' : ''}${abierto ? '' : ' bloq'}" type="button" data-n="${N.id}" ${puede ? '' : 'disabled'}><b>${esc(N.n)} ${r}/${N.max}</b><span>${esc(N.d)}</span><div class="dots">${Array.from({ length: N.max }, (_, k) => `<i class="${k < r ? 'on' : ''}"></i>`).join('')}</div></button>`;
+    }).join('') + '</div>').join('')}</div>` +
+    `<h3>${tr('Hitos')}</h3><div class="mhitos">${MAES_HITOS.map(H => `<div class="${I.lv >= H.lv ? 'on' : ''}">${I.lv >= H.lv ? '✓ ' : ''}<b>${tr`Nivel ${H.lv}`}</b> · ${esc(H.d)}</div>`).join('')}</div>`;
+  box.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { if (maesComprar(cls, /** @type {HTMLElement} */ (b).dataset.n)) { sfx(660, .12, 'triangle', .05, 300); renderMaestria(); } }));
+  const rs = $('maesReset'); if (rs) rs.addEventListener('click', () => { maesReiniciar(cls); renderMaestria(); });
+}
 function renderMenu() {
   setCUR_CHAR(selChar);
   $('charCards').innerHTML = Object.entries(CHARS).map(([id, c]) => {
@@ -61,14 +80,14 @@ function renderMenu() {
       <span class="por"><img src="${sprURL(c.spr + (skinOf(id) ? '_S' + skinOf(id) : ''), 6)}" alt=""></span>
       <span class="ci"><b>${esc(c.name)}</b><span class="abil">${esc(c.role)}</span>
       <span class="sbars">${statBar(tr('Vida'), c.hp + SAVE.upg.hp, (c.hp + SAVE.upg.hp) / 10)}${statBar(tr('Escudo'), c.sh, c.sh / 5)}${statBar(tr('Energía'), c.en + SAVE.upg.en * 15, (c.en + SAVE.upg.en * 15) / 180)}${statBar(tr('Velocidad'), c.speed, (c.speed - 140) / 80)}</span>
-      ${own ? `<span class="meta">${iconImg('abil:' + id, CLS_COLOR[id], 'rico')}F · ${esc(c.abil)}</span>` : tr`<span class="gems">🔒 Desbloquear · ${c.cost} gemas</span>`}</span>
+      ${own ? `<span class="meta">${iconImg('abil:' + id, CLS_COLOR[id], 'rico')}F · ${esc(c.abil)}${maesInfo(id).lv ? tr` · Maestría ${maesInfo(id).lv}` : ''}</span>` : tr`<span class="gems">🔒 Desbloquear · ${c.cost} gemas</span>`}</span>
     </button>`;
   }).join('');
   { const c = CHARS[selChar];
     $('charDetail').innerHTML = tr`<h3>${esc(c.name)}</h3>
       <p class="irow">${iconImg('abil:' + selChar, CLS_COLOR[selChar])}<span><b class="abil">F · ${esc(c.abil)}:</b> ${esc(c.abilDesc)}</span></p>
       <p>${esc(c.mech)}</p>
-      <p class="meta">Empieza con ${c.start.map(s => W(s).name).join(tr(' y '))}. Armas afines (+30 %): ${esc(c.fam)}. Las de otra clase −30 %; bastones neutrales.</p>
+      <p class="meta">Empieza con ${c.start.map(s => W(s).name).join(tr(' y '))}. Armas afines (+30 %): ${esc(c.fam)}. Las de otra clase −30 %.</p>
       <p class="meta" style="margin-top:10px"><b>Subclases</b> · se elige una tras ${SUB_UNLOCK} bajas y luego crece con cada enemigo que matas</p>` +
       `<div class="specs">${Object.entries(SPECS).filter(([, S]) => S.cls === selChar).map(([k, S]) => `<div class="irow">${iconImg('spec:' + k, S.c)}<span><b style="color:${S.c}">${esc(S.n)}</b> · ${esc(S.d)}<br><span class="meta">F · ${esc(S.abil)}</span></span></div>`).join('')}</div>`;
     // aspectos: se compran una vez con gemas y se eligen aquí (solo cambian colores)
@@ -177,6 +196,7 @@ function renderMenu() {
   const sw = SAVE.startW && WEAPONS.find(w => w.id === SAVE.startW);
   $('lobbySum').innerHTML = [`<b>${esc(CHARS[selChar].name)}</b>`, esc((DIFFS[SAVE.diff] || DIFFS.normal).name) + (Math.min(SAVE.circSel || 0, SAVE.circ || 0) ? tr` · círculo ${Math.min(SAVE.circSel || 0, SAVE.circ || 0)}` : ''), SAVE.pet ? esc(PETS[SAVE.pet].n) : tr('sin compañero'),
     sw ? esc(sw.name) : '', nUpg ? (nUpg === 1 ? tr('1 mejora del altar') : tr`${nUpg} mejoras del altar`) : ''].filter(Boolean).join(' · ');
+  renderMaestria();
   setLobbyTab(lobbyTab);
 }
 function renderOpts(id) {
