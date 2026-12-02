@@ -16,6 +16,8 @@ import { pact } from './27-pactos-de-piso.js';
 // Los enemigos se adaptan SOLO para igualarte: tienen tanta más vida como más daño haces, y pegan algo más si aguantas más.
 // No salen más, ni más rápidos, ni más élites: no se vuelven más fuertes que tú.
 const EXPECT = [1.95, 2.6, 3.4, 4.0, 4.6, 5.2, 5.6, 6.0];
+// v0.77: Patrick la encontró demasiado dura: la adaptación (lo que pasa de lo normal) se queda en el 70 %
+const ADAPT_K = .7;
 /** extra de daño de reliquias, subclase y pactos (sin lo que dura unos segundos, como la piel de roca) */
 function bonusDmg(p) {
   return (1 + .2 * rc('piedra')) * (pact('fragile') ? 1.4 : 1) * (p.spec ? 1 + .08 * (subLv(p) - 1) : 1);
@@ -44,7 +46,7 @@ function aguante() {
   return Math.max(1, tuyo / normal);
 }
 function updateAdapt(announce) {
-  const exp = EXPECT[Math.min(EXPECT.length, G.floor) - 1], r = Math.max(1, arsenalPower() / exp), def = aguante();
+  const exp = EXPECT[Math.min(EXPECT.length, G.floor) - 1], r = 1 + ADAPT_K * Math.max(0, arsenalPower() / exp - 1), def = 1 + ADAPT_K * (aguante() - 1);
   const old = G.threat || 0, b = circMod(DIFFS[G.diff] || DIFFS.normal);
   G.threat = r - 1;
   // golpes de 1 a 3: si aguantas el doble, pegan 1 o 2 más (como mucho 3)
