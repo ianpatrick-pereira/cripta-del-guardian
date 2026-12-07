@@ -2,7 +2,7 @@
 // del Silencio en su santuario (src/js/01d-salas/dojo.js). Corta «en diferido», como la katana que protege: sus cortes
 // dejan una línea en el suelo que estalla un momento después (lineaDiferida en 26f-silencio.js).
 // Ataques propios (src/js/01g-ataques-de-jefe/): iaido, cruzado, torbellino, caida.
-// Hoja HD «ronin» (prompt enviado); mientras no exista, se dibuja por código (aspecto).
+// Hojas HD de Patrick (v0.84): ronin, ronin_furia, ronin_atq; sin ellas se dibuja por código (aspecto).
 import { tr } from '../00b-textos.js';
 import { TAU } from '../01-utilidades.js';
 import { defBoss } from '../01a-registro.js';

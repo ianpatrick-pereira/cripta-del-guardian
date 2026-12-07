@@ -123,8 +123,11 @@ escenarios.push({ grupo: 'armas', id: 'las armas a 1★, 3★ y 5★', seed: 777
     G.enemies.length = 0; G.proj.length = 0; p.en = 999; p.x = cx; p.y = cy; p.aim = 0;
     p.linternaCd = p.tomoCd = 0; p.bulwarkT = 0; if (G.cls) G.cls.linternas = [];   // sin la espera entre linternas y barreras
     ['eye', 'eye'].forEach((t, i) => T.spawn(t, p.x + 60, p.y - 20 + i * 40));   // los ojos no se mueven: blanco fijo
+    // v0.83-v0.84: el clic derecho de la Hoja del Silencio envaina y el del Arco de las Golondrinas llama las flechas:
+    // antes hay que dejar cortes suspendidos o flechas clavadas (lo que pegan al clavarse no cuenta para el cargado)
     const vida2 = G.enemies.reduce((a, e) => a + e.hp, 0), k2 = G.kills;
-    if (id === 'silencio') window.__bot(60, true);   // v0.83: Hoja del Silencio: el clic derecho envaina, así que antes hay que dejar cortes suspendidos
+    if (id === 'silencio') window.__bot(60, true);
+    if (id === 'golondrinas') G.golond = G.enemies.map(e => ({ x: e.x + 80, y: e.y, a: 0, e: null, ox: 0, oy: 0, dmg: p.slots[p.cur].dmg, src: p.slots[p.cur], t: 0, tick: 1 }));
     window.__simR(70, { chg: true }); window.__simR(90); T.render();   // ataque cargado
     const vida3 = G.enemies.reduce((a, e) => a + (e.dead ? 0 : Math.max(0, e.hp)), 0);
     // armas de apoyo del Nigromante: el cargado no daña, deja una linterna que cura o una barrera

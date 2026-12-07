@@ -443,6 +443,26 @@
   "cz_lluvia": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2, "fps": 3 }, "muerte": { "fila": 0, "desde": 2, "cuadros": 2, "fps": 8 } },
   "cz_impacto": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2, "fps": 6 } },
   "altar_golond": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2 } },
+  // Hoja del Silencio (v0.84, IA de Patrick). silencio: la katana en la mano (5 cuadros, la sombra roja se enrosca)
+  //   si_fx: corte suspendido; si_estallido: los cortes estallan; si_destello: anillo al envainar
+  //   instante: el Asesino en «Instante eterno» (reposo, caminar, herido = corte, revés, envaina, destello); instante_trans: 8 cuadros
+  "silencio": { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
+  "si_fx": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 8 } },
+  "si_estallido": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "si_destello": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 12 } },
+  "instante": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+                "herido": { "fila": 2, "cuadros": 4 } },
+  "instante_trans": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 8 } },
+  // El Rōnin sin Rostro (v0.84, jefe del dojo del piso 3): cuerpo (reposo, camina 6, herido 1 + muerte 3), furia (fase 2)
+  //   ronin_atq: reposo = iaido, caminar = corte en X, herido = torbellino, muerte = caída. rn_aviso / rn_corte / rn_impacto
+  "ronin": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 }, "caminar": { "fila": 1, "cuadros": 6, "fps": 8 },
+             "herido": { "fila": 2, "cuadros": 1 }, "muerte": { "fila": 2, "desde": 1, "cuadros": 3, "fps": 3 } },
+  "ronin_furia": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 6 } },
+  "ronin_atq": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+                 "herido": { "fila": 2, "cuadros": 4 }, "muerte": { "fila": 3, "cuadros": 4 } },
+  "rn_aviso": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 6 } },
+  "rn_corte": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 12 } },
+  "rn_impacto": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 8 } },
   "rey": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 3 }, "caminar": { "fila": 1, "cuadros": 8 },
            "herido": { "fila": 2, "cuadros": 1 }, "muerte": { "fila": 2, "desde": 1, "cuadros": 3, "fps": 6 } },
   "rey_atq": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },

@@ -6,7 +6,7 @@
 // - Solo el Asesino: pasiva «Silencio» (un envainado que mata a 3 o más → invisible 2 s, como la Sombra) y R «Instante
 //   eterno» (INSTANTE_T s con otra forma: el tiempo se congela INSTANTE_CONGELA s al empezar, al descongelarse envaina
 //   solo, y mientras dura los cortes pegan ×INSTANTE_DANO).
-// Dibujo por código; si existen las hojas «si_fx» y «si_estallido» (prompts de Patrick) se usan.
+// Hojas HD de Patrick (v0.84): si_fx, si_estallido, si_destello, instante e instante_trans (forma en 38); sin ellas, por código.
 import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
 import { ANIM, drawSpr } from './02-pixel-art.js';
@@ -99,7 +99,7 @@ function updateLineas(dt) {
       l.fin = true;
       if (!G.over && distSeg(p.x, p.y, l) < ANCHO_LINEA + p.r) hurtPlayer(l.dmg, l.por);
       const a = Math.atan2(l.y2 - l.y1, l.x2 - l.x1), len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
-      if (ANIM.rn_corte) G.parts.push({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2, vx: 0, vy: 0, life: .35, max: .35, fx: 'rn_corte', s: len / 22, sy: .8, rot: a, color: '', size: 0 });
+      if (ANIM.rn_corte) G.parts.push({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2, vx: 0, vy: 0, life: .35, max: .35, fx: 'rn_corte', s: len / 22, sy: Math.min(.8, 70 / len), rot: a, color: '', size: 0 });
       else for (let i = 0; i <= 6; i++) burst(l.x1 + (l.x2 - l.x1) * i / 6, l.y1 + (l.y2 - l.y1) * i / 6, VIOLETA, 2, 120, 2, .3);
       sfx(900, .1, 'sawtooth', .03, -700);
     }
@@ -111,7 +111,7 @@ function drawLineas() {
   const L = G.lineasRonin; if (!L || !L.length) return;
   for (const l of L) {
     const k = 1 - Math.max(0, l.t / l.max), a = Math.atan2(l.y2 - l.y1, l.x2 - l.x1), len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
-    if (ANIM.rn_aviso) { drawSpr('rn_aviso~reposo~' + Math.min(3, Math.floor(k * 4)), (l.x1 + l.x2) / 2, (l.y1 + l.y2) / 2, len / 22, { rot: a, sy: .7, alpha: .6 + .4 * k }); continue; }
+    if (ANIM.rn_aviso) { drawSpr('rn_aviso~reposo~' + Math.min(3, Math.floor(k * 4)), (l.x1 + l.x2) / 2, (l.y1 + l.y2) / 2, len / 22, { rot: a, sy: Math.min(.7, 30 / len), alpha: .6 + .4 * k }); continue; }
     ctx.save(); ctx.lineCap = 'round';
     ctx.globalAlpha = .15 + .3 * k; ctx.strokeStyle = '#5a2a8a'; ctx.lineWidth = ANCHO_LINEA * 2; ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
     ctx.globalAlpha = .4 + .6 * k; ctx.strokeStyle = k > .8 ? '#ffffff' : VIOLETA; ctx.lineWidth = 1 + 2 * k; ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();

@@ -309,7 +309,7 @@ const CON_PIES = new Set(['captain', 'elem_earth']);
 const paso = (fase, anda) => anda ? { rot: Math.sin(fase) * .07, dy: -Math.abs(Math.sin(fase)) * 2.5 } : { rot: 0, dy: 0 };
 function playerFrame(p) {
   const A = ANIM[p.spr]; if (!A) return p.spr;
-  const rey = reyCuadro(p) || bandadaCuadro(p); if (rey) return rey;   // v0.80: Rey de los Caballeros; v0.82: Bandada
+  const rey = reyCuadro(p) || bandadaCuadro(p) || instanteCuadro(p); if (rey) return rey;   // v0.80: Rey de los Caballeros; v0.82: Bandada; v0.84: Instante eterno
   const g = !G.over && golpeCuadro(p); if (g) return g.key;   // v0.66: atacando con la espada HD
   const t = !G.over && tiroCuadro(p); if (t) return t.key;    // v0.68: la Arquera disparando con el arco HD
   const kc = !G.over && kusaCuadro(p); if (kc) return kc.key;  // v0.69: el Asesino lanzando el kusarigama
@@ -339,6 +339,23 @@ function hechizoCuadro(p) {
 // después de terminar, y mientras dura su hoja (rey) y sus ataques (rey_atq), con Excalibur ya dibujada en la mano
 // v0.82: la Arquera en «Bandada» (Arco de las Golondrinas, 26d-golondrinas.js): se transforma el primer segundo y
 // vuelve a ser ella el segundo después de terminar (la misma hoja al revés); dispara y llama con la fila «herido»
+// v0.84: el Asesino en «Instante eterno» (hoja de Patrick): se transforma 1 s al empezar y al terminar, corta y envaina
+function instanteCuadro(p) {
+  if (p.spr !== 'rogue' || !ANIM.instante || !p.instanteT) return null;
+  const conK = p.slots[p.cur]?.id === 'silencio';
+  if (!(p.instanteT > G.time) || !conK) {
+    const tf = G.time - p.instanteT;
+    return tf >= 0 && tf < 1 && ANIM.instante_trans && !G.over && conK ? 'instante_trans~reposo~' + Math.max(0, 7 - Math.floor(tf * 8)) : null;
+  }
+  if (G.over && !G.won) return null;
+  const ti = G.time - (p.instanteIni ?? -9);
+  if (ti >= 0 && ti < 1 && ANIM.instante_trans) return 'instante_trans~reposo~' + Math.min(7, Math.floor(ti * 8));
+  const te = G.time - (p.envainaAt ?? -9);
+  if (te >= 0 && te < .4) return 'instante~herido~' + (te < .15 ? 2 : 3);
+  if (p.swing) return 'instante~herido~' + ((p.swing.golpe || 0) % 2);
+  if (p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40) { const c = ANIM.instante.caminar.cuadros; return c[Math.floor(p.walk / TAU * c.length) % c.length]; }
+  return animKey('instante', 'reposo', G.time);
+}
 function bandadaCuadro(p) {
   if (p.spr !== 'archer' || !ANIM.bandada || !p.bandadaT) return null;
   if (!enBandada(p)) {
@@ -444,7 +461,7 @@ function drawPlayer(p) {
   const sb = p.skin && SPR[fk + '_S' + p.skin] ? fk + '_S' + p.skin : fk;
   const spr0 = p.armor && SPR[sb + '_A' + p.armor] ? sb + '_A' + p.armor : sb;
   const spr = p.dashT > 0 || ANIM[p.spr] ? spr0 : walkKey(spr0, walkFrame(p.walk, Math.hypot(G.pv.x, G.pv.y) > 40));
-  esRey = spr.startsWith('rey') || spr.startsWith('bandada');   // la Arquera en Bandada lleva el arco en su dibujo
+  esRey = spr.startsWith('rey') || spr.startsWith('bandada') || spr.startsWith('instante');   // la Arquera en Bandada lleva el arco en su dibujo
   if (!dead) drawRocaHD(p);   // v0.66: Piel de roca, a los pies
   if (back && !dead) drawW();
   // se estira al esquivar y se aplasta al recibir daño
