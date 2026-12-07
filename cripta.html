@@ -2361,7 +2361,7 @@ defBoss('ossuary', {
            p1: ['calaveras', 'carga', 'cadenas'], p2: ['calaveras', 'carga', 'cadenas', 'femures'], p3: ['calaveras', 'carga', 'cadenas', 'femures', 'manos'] }
 });
 // Jefe opcional del piso 1: El Protector (v0.80, diseño de Patrick). Caballero alado que cuida Excalibur en su
-// santuario (sala src/js/01d-salas/santuario.js). v0.81 (Patrick): vida −40 % (546 → 328) y más ataques.
+// santuario (sala src/js/01d-salas/santuario.js). v0.81 (Patrick): más ataques (la vida se queda en 546).
 // Ataques propios: espadazo, tajoluz, ondaluz, arcos, giro, vuelo y columnas (src/js/01g-ataques-de-jefe/).
 // Hojas HD de Patrick: protector (reposo, camina, herido, muerte), protector_furia (fase 2), protector_atq, pr_*.
 
@@ -2369,7 +2369,7 @@ defBoss('ossuary', {
 
 defBoss('protector', {
   orden: 9,
-  datos: { name: tr('El Protector'), spr: 'protector', s: 2.4, hp: 328, r: 26, minion: 'bat', col: '#ffe08a', want: 150, rastrero: true, poseFuria: true,
+  datos: { name: tr('El Protector'), spr: 'protector', s: 2.4, hp: 546, r: 26, minion: 'bat', col: '#ffe08a', want: 150, rastrero: true, poseFuria: true,
            p1: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'vuelo'], p2: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'giro', 'vuelo', 'columnas'],
            p3: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'giro', 'vuelo', 'columnas'] },
   // retrato y respaldo si faltara la hoja: armadura blanca con alas
@@ -2958,11 +2958,11 @@ defBossMove('espadazo', {
   hacer(e, dt, c) {
     const { p, ph2, ph3 } = c;
     e.timer += dt;
-    if (!e.reps) { e.reps = ph3 ? 4 : ph2 ? 3 : 2; e.total = e.reps; }
+    if (!e.reps) e.reps = ph3 ? 4 : ph2 ? 3 : 2;
     if (e.k === 0) {   // paso rápido hacia ti mientras levanta la espada
       e.ca = Math.atan2(p.y - e.y, p.x - e.x);
       if (dist(e, p) > ALC_ESP * .7) moveEnt(e, Math.cos(e.ca) * 380 * dt, Math.sin(e.ca) * 380 * dt);
-      if (e.timer >= (ph2 ? .3 : .4)) { e.k = 1; e.timer = 0; }
+      if (e.timer >= (ph2 ? .3 : .4)) { e.k = 1; e.timer = 0; e.pego = false; }
     } else if (e.k === 1) {   // corta
       if (e.timer >= .1 && !e.pego) {
         e.pego = true; shake(5); sfx(520 + 80 * e.reps, .16, 'sawtooth', .05, -420);
