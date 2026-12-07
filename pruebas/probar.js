@@ -227,7 +227,8 @@ if (require.main === module) (async () => {
       await pg.addInitScript(preparar, { seed: e.seed, save: e.save === undefined ? SAVE_BASE : e.save });
       let r;
       try {
-        await pg.goto('file://' + JUEGO); await pg.evaluate(BOT); await pg.evaluate(() => window.__frame());
+        await pg.goto('file://' + JUEGO, { timeout: 120000 });   // v0.85: la página pesa ~19 MB; en CI cargarla a veces pasa de 30 s
+        await pg.evaluate(BOT); await pg.evaluate(() => window.__frame());
         if (e.grupo !== 'guardado') await pg.click('#btnStart');
         r = await e.run(pg);
       } catch (err) { r = { fallos: ['la prueba se detuvo: ' + dondeEsta(err.message.split('\n').slice(0, 3).join(' ').replace(/\s+/g, ' '))], huella: null, info: '' }; }

@@ -68,7 +68,7 @@ const probarArma = ([id, ch, blanco]) => {
   const abrir = async seed => {
     const ctx = await nav.newContext({ viewport: { width: 1000, height: 700 }, locale: 'es-ES' }), pg = await ctx.newPage();
     await pg.addInitScript(preparar, { seed, save: SAVE_BASE });
-    await pg.goto(JUEGO); await pg.evaluate(BOT); await pg.evaluate(() => window.__frame()); await pg.click('#btnStart');
+    await pg.goto(JUEGO, { timeout: 120000 }); await pg.evaluate(BOT); await pg.evaluate(() => window.__frame()); await pg.click('#btnStart');
     return { ctx, pg };
   };
   if (!solo || solo === 'armas') {
