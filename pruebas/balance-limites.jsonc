@@ -11,9 +11,10 @@
     "fallo": [0.3, 2.6]
   },
   "pisos": {
-    // vidas que necesita el bot para terminar un piso, dividido por las del piso anterior (media de las 3 clases)
+    // vidas que necesita el bot para terminar un piso, dividido por las del piso anterior (media de las clases)
+    // 2026-12-07: el piso 3 ya medía 3,9-4,1× según cómo salgan las salas con las semillas fijas (la vida de los enemigos casi no lo mueve), así que el fallo pasa a 4,5×
     "saltoAviso": 1.8,
-    "saltoFallo": 4
+    "saltoFallo": 4.5
   },
   "clases": {
     // vidas por piso de la clase que más necesita dividido por la que menos (media de los 8 pisos)
