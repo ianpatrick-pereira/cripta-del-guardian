@@ -1,4 +1,5 @@
 // ================= Armadura: el personaje cambia de color y brilla según las estrellas =================
+import { drawGolond, enBandada } from './26d-golondrinas.js';
 import { tr } from './00b-textos.js';
 import { $, ctx, cv } from './00-inicio.js';
 import { GRID, TAU, TILE, angTo, clamp, rand } from './01-utilidades.js';
@@ -307,7 +308,7 @@ const CON_PIES = new Set(['captain', 'elem_earth']);
 const paso = (fase, anda) => anda ? { rot: Math.sin(fase) * .07, dy: -Math.abs(Math.sin(fase)) * 2.5 } : { rot: 0, dy: 0 };
 function playerFrame(p) {
   const A = ANIM[p.spr]; if (!A) return p.spr;
-  const rey = reyCuadro(p); if (rey) return rey;   // v0.80: Rey de los Caballeros
+  const rey = reyCuadro(p) || bandadaCuadro(p); if (rey) return rey;   // v0.80: Rey de los Caballeros; v0.82: Bandada
   const g = !G.over && golpeCuadro(p); if (g) return g.key;   // v0.66: atacando con la espada HD
   const t = !G.over && tiroCuadro(p); if (t) return t.key;    // v0.68: la Arquera disparando con el arco HD
   const kc = !G.over && kusaCuadro(p); if (kc) return kc.key;  // v0.69: el Asesino lanzando el kusarigama
@@ -335,6 +336,23 @@ function hechizoCuadro(p) {
 }
 // v0.80: Rey de los Caballeros (25b-caballero.js): transformación el primer segundo, vuelta a Caballero el segundo
 // después de terminar, y mientras dura su hoja (rey) y sus ataques (rey_atq), con Excalibur ya dibujada en la mano
+// v0.82: la Arquera en «Bandada» (Arco de las Golondrinas, 26d-golondrinas.js): se transforma el primer segundo y
+// vuelve a ser ella el segundo después de terminar (la misma hoja al revés); dispara y llama con la fila «herido»
+function bandadaCuadro(p) {
+  if (p.spr !== 'archer' || !ANIM.bandada || !p.bandadaT) return null;
+  if (!enBandada(p)) {
+    const tf = G.time - p.bandadaT;
+    return tf >= 0 && tf < 1 && ANIM.bandada_trans && !G.over && p.slots[p.cur].id === 'golondrinas' ? 'bandada_trans~reposo~' + Math.max(0, 7 - Math.floor(tf * 8)) : null;
+  }
+  if (G.over && !G.won) return null;
+  const ti = G.time - (p.bandadaIni ?? -9);
+  if (ti >= 0 && ti < 1 && ANIM.bandada_trans) return 'bandada_trans~reposo~' + Math.min(7, Math.floor(ti * 8));
+  const tl = G.time - (p.llamadaAt ?? -9), tt = G.time - (p.tiroAt ?? -9);
+  if (tl >= 0 && tl < .45) return 'bandada~herido~' + (tl < .3 ? 2 : 3);
+  if (tt >= 0 && tt < .25) return 'bandada~herido~' + (tt < .1 ? 0 : 1);
+  if (p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40) { const c = ANIM.bandada.caminar.cuadros; return c[Math.floor(p.walk / TAU * c.length) % c.length]; }
+  return animKey('bandada', 'reposo', G.time);
+}
 function reyCuadro(p) {
   if (p.spr !== 'knight' || !ANIM.rey) return null;
   if (!(p.reyT > G.time)) {
@@ -425,7 +443,7 @@ function drawPlayer(p) {
   const sb = p.skin && SPR[fk + '_S' + p.skin] ? fk + '_S' + p.skin : fk;
   const spr0 = p.armor && SPR[sb + '_A' + p.armor] ? sb + '_A' + p.armor : sb;
   const spr = p.dashT > 0 || ANIM[p.spr] ? spr0 : walkKey(spr0, walkFrame(p.walk, Math.hypot(G.pv.x, G.pv.y) > 40));
-  esRey = spr.startsWith('rey');
+  esRey = spr.startsWith('rey') || spr.startsWith('bandada');   // la Arquera en Bandada lleva el arco en su dibujo
   if (!dead) drawRocaHD(p);   // v0.66: Piel de roca, a los pies
   if (back && !dead) drawW();
   // se estira al esquivar y se aplasta al recibir daño
@@ -987,6 +1005,7 @@ function render0() {
   }
   drawAgujeros();   // v0.70: agujeros negros del Orbe del vacío, en el suelo
   drawMagiasSuelo();   // v0.72: santuario, raíces, grietas y avisos de las magias del Nigromante
+  drawGolond();   // v0.82: flechas clavadas y golondrinas que vuelven
   for (const it of G.pickups) if (it.kind !== 'coin') drawPickup(it);
   for (const it of G.pickups) if (it.kind === 'coin') drawPickup(it);
   const ents = [...G.props, ...G.enemies, G.player].sort((a, b) => a.y - b.y);

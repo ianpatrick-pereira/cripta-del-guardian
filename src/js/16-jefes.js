@@ -1,7 +1,7 @@
 // ================= Jefes =================
 import { tr } from './00b-textos.js';
 import { TAU, angTo, dist, pick, rand } from './01-utilidades.js';
-import { BOSS_DEFS, BOSS_MOVES } from './01a-registro.js';
+import { BOSS_DEFS, BOSS_MOVES, ROOM_DEFS } from './01a-registro.js';
 import { BOSSES, BOTIN, D } from './03-datos-del-juego.js';
 import { SAVE, writeSave } from './04-guardado.js';
 import { sfx } from './05-audio.js';
@@ -89,7 +89,7 @@ function bossDefeated(e) {
     SAVE.kills['boss:' + e.kind] = (SAVE.kills['boss:' + e.kind] || 0) + 1;
     const it = G.pickups.find(it => it.room === e.room && it.peleando);
     if (it) { it.peleando = false; it.vencido = true; }
-    showBanner(BOSSES[e.kind].name + tr(' cae'), '#ffe08a', tr('Excalibur te espera en la piedra'));
+    showBanner(BOSSES[e.kind].name + tr(' cae'), BOSSES[e.kind].col || '#ffe08a', (ROOM_DEFS[e.room.ev] && ROOM_DEFS[e.room.ev].trasVencer) || '');
     return;
   }
   for (let i = 0; i < BOTIN.jefe.monedas; i++) dropCoin(e.x, e.y);

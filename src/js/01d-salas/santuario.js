@@ -12,6 +12,8 @@ import { burst, shake, showBanner } from '../09-efectos.js';
 defRoom('santuario', {
   orden: 99,
   especial: true,
+  piso: 1,
+  trasVencer: tr('Excalibur te espera en la piedra'),
   objeto: 'santuario',
   colocar(r) {
     r.type = 'event'; r.cleared = true;

@@ -1,4 +1,5 @@
 // ================= Bucle =================
+import { caeGolond, clavarGolond, guiarGolond, pegoGolond } from './26d-golondrinas.js';
 import { chispaGolpe } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { $ } from './00-inicio.js';
@@ -165,6 +166,7 @@ function update(dt) {
 
   for (const pr of G.proj) {
     const ox = pr.x, oy = pr.y;
+    if ((pr.vuelta || pr.ida) && guiarGolond(pr, dt)) continue;   // v0.82: golondrinas que vuelven
     if (pr.thrown) updateThrown(pr, dt);
     if (pr.fx === 'homing' && pr.owner === 'player') {
       const t = nearestEnemy(pr, 280);
@@ -179,6 +181,7 @@ function update(dt) {
     const tx = Math.floor(pr.x / TILE), ty = Math.floor(pr.y / TILE);
     if (!pr.ghost && solidAt(tx, ty)) {
       if (pr.thrown) { pr.x = ox; pr.y = oy; if (pr.thrown === 'boomer') { pr.ph = 'back'; pr.hit = new Set(); } else if (pr.ph === 'out') { pr.ph = 'spin'; pr.vx = pr.vy = 0; pr.st = 0; } continue; }
+      if (clavarGolond(pr, null, ox, oy)) { pr.life = 0; continue; }   // v0.82: la flecha de las golondrinas se clava en la pared
       if (pr.kind === 'power') { breakCracks(pr.x, pr.y, 20); if (pr.split) { pr.x = ox; pr.y = oy; splitShot(pr); } }
       if (pr.bounce > 0) {
         pr.bounce--;
@@ -201,7 +204,8 @@ function update(dt) {
         if (e.dead || e.air || pr.hit.has(e) || dist(pr, e) > e.r + pr.r) continue;
         pr.hit.add(e);
         hurtEnemy(e, pr.dmg, Math.atan2(pr.vy, pr.vx), pr.kb || (pr.kind === 'power' ? 300 : 140), { src: pr.src, fx: pr.fx });
-        if (pr.alPegar) pr.alPegar(e);   // v0.70: efecto propio al tocar (alma devoradora)
+        if (pr.alPegar) pr.alPegar(e);
+        if (pr.vuelta || pr.ida) pegoGolond(pr, e); else if (clavarGolond(pr, e)) { chispaGolpe(pr.x, pr.y, pr.color); pr.life = 0; break; }   // v0.82   // v0.70: efecto propio al tocar (alma devoradora)
         chispaGolpe(pr.x, pr.y, pr.color);   // v0.71: anillo y chispas donde pega
         impactoFlecha(pr);   // v0.68: astillas de la flecha HD
         if (pr.fx === 'chain') chainHit(e, pr.dmg, pr.src);
@@ -218,6 +222,7 @@ function update(dt) {
     }
   }
   // v0.70: lo que hace un proyectil al apagarse o chocar (el Orbe del vacío abre su agujero)
+  for (const pr of G.proj) if (pr.life <= 0) caeGolond(pr);   // v0.82: la flecha de las golondrinas que se apaga cae al suelo
   for (const pr of G.proj) if (pr.life <= 0 && pr.alMorir) { const f = pr.alMorir; pr.alMorir = null; f(pr); }
   // los orbes de los enemigos estallan al chocar o apagarse (v0.64)
   for (const pr of G.proj) if (pr.life <= 0 && pr.owner === 'enemy' && pr.kind === 'orb' && !pr.spr && G.parts.length < 400)

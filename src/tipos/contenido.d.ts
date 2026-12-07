@@ -80,6 +80,10 @@ export interface DefSala {
   /** tipo de objeto con el que interactúa el jugador */
   /** sala que no entra en el sorteo de salas de evento (la coloca buildFloor0) */
   especial?: boolean;
+  /** piso en el que la coloca buildFloor0 (salas especiales; sin piso = 1) */
+  piso?: number;
+  /** subtítulo del cartel al vencer al jefe de la sala */
+  trasVencer?: string;
   objeto: string;
   colocar: (r: any) => void;
   usable: (it: any) => boolean;

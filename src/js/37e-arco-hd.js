@@ -7,7 +7,7 @@ import { G } from './07-estado.js';
 import { impactoAlma } from './37g-baculo-hd.js';
 
 // armas con dibujo HD de arco y qué cuadro usan a 1★
-const ARCO_HD = { short: ['arco', 0], triple: ['triple', 0], boom: ['boom', 0], sling: ['honda', 0], xbow: ['xbow', 0], musket: ['musket', 0], shuriken: ['shuriken', 0] };
+const ARCO_HD = { short: ['arco', 0], triple: ['triple', 0], boom: ['boom', 0], sling: ['honda', 0], xbow: ['xbow', 0], musket: ['musket', 0], shuriken: ['shuriken', 0], golondrinas: ['golond_arco', 0] };
 // cómo se sostiene cada dibujo: giro extra (la honda está de pie y apunta hacia arriba), píxeles de la empuñadura
 // bajo el centro del cuadro, tamaño, y ángulo al llevarla colgando en reposo
 // pesada: se dispara a dos manos (fila «caminar» de archer_atq: apunta, dispara, retroceso, vuelve)
@@ -82,6 +82,7 @@ function arcoEnMano(p) {
 // hoja del impacto y tamaño normal / cargado
 const PROY = { sling: ['piedra', 'p_impacto', 1.25, 1.5], xbow: ['virote', 'vi_impacto', 1.15, 1.4], musket: ['mu_bala', 'mu_impacto', 1, 1.25] };
 function drawFlecha(pr) {
+  if (pr.vuelta || pr.ida) return true;   // v0.82: las golondrinas que vuelven las dibuja 26d-golondrinas.js
   if (pr.src && pr.src.shape === 'shuriken' && ANIM.shuriken) {
     // estrella ninja: la misma del arma (con sus estrellas o su elemento), girando rápido
     drawSpr(arcoKey(pr.src) || 'shuriken~reposo~0', pr.x, pr.y, pr.kind === 'power' ? .7 : .55, { rot: G.time * 22 + pr.x * .01 });

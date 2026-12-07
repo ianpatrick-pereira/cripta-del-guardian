@@ -108,10 +108,13 @@ function buildFloor0(n) {
   const dk = Object.keys(DARES).filter(k => !DARES[k].cls || DARES[k].cls === G.player.char);
   shuffle(G.rooms.filter(r => r.type === 'combat' && !r.sub && !r.ev && r.depth >= 1)).slice(0, randi(1, 2)).forEach(r => r.dare = pick(dk));
   // v0.80: santuario del Protector (Excalibur) en el piso 1: la sala de combate más honda que quede libre (sin azar)
-  if (n === 1 && ROOM_DEFS.santuario) {
+  // v0.82: igual con cualquier sala especial con piso (altar de las Golondrinas en el piso 2)
+  for (const k of Object.keys(ROOM_DEFS)) {
+    const D = ROOM_DEFS[k];
+    if (!D.especial || (D.piso || 1) !== n) continue;
     const libres = G.rooms.filter(r => r.type === 'combat' && !r.sub && !r.ev && r.depth >= 1).sort((a, b) => (a.dare ? 1 : 0) - (b.dare ? 1 : 0) || b.depth - a.depth);
-    const r = libres[0];   // si todas tienen desafío, el santuario le quita el suyo a una
-    if (r) { r.ev = 'santuario'; r.dare = null; ROOM_DEFS.santuario.colocar(r); }
+    const r = libres[0];   // si todas tienen desafío, la sala especial le quita el suyo a una
+    if (r) { r.ev = k; r.dare = null; D.colocar(r); }
   }
   // pacto del piso (desde el piso 2)
   G.pact = n >= 2 ? null : '';

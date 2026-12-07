@@ -1569,5 +1569,22 @@
   "Adaptación {0}/10 · {1}": "Adaptation {0}/10 · {1}",
   "Adaptado": "Adapted",
   "la marca quita más vida y dura más; la Forma Inmutable hace más daño a lo que ya conoce; el Aullido pega más y frena más tiempo.": "the mark takes more health and lasts longer; Immutable Form deals more damage to what it already knows; the Howl hits harder and slows longer.",
-  "Frenesí ×{0}": "Frenzy ×{0}"
+  "Frenesí ×{0}": "Frenzy ×{0}",
+  "Arco de las Golondrinas": "Bow of the Swallows",
+  "Las flechas se clavan; clic derecho: vuelven atravesando todo (×1,5). Arquera: Vuelo perfecto (5 enemigos en una llamada = disparo triple) y R: Bandada (25 s)": "Arrows stick where they land; right click: they fly back piercing everything (×1.5). Archer: Perfect Flight (5 enemies in one recall = triple shot) and R: Flock (25 s)",
+  "No hay flechas clavadas": "No arrows stuck",
+  "¡Vuelo perfecto! Próximo disparo triple": "Perfect Flight! Next shot is triple",
+  "Bandada: {0} s": "Flock: {0} s",
+  "Bandada": "Flock",
+  "25 s: tus flechas van y vuelven hasta 3 veces": "25 s: your arrows fly out and back up to 3 times",
+  "La Cazadora Errante": "The Wandering Huntress",
+  "Guardiana del Arco de las Golondrinas": "Guardian of the Bow of the Swallows",
+  "¡Arco de las Golondrinas!": "Bow of the Swallows!",
+  "Las golondrinas te reconocen": "The swallows recognize you",
+  "El arco dispara, pero las golondrinas no te siguen": "The bow fires, but the swallows won't follow you",
+  "El arco te espera en el altar": "The bow awaits you on the altar",
+  "Tomar el arco": "Take the bow",
+  "La Cazadora ya descansa": "The Huntress rests at last",
+  "Tocar el arco": "Touch the bow",
+  "Despierta La Cazadora Errante: véncela para llevarte el arco": "Wakes The Wandering Huntress: defeat her to take the bow"
 }

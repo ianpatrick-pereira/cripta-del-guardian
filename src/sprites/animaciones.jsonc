@@ -422,6 +422,27 @@
   // Rey de los Caballeros (v0.80, IA de Patrick; con Excalibur en la mano, pies en y=120 del cuadro de 128).
   //   rey_atq: reposo = tajo, caminar = revés, herido = estocada, muerte = golpe cargado
   //   rey_fx: cortes dorados de Excalibur (también sin ser rey): reposo = tajo, caminar = revés, herido = estocada, muerte = anillo del cargado
+  // Arco de las Golondrinas (v0.82, IA de Patrick). golond_arco: el arco en la mano (5 cuadros iguales, uno por estrella).
+  //   go_fx: reposo = flecha clavada (brilla), caminar = golondrina que vuelve; go_estallido: plumas al llamar y al atrapar
+  //   bandada: la Arquera en «Bandada» (pies en y=120 del cuadro de 128): reposo, caminar, herido = tensa, suelta, llama, atrapa
+  "golond_arco": { "cuadro": [48, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
+  "go_fx": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 6 }, "caminar": { "fila": 1, "cuadros": 4, "fps": 12 } },
+  "go_estallido": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "bandada": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+               "herido": { "fila": 2, "cuadros": 4 } },
+  "bandada_trans": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 8 } },
+  // La Cazadora Errante (v0.82, jefa del altar del piso 2): cuerpo (reposo, se desliza, herido 2 + muerte 3), furia (fase 2)
+  //   cazadora_atq: reposo = tiro apuntado, caminar = lluvia de flechas, muerte = flechas bumerán, herido = voltereta
+  //   cz_flecha (flecha espectral), cz_lluvia (círculo y flechas que caen), cz_impacto (niebla). altar_golond: el altar del arco
+  "cazadora": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 }, "caminar": { "fila": 1, "cuadros": 6, "fps": 9 },
+                "herido": { "fila": 2, "cuadros": 1 }, "muerte": { "fila": 2, "desde": 2, "cuadros": 3, "fps": 3 } },
+  "cazadora_furia": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 5 } },
+  "cazadora_atq": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+                    "muerte": { "fila": 2, "cuadros": 4 }, "herido": { "fila": 3, "cuadros": 4 } },
+  "cz_flecha": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "cz_lluvia": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2, "fps": 3 }, "muerte": { "fila": 0, "desde": 2, "cuadros": 2, "fps": 8 } },
+  "cz_impacto": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2, "fps": 6 } },
+  "altar_golond": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2 } },
   "rey": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 3 }, "caminar": { "fila": 1, "cuadros": 8 },
            "herido": { "fila": 2, "cuadros": 1 }, "muerte": { "fila": 2, "desde": 1, "cuadros": 3, "fps": 6 } },
   "rey_atq": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },

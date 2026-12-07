@@ -4,6 +4,7 @@
 //   Sombra: Plaga de sombras (salta y levanta muertos), Paso sombrío (teletransporte), Drenar alma (roba vida)
 //   Tierra: Terremoto (grieta que aturde), Muro de hueso y piedra (para balas), Raíces del osario (inmovilizan)
 // Se dibujan por código; si existe la hoja HD de la magia (lz_*, sm_*, ti_*) se usa esa.
+import { updateGolond } from './26d-golondrinas.js';
 import { pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
@@ -163,7 +164,7 @@ function plagaMuerte(p, e) {
 function updateMagias(dt) {
   const p = G.player;
   if (p && p.mcd) for (const k in p.mcd) p.mcd[k] -= dt;
-  updateNinja(dt); updateArquera(dt); updateCaballero(dt); updateBestia(dt);
+  updateNinja(dt); updateArquera(dt); updateCaballero(dt); updateBestia(dt); updateGolond(dt);
   if (!G.magia) return;
   const S = G.magia;
   for (const C of S.cols) {

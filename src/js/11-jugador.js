@@ -1,4 +1,5 @@
 // ================= Jugador =================
+import { conGolond, disparosGolond, llamadaGolond } from './26d-golondrinas.js';
 import { enBandera } from './26a-arquera.js';
 import { reyCad, reyVel } from './25b-caballero.js';
 import { bestiaVel, golpazoInmutable, punoInmutable, rugido } from './25c-bestia.js';
@@ -144,8 +145,10 @@ function updatePlayer(dt) {
   setWantSwap(0);
   p.cd -= dt;
   const charging = touch.on ? touch.chg : mouse.right;
-  if (charging && !G.over) { p.charge += dt; if (p.charge >= .55 && p.charge - dt < .55) sfx(900, .08, 'sine', .03); }
+  if (conGolond(p)) { if (charging && !p.rcAntes && !G.over) llamadaGolond(p); p.charge = 0; }   // v0.82: Llamada al instante
+  else if (charging && !G.over) { p.charge += dt; if (p.charge >= .55 && p.charge - dt < .55) sfx(900, .08, 'sine', .03); }
   else if (p.charge > 0) { if (p.charge >= .55 && !G.over) chargedAttack(p); p.charge = 0; }
+  p.rcAntes = charging;
   const attacking = touch.on ? touch.atk : mouse.down;
   if (attacking && p.cd <= 0 && !G.over && p.charge <= 0 && !(p.flame && p.flame.arma && p.flame.t > 0)) attack(p);   // con el lanzallamas de fuego, el arma solo echa fuego
   if (p.swing) { p.swing.t += dt; if (p.swing.t > p.swing.dur) p.swing = null; }
@@ -282,7 +285,7 @@ function attack(p) {
   } else {
     if (p.en < cost) { p.cd = .25; if (p.noEnT <= 0) { addText(p.x, p.y - 26, tr`Sin energía (necesitas ${cost})`, '#5aa4e8', 12); p.noEnT = 1.2; sfx(120, .08, 'square', .03); } return; }
     p.en -= cost;
-    const n = w.shots + (w.type === 'bow' ? rc('carcaj') + (syn('lluvia') ? 1 : 0) + (tl('carcaj2') ? 1 : 0) : 0), spread = .17;
+    const n = disparosGolond(p, w.shots + (w.type === 'bow' ? rc('carcaj') + (syn('lluvia') ? 1 : 0) + (tl('carcaj2') ? 1 : 0) : 0)), spread = .17;   // v0.82: Vuelo perfecto
     for (let i = 0; i < n; i++) shootPlayer(p, w, p.aim + (i - (n - 1) / 2) * spread + rand(-.025, .025), w.dmg);
     p.tiroAt = G.time;   // v0.68: la Arquera HD anima el disparo
     if (w.type === 'staff') { sfx(520, .09, 'sine', .03, 200); sfx(1040, .06, 'sine', .012, 300); }
