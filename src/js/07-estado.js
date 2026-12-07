@@ -54,7 +54,8 @@ function newRun(charId) {
 }
 
 function buildFloor0(n) {
-  const layout = generate();
+  // v0.84 (Patrick): las salas especiales (santuario, altar, dojo) van todas en el piso 1 por ahora; cada una suma una sala
+  const layout = generate(Object.values(ROOM_DEFS).filter(D => D.especial && (D.piso || 1) === n).length);
   const { tiles, doorRoom } = buildMap(layout);
   const s = layout.start;
   Object.assign(G, {

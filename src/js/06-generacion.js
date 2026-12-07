@@ -3,21 +3,23 @@ import { tr } from './00b-textos.js';
 import { CELL_H, CELL_W, CRACK, DOOR, FLOOR, GRID, MH, MW, TAU, TILE, VOID, WALL, pick,
   randi } from './01-utilidades.js';
 import { OLEADAS } from './03-datos-del-juego.js';
-function generate() {
+/** @param {number} [extra] salas de más (una por cada sala especial del piso, v0.84) */
+function generate(extra = 0) {
+  const N = 10 + extra;
   for (let attempt = 0; attempt < 400; attempt++) {
     const cells = new Map(), list = [], edges = [];
     const add = (gx, gy) => { const r = { gx, gy, links: [] }; cells.set(gx + ',' + gy, r); list.push(r); return r; };
     add(2, 2);
     const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     let guard = 0;
-    while (list.length < 10 && guard++ < 800) {
+    while (list.length < N && guard++ < 800) {
       const from = Math.random() < .55 ? list[list.length - 1] : pick(list);
       const [dx, dy] = pick(DIRS), nx = from.gx + dx, ny = from.gy + dy;
       if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID || cells.has(nx + ',' + ny)) continue;
       const to = add(nx, ny);
       from.links.push(to); to.links.push(from); edges.push([from, to]);
     }
-    if (list.length < 10) continue;
+    if (list.length < N) continue;
     const start = list[0]; start.depth = 0;
     const q = [start];
     while (q.length) { const r = q.shift(); for (const n of r.links) if (n.depth === undefined) { n.depth = r.depth + 1; q.push(n); } }

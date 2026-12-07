@@ -1940,10 +1940,10 @@ defWeapon('xbow', {
   familia: 'archer',
   potencia: 1.3
 });
-// Altar de las Golondrinas (v0.82): solo en el piso 2 y en todas las partidas, con cualquier clase. El Arco de las
+// Altar de las Golondrinas (v0.82): en el piso 1 (v0.84; antes el 2) y en todas las partidas, con cualquier clase. El Arco de las
 // Golondrinas descansa en un altar; al tocarlo aparece La Cazadora Errante (01e-jefes/cazadora.js). Al vencerla se
 // puede tomar el arco. Lo usa cualquiera, pero la pasiva y la Bandada solo funcionan con la Arquera.
-// Es «especial» con piso 2: la coloca buildFloor0 (07-estado.js).
+// Es «especial» con piso 1: la coloca buildFloor0 (07-estado.js).
 
 
 
@@ -1956,7 +1956,7 @@ defWeapon('xbow', {
 defRoom('altar', {
   orden: 100,
   especial: true,
-  piso: 2,
+  piso: 1,   // v0.84 (Patrick): por ahora todas las salas especiales en el piso 1
   objeto: 'altar_golond',
   trasVencer: tr('El arco te espera en el altar'),
   colocar(r) {
@@ -2087,10 +2087,10 @@ defRoom('curse', {
     return [key + tr('Altar maldito'), tr('Pierdes 1 de vida máxima y eliges 1 de 3 reliquias'), '#d4474b'];
   }
 });
-// Santuario del Rōnin (v0.83): solo en el piso 3 y en todas las partidas, con cualquier clase. La Hoja del Silencio
+// Santuario del Rōnin (v0.83): en el piso 1 (v0.84; antes el 3) y en todas las partidas, con cualquier clase. La Hoja del Silencio
 // descansa en un pequeño santuario de madera; al tocarla aparece El Rōnin sin Rostro (01e-jefes/ronin.js). Al vencerlo
 // se puede tomar la katana. La usa cualquiera, pero la pasiva y el Instante eterno solo funcionan con el Asesino.
-// Es «especial» con piso 3: la coloca buildFloor0 (07-estado.js).
+// Es «especial» con piso 1: la coloca buildFloor0 (07-estado.js).
 
 
 
@@ -2102,7 +2102,7 @@ defRoom('curse', {
 defRoom('dojo', {
   orden: 101,
   especial: true,
-  piso: 3,
+  piso: 1,   // v0.84 (Patrick): por ahora todas las salas especiales en el piso 1
   objeto: 'dojo_silencio',
   trasVencer: tr('La katana te espera en el santuario'),
   colocar(r) {
@@ -5220,21 +5220,23 @@ function setMuted(v) { return (muted = v); }
 
 
 
-function generate() {
+/** @param {number} [extra] salas de más (una por cada sala especial del piso, v0.84) */
+function generate(extra = 0) {
+  const N = 10 + extra;
   for (let attempt = 0; attempt < 400; attempt++) {
     const cells = new Map(), list = [], edges = [];
     const add = (gx, gy) => { const r = { gx, gy, links: [] }; cells.set(gx + ',' + gy, r); list.push(r); return r; };
     add(2, 2);
     const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     let guard = 0;
-    while (list.length < 10 && guard++ < 800) {
+    while (list.length < N && guard++ < 800) {
       const from = Math.random() < .55 ? list[list.length - 1] : pick(list);
       const [dx, dy] = pick(DIRS), nx = from.gx + dx, ny = from.gy + dy;
       if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID || cells.has(nx + ',' + ny)) continue;
       const to = add(nx, ny);
       from.links.push(to); to.links.push(from); edges.push([from, to]);
     }
-    if (list.length < 10) continue;
+    if (list.length < N) continue;
     const start = list[0]; start.depth = 0;
     const q = [start];
     while (q.length) { const r = q.shift(); for (const n of r.links) if (n.depth === undefined) { n.depth = r.depth + 1; q.push(n); } }
@@ -5443,7 +5445,8 @@ function newRun(charId) {
 }
 
 function buildFloor0(n) {
-  const layout = generate();
+  // v0.84 (Patrick): las salas especiales (santuario, altar, dojo) van todas en el piso 1 por ahora; cada una suma una sala
+  const layout = generate(Object.values(ROOM_DEFS).filter(D => D.especial && (D.piso || 1) === n).length);
   const { tiles, doorRoom } = buildMap(layout);
   const s = layout.start;
   Object.assign(G, {

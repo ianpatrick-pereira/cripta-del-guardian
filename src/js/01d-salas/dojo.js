@@ -1,7 +1,7 @@
-// Santuario del Rōnin (v0.83): solo en el piso 3 y en todas las partidas, con cualquier clase. La Hoja del Silencio
+// Santuario del Rōnin (v0.83): en el piso 1 (v0.84; antes el 3) y en todas las partidas, con cualquier clase. La Hoja del Silencio
 // descansa en un pequeño santuario de madera; al tocarla aparece El Rōnin sin Rostro (01e-jefes/ronin.js). Al vencerlo
 // se puede tomar la katana. La usa cualquiera, pero la pasiva y el Instante eterno solo funcionan con el Asesino.
-// Es «especial» con piso 3: la coloca buildFloor0 (07-estado.js).
+// Es «especial» con piso 1: la coloca buildFloor0 (07-estado.js).
 import { tr } from '../00b-textos.js';
 import { ctx } from '../00-inicio.js';
 import { defRoom } from '../01a-registro.js';
@@ -13,7 +13,7 @@ import { burst, shake, showBanner } from '../09-efectos.js';
 defRoom('dojo', {
   orden: 101,
   especial: true,
-  piso: 3,
+  piso: 1,   // v0.84 (Patrick): por ahora todas las salas especiales en el piso 1
   objeto: 'dojo_silencio',
   trasVencer: tr('La katana te espera en el santuario'),
   colocar(r) {

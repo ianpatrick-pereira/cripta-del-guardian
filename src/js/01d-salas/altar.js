@@ -1,7 +1,7 @@
-// Altar de las Golondrinas (v0.82): solo en el piso 2 y en todas las partidas, con cualquier clase. El Arco de las
+// Altar de las Golondrinas (v0.82): en el piso 1 (v0.84; antes el 2) y en todas las partidas, con cualquier clase. El Arco de las
 // Golondrinas descansa en un altar; al tocarlo aparece La Cazadora Errante (01e-jefes/cazadora.js). Al vencerla se
 // puede tomar el arco. Lo usa cualquiera, pero la pasiva y la Bandada solo funcionan con la Arquera.
-// Es «especial» con piso 2: la coloca buildFloor0 (07-estado.js).
+// Es «especial» con piso 1: la coloca buildFloor0 (07-estado.js).
 import { tr } from '../00b-textos.js';
 import { TAU } from '../01-utilidades.js';
 import { ctx } from '../00-inicio.js';
@@ -14,7 +14,7 @@ import { burst, shake, showBanner } from '../09-efectos.js';
 defRoom('altar', {
   orden: 100,
   especial: true,
-  piso: 2,
+  piso: 1,   // v0.84 (Patrick): por ahora todas las salas especiales en el piso 1
   objeto: 'altar_golond',
   trasVencer: tr('El arco te espera en el altar'),
   colocar(r) {
