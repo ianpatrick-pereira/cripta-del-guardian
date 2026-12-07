@@ -1611,7 +1611,7 @@
   "Pluma de las Runas ahogadas": "Rune Quill of the Drowned",
   "Pluma de las Runas del viento": "Rune Quill of the Wind",
   "Pluma de las Runas de piedra": "Rune Quill of Stone",
-  "Clic derecho mantenido: dibuja una runa. Línea = Rayo, círculo = Prisión, zigzag = Tormenta, triángulo = Fuego (10 de energía). Nigromante: R: Escritura prohibida (20 s, runas gratis y dobles)": "Hold right click: draw a rune. Line = Lightning, circle = Prison, zigzag = Storm, triangle = Fire (10 energy). Necromancer: R: Forbidden Script (20 s, free and doubled runes)",
+  "Clic derecho mantenido: dibuja una runa. Línea = Rayo, círculo = Prisión, zigzag = Tormenta, triángulo = Fuego, C = Muro, círculo a tu alrededor = Escudo, V = Salto de tinta, espiral = Vórtice, garabato = Borrón (10 de energía); toque = Descarga (25). Nigromante: R: Escritura prohibida (20 s, runas gratis y dobles)": "Hold right click: draw a rune. Line = Lightning, circle = Prison, zigzag = Storm, triangle = Fire, C = Wall, circle around you = Shield, V = Ink Leap, spiral = Vortex, scribble = Blot (10 energy); tap = Discharge (25). Necromancer: R: Forbidden Script (20 s, free and double runes)",
   "Rayo": "Lightning",
   "Prisión": "Prison",
   "Tormenta": "Storm",
@@ -1631,5 +1631,13 @@
   "El Escriba ya no escribe": "The Scribe writes no more",
   "Tocar la pluma": "Touch the quill",
   "Despierta El Escriba Ciego: véncelo para llevarte la pluma": "Wakes the Blind Scribe: defeat him to take the quill",
-  "Dibujar runas": "Draw runes"
+  "Dibujar runas": "Draw runes",
+  "Muro": "Wall",
+  "Salto de tinta": "Ink Leap",
+  "Vórtice": "Vortex",
+  "Borrón": "Blot",
+  "Descarga": "Discharge",
+  "Descarga: {0} s": "Discharge: {0} s",
+  "Demasiado lejos": "Too far",
+  "No hay sitio": "No room"
 }
