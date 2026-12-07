@@ -112,7 +112,10 @@
   // src/js/01c-armas/iron.js
   "Espada de hierro": "Iron Sword",
   "Excalibur": "Excalibur",
-  "Caballero: +15 % de daño, −20 % de daño recibido y Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida)": "Knight: +15% damage, −20% damage taken and Scabbard of Avalon (once per room, survive with 1 HP)",
+  "Caballero: +15 % de daño, −20 % de daño recibido, Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida) y R: Rey de los Caballeros (2 min)": "Knight: +15% damage, −20% damage taken, Scabbard of Avalon (once per room, survive with 1 HP) and R: King of Knights (2 min)",
+  "Rey de los Caballeros: {0} s": "King of Knights: {0} s",
+  "Rey de los Caballeros": "King of Knights",
+  "2 minutos: más daño, resistencia y velocidad": "2 minutes: more damage, resistance and speed",
   "Vaina de Ávalon": "Scabbard of Avalon",
   "La vaina te salva: 3 s invulnerable": "The scabbard saves you: 3 s invulnerable",
 

@@ -1,6 +1,6 @@
 // ================= Clases: mecánicas, talentos y especialización =================
 import { frenesi, adaptK, bestiaK, bestiaRes, saltoBestia } from './25c-bestia.js';
-import { EXCALIBUR_DANO, bajaCaballero, conExcalibur } from './25b-caballero.js';
+import { EXCALIBUR_DANO, REY_DANO, bajaCaballero, conExcalibur, enRey } from './25b-caballero.js';
 import { enBandera } from './26a-arquera.js';
 import { drawLinternaHD, pulsoLinterna } from './37g-baculo-hd.js';
 import { tr } from './00b-textos.js';
@@ -246,6 +246,7 @@ function classHit(e, dmg, ang, o) {
   const SL = subLv(p);
   if (p.duelo === e) k *= p.dueloK || 1.6;
   if (conExcalibur(p)) k *= EXCALIBUR_DANO;   // v0.80: Excalibur
+  if (enRey(p)) k *= REY_DANO;   // v0.80: Rey de los Caballeros
   if (p.char === 'beast') k *= bestiaK(p) * adaptK(p, e);   // v0.77: Instinto salvaje, Rugido y Forma Inmutable
   if (e.olorT > G.time) k *= e.olorK || 1.25;   // v0.77: Olor a sangre
   if (e.alfaT > G.time) k *= e.alfaK || 1.5;    // v0.77: Marca del Alfa   // v0.75: Desafío del Caballero

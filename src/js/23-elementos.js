@@ -1,4 +1,5 @@
 // ================= Elementos =================
+import { reyR } from './25b-caballero.js';
 import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
 import { TAU, TILE, angTo, clamp, dist, pick, rand } from './01-utilidades.js';
@@ -54,6 +55,7 @@ function startElemFight(it) {
 function elemCost(w) { return 15 + 5 * w.elLv; }
 function elemAbility(p) {
   const w = p.slots[p.cur];
+  if (reyR(p)) return;   // v0.80: Excalibur: Rey de los Caballeros
   if (w && w.style && STYLE[w.style].teclaR && STYLE[w.style].teclaR(p, w)) return;   // v0.70: la R propia del arma (Grimorio)
   if (!w || !w.elOn) { addText(p.x, p.y - 26, tr('Esta arma no tiene poder elemental'), '#9d95ab', 11); return; }
   if (p.elCd > 0) return;

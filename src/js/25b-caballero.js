@@ -98,6 +98,7 @@ function castCaballero(p, k, L) {
 
 // lo llama hurtPlayer (13-armadura) con el daño que iba a recibir: devuelve el daño nuevo, o false si se anula
 function defensaCaballero(p, d) {
+  if (enRey(p) && G.time - p.reyIni < 1) return false;   // v0.80: invulnerable mientras se transforma
   if (p.contraT > 0) {   // contraataque perfecto
     p.contraT = 0; p.inv = .6;
     for (const e of G.enemies) if (!e.dead && !e.air && dist(e, p) < 120 + e.r) hurtEnemy(e, p.contraD, angTo(p, e), 500, { cls: true, tecnica: true, melee: true });
@@ -113,6 +114,7 @@ function defensaCaballero(p, d) {
   }
   if (p.duelo && !p.duelo.dead) k *= .7;
   if (conExcalibur(p)) k *= 1 - EXCALIBUR_RES;   // v0.80: Excalibur
+  if (enRey(p)) k *= 1 - REY_RES;   // v0.80: Rey de los Caballeros
   if (k === 1) return d;
   const v = d * k;
   return Math.floor(v) + (Math.random() < v % 1 ? 1 : 0);
@@ -121,6 +123,25 @@ function defensaCaballero(p, d) {
 // v0.80: Excalibur en manos del Caballero: +15 % de daño en todo (classHit), −20 % de daño recibido y la Vaina de Ávalon
 const EXCALIBUR_DANO = 1.15, EXCALIBUR_RES = .2;
 const conExcalibur = p => p.char === 'knight' && p.slots[p.cur]?.id === 'excalibur';
+// v0.80: Rey de los Caballeros (diseño de Patrick): con Excalibur en la mano, la R lo convierte en rey durante 2 min
+// (se recarga 3 min después de activarlo). Más daño, resistencia, velocidad y cadencia. Hojas rey*, dibujo en 38-armadura-visual.js.
+// Si suelta Excalibur, vuelve a ser Caballero.
+const REY_T = 120, REY_CD = 180, REY_DANO = 1.3, REY_RES = .3, REY_VEL = .2, REY_CAD = .8;
+const enRey = p => p.char === 'knight' && p.reyT > G.time;
+const reyVel = p => enRey(p) ? REY_VEL : 0;
+const reyCad = p => enRey(p) ? REY_CAD : 1;
+/** tecla R con Excalibur: true si la usó */
+function reyR(p) {
+  if (!conExcalibur(p)) return false;
+  if (enRey(p)) return true;
+  const falta = (p.reyCdT || 0) - G.time;
+  if (falta > 0) { addText(p.x, p.y - 26, tr`Rey de los Caballeros: ${Math.ceil(falta)} s`, '#9d95ab', 11); return true; }
+  p.reyT = G.time + REY_T; p.reyIni = G.time; p.reyCdT = G.time + REY_CD;
+  showBanner(tr('Rey de los Caballeros'), '#ffd27a', tr('2 minutos: más daño, resistencia y velocidad'));
+  burst(p.x, p.y, '#ffd27a', 40, 260, 4); shake(9); sfx(260, .9, 'triangle', .07, 500); noise(.5, .05, 600);
+  CB().ondas.push({ x: p.x, y: p.y, R: 110, t: .6, max: .6, c: '#ffd27a' });
+  return true;
+}
 /** Vaina de Ávalon: una vez por sala, un golpe que iba a matar deja al Caballero con 1 de vida y 3 s invulnerable */
 function vainaDeAvalon(p, d) {
   if (!conExcalibur(p) || p.vainaUsada || p.hp - d > 0) return false;
@@ -141,6 +162,7 @@ function updateCaballero(dt) {
   const p = G.player;
   if (!p) return;
   p.provocT = (p.provocT || 0) - dt; p.contraT = (p.contraT || 0) - dt; p.saltoH = 0;
+  if (p.reyT && (p.reyT <= G.time || !conExcalibur(p))) { p.reyT = 0; p.reyFinT = G.time; burst(p.x, p.y, '#ffd27a', 20, 160, 3); }   // v0.80: termina el Rey
   if (p.duelo) { p.dueloT -= dt; if (p.duelo.dead || p.dueloT <= 0) p.duelo = null; }
   if (!G.caballero) return;
   const S = G.caballero;
@@ -263,4 +285,4 @@ function drawCaballero() {
   }
 }
 
-export { EXCALIBUR_DANO, conExcalibur, vainaDeAvalon, CABALLERO, CB_COL, bajaCaballero, castCaballero, defensaCaballero, drawCaballero, drawCaballeroSuelo, updateCaballero };
+export { EXCALIBUR_DANO, REY_DANO, conExcalibur, enRey, reyCad, reyR, reyVel, vainaDeAvalon, CABALLERO, CB_COL, bajaCaballero, castCaballero, defensaCaballero, drawCaballero, drawCaballeroSuelo, updateCaballero };

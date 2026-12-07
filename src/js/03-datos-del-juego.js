@@ -123,7 +123,7 @@ function weaponStats(w) {
   if (w.veil) parts.push(tr`al matar ${String(w.veil).replace('.', ',')} s invisible`);
   if (w.back) parts.push(tr`+${Math.round(w.back * 100)} % por la espalda`);
   if (w.starter) parts.push(tr('inicial'));
-  if (w.id === 'excalibur') parts.push(tr('Caballero: +15 % de daño, −20 % de daño recibido y Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida)'));
+  if (w.id === 'excalibur') parts.push(tr('Caballero: +15 % de daño, −20 % de daño recibido, Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida) y R: Rey de los Caballeros (2 min)'));
   if (w.el) parts.push(tr`+${Math.round((w.elMul - 1) * 100)} % daño elemental`);
   if (w.el) parts.push(w.elOn ? tr`${ELEMS[w.el].n}: ${elAbName(w)} Nv${w.elLv}` : `${ELEMS[w.el].n} ${w.elC}/3`);
   if (w.fx) parts.push(FX_NAME[w.fx]);

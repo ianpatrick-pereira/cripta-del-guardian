@@ -1,5 +1,6 @@
 // ================= Jugador =================
 import { enBandera } from './26a-arquera.js';
+import { reyCad, reyVel } from './25b-caballero.js';
 import { bestiaVel, golpazoInmutable, punoInmutable, rugido } from './25c-bestia.js';
 import { destelloDisparo, pulso } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
@@ -89,7 +90,7 @@ function updatePlayer(dt) {
     if (rc('polvora')) { const bx = p.x, by = p.y; G.parts.push({ x: bx, y: by, vx: 0, vy: 0, life: .8, max: .8, color: '#2a2433', size: 10 }); later(.8, () => explode(bx, by, 70, 8, true)); }
   }
   setWantDash(false);
-  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (p.njVelT > 0 ? p.njVelK || 0 : 0) + (p.rageT > 0 && p.spec === 'furia' ? .2 : 0) + bestiaVel(p)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
+  const speedMul = (1 + .15 * rc('botas') + (tl('frio') ? .1 : 0) + (p.slots[p.cur].spd || 0) + .03 * cu('r_veil') + (p.njVelT > 0 ? p.njVelK || 0 : 0) + (p.rageT > 0 && p.spec === 'furia' ? .2 : 0) + bestiaVel(p) + reyVel(p)) * (p.shadowT > 0 ? 1.25 : 1) * (p.rageT > 0 ? 1.2 : 1) * (pact('frenzy') ? 1.2 : 1) * (p.slow > 0 ? .55 : 1) * (p.charge > 0 ? .55 : 1) * (p.windT > 0 ? 1.35 : 1);
   if (p.dashT > 0) {
     p.dashT -= dt;
     const dsp = p.lunge ? 720 : p.blink ? 1150 : 560;
@@ -226,7 +227,7 @@ function attack(p) {
   p.atkN = (p.atkN || 0) + 1;   // la guía del primer piso cuenta los ataques
   if (punoInmutable(p)) return;   // v0.78: la Forma Inmutable pelea a puñetazos
   const w = p.slots[p.cur], cost = w.en || 0;
-  p.cd = w.cd * (p.rageT > 0 ? .7 : 1) * (enBandera(p) ? .75 : 1);   // v0.74: el Estandarte de guerra acelera los disparos
+  p.cd = w.cd * (p.rageT > 0 ? .7 : 1) * (enBandera(p) ? .75 : 1) * reyCad(p);   // v0.80: el Rey ataca más rápido   // v0.74: el Estandarte de guerra acelera los disparos
   if (p.char === 'knight' && w.type === 'melee') p.parryT = tl('egida') ? .3 : .2;
   if (p.char === 'archer' && w.type !== 'melee') focusShot(p, w);
   if (w.style) {

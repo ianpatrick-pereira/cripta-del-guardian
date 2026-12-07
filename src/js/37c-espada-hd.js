@@ -140,6 +140,12 @@ function espadaEnMano(p) {
 /** corte de un golpe del combo: media luna (tajo, revés) o estocada, de acero o de su elemento */
 function drawCorte(p, w, s, prog) {
   const R = s.range, a = s.a, el = w.el && ANIM['c_' + w.el] ? w.el : null, i = Math.min(3, Math.floor(prog * 4));
+  if (w.id === 'excalibur' && !el && ANIM.rey_fx) {
+    // v0.80: Excalibur: cortes dorados (rey_fx)
+    if (s.golpe === 2) { const f = (R - 10) / 88; drawSpr('rey_fx~herido~' + i, p.x + Math.cos(a) * (R - 42 * f), p.y + Math.sin(a) * (R - 42 * f), f / .25, { rot: a }); }
+    else drawSpr('rey_fx~' + (s.golpe === 1 ? 'caminar' : 'reposo') + '~' + i, p.x + Math.cos(a) * R * .4, p.y + Math.sin(a) * R * .4, R / 75 / .25, { rot: a });
+    return;
+  }
   if (esMazo(w) && !el) {
     // mazo: barrido de polvo y piedras (el revés, en espejo); el mazazo deja su golpe en el suelo (mazazoFx)
     if (s.golpe !== 2 && ANIM.m_barrido) drawSpr('m_barrido~reposo~' + i, p.x + Math.cos(a) * R * .4, p.y + Math.sin(a) * R * .4, R / 75 / .25, { rot: a, sy: s.golpe === 1 ? -1 : 1 });
@@ -187,6 +193,10 @@ function drawCorteGiro(p, w, s, prog) {
     return;
   }
   const el = w.el && ANIM['c_' + w.el] ? w.el : null, f = s.range * .6 / 41;
+  if (w.id === 'excalibur' && !el && ANIM.rey_fx) {   // v0.80: anillo de luz de Excalibur
+    drawSpr('rey_fx~muerte~' + Math.min(3, Math.floor(prog * 4)), p.x, p.y + 4, s.range / 10.8, { alpha: .95 - prog * prog * .5 });
+    return;
+  }
   if (esGuad(w) && !el && ANIM.gu_giro) {
     // guadaña: anillo de sangre que gira, del tamaño del alcance
     drawSpr('gu_giro~reposo~' + Math.min(3, Math.floor(prog * 4)), p.x, p.y, s.range * .5 / 9.5, { rot: s.a + prog * TAU * 1.2, alpha: .95 - prog * prog * .6 });

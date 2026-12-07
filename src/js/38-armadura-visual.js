@@ -307,6 +307,7 @@ const CON_PIES = new Set(['captain', 'elem_earth']);
 const paso = (fase, anda) => anda ? { rot: Math.sin(fase) * .07, dy: -Math.abs(Math.sin(fase)) * 2.5 } : { rot: 0, dy: 0 };
 function playerFrame(p) {
   const A = ANIM[p.spr]; if (!A) return p.spr;
+  const rey = reyCuadro(p); if (rey) return rey;   // v0.80: Rey de los Caballeros
   const g = !G.over && golpeCuadro(p); if (g) return g.key;   // v0.66: atacando con la espada HD
   const t = !G.over && tiroCuadro(p); if (t) return t.key;    // v0.68: la Arquera disparando con el arco HD
   const kc = !G.over && kusaCuadro(p); if (kc) return kc.key;  // v0.69: el Asesino lanzando el kusarigama
@@ -332,6 +333,23 @@ function hechizoCuadro(p) {
   if (t < 0 || t > HECHIZO) return null;
   return 'necro_atq~' + fila + '~' + (t < .07 ? 1 : t < .22 ? 2 : 3);   // prepara, lanza (se sostiene), vuelve
 }
+// v0.80: Rey de los Caballeros (25b-caballero.js): transformación el primer segundo, vuelta a Caballero el segundo
+// después de terminar, y mientras dura su hoja (rey) y sus ataques (rey_atq), con Excalibur ya dibujada en la mano
+function reyCuadro(p) {
+  if (p.spr !== 'knight' || !ANIM.rey) return null;
+  if (!(p.reyT > G.time)) {
+    const tf = G.time - (p.reyFinT ?? -9);
+    return tf >= 0 && tf < 1 && ANIM.rey_detrans && !G.over ? 'rey_detrans~reposo~' + Math.min(7, Math.floor(tf * 8)) : null;
+  }
+  if (G.over && !G.won) return animKey('rey', 'muerte', 1.4 - G.endT, true);
+  const ti = G.time - (p.reyIni ?? -9);
+  if (ti >= 0 && ti < 1 && ANIM.rey_trans) return 'rey_trans~reposo~' + Math.min(7, Math.floor(ti * 8));
+  const s = p.swing;
+  if (s && ANIM.rey_atq) return 'rey_atq~' + (s.spin ? 'muerte' : ['reposo', 'caminar', 'herido'][s.golpe || 0]) + '~' + Math.min(3, Math.floor(clamp(s.t / s.dur, 0, .999) * 4));
+  if (p.sqT > -.08) return ANIM.rey.herido.cuadros[0];
+  if (p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40) { const c = ANIM.rey.caminar.cuadros; return c[Math.floor(p.walk / TAU * c.length) % c.length]; }
+  return animKey('rey', 'reposo', G.time);
+}
 const ARMA_BESTIA = new Set(['garras', 'colmillos', 'cuernos', 'cola']);
 // v0.79: la Bestia atacando (hoja beast_atq): cada arma usa su fila (p.bAtqFila, la pone golpeBestia en 25c) durante ~0,3 s.
 // En Forma Inmutable pelea a puñetazos con otro cuerpo, así que no usa estas poses
@@ -352,7 +370,9 @@ function drawPlayer(p) {
   const w = p.slots[p.cur];
   const back = Math.sin(p.aim) < -.3 && !(w.type === 'melee' && !w.style && espadaKey(w) && espadaEnMano(p))   // la espada HD en la mano va siempre delante
     && !(arcoKey(w) && arcoEnMano(p) && !tiroCuadro(p));   // y el arco colgando de la mano, también
+  let esRey = false;   // v0.80: el Rey ya lleva Excalibur en su dibujo: solo se dibujan los cortes
   const drawW = () => {
+    if (esRey) { if (p.swing) { const s = p.swing, pr = Math.min(1, s.t / s.dur); if (s.spin) drawCorteGiro(p, w, s, pr); else drawCorte(p, w, s, pr); } return; }
     // v0.77: las armas de la Bestia son su cuerpo: solo se dibuja el golpe
     if (ARMA_BESTIA.has(w.style) || (p.char === 'beast' && p.inmutT > G.time)) { if (p.swing) drawGolpeBestia(p, w, p.swing, Math.min(1, p.swing.t / p.swing.dur)); return; }
     if (w.style === 'shield') {
@@ -405,6 +425,7 @@ function drawPlayer(p) {
   const sb = p.skin && SPR[fk + '_S' + p.skin] ? fk + '_S' + p.skin : fk;
   const spr0 = p.armor && SPR[sb + '_A' + p.armor] ? sb + '_A' + p.armor : sb;
   const spr = p.dashT > 0 || ANIM[p.spr] ? spr0 : walkKey(spr0, walkFrame(p.walk, Math.hypot(G.pv.x, G.pv.y) > 40));
+  esRey = spr.startsWith('rey');
   if (!dead) drawRocaHD(p);   // v0.66: Piel de roca, a los pies
   if (back && !dead) drawW();
   // se estira al esquivar y se aplasta al recibir daño
@@ -418,7 +439,7 @@ function drawPlayer(p) {
   const em = dead ? { dx: 0, dy: 0 } : empuje(p);   // v0.71: paso hacia el golpe / retroceso al disparar
   const tb = tamBestia(p);   // v0.77: Forma Inmutable: más grande y blanca
   if (tb > 1) { opP.sx *= tb; opP.sy *= tb; }
-  if (!blink) drawSpr(spr, p.x + em.dx, yP + em.dy - (tb - 1) * 14, 2, opP);
+  if (!blink) drawSpr(spr, p.x + em.dx, yP + em.dy - (tb - 1) * 14 - (esRey ? 14 : 0), 2, opP);   // el cuadro del Rey es de 128 con los pies más abajo
   if (!blink && tb > 1) drawSpr(spr, p.x + em.dx, yP + em.dy - (tb - 1) * 14, 2, { ...opP, white: true, alpha: .55 + .1 * Math.sin(G.time * 4) });
   if (!back && !dead) drawW();
   setWREACT(1);
