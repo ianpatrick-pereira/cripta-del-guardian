@@ -34,6 +34,7 @@ import { saveHistory } from './38b-historial.js';
 import { iconImg } from './31b-iconos.js';
 import { bombaHD, impactoFlecha } from './37e-arco-hd.js';
 import { explosionHD } from './37g-baculo-hd.js';
+const REFLEJOS_ASESINO = .8;
 // v0.69: la Calavera aullante del Nigromante deja ardiendo a todos los que alcanza su explosión
 function quemaZona(x, y, R) { for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) < R + e.r) e.burn = 3; }
 function endGame(won) {
@@ -147,11 +148,13 @@ function update(dt) {
   }
 
   const p = G.player;
+  /** v0.86 (Patrick): el Asesino lo ve todo un poco más lento: enemigos, sus ataques y sus balas */
+  const reflejos = () => p.char === 'rogue' ? REFLEJOS_ASESINO : 1;
   for (const e of [...G.enemies]) {
     if (e.dead) continue;
     if (e.almaT > 0) { e.almaT -= dt; if (Math.random() < dt * 6) G.parts.push({ x: e.x + rand(-6, 6), y: e.y - 10, vx: 0, vy: -30, life: .5, max: .5, color: '#c9a8ff', size: 2 }); }   // v0.70: sin alma (Grimorio)
     if (tiempoCongelado()) continue;   // v0.83: Instante eterno: el mundo se detiene
-    G.actor = e; updateEnemy(e, dt); G.actor = null;
+    G.actor = e; updateEnemy(e, dt * reflejos()); G.actor = null;   // v0.86: Reflejos del Asesino
     if (!G.over && !e.dead && !e.air && dist(e, p) < e.r + p.r - 2) { if (e.isBoss && e.st === 'charge') shredShield(); if (hurtPlayer(e.dmg, quien(e), e.almaT > 0 ? e.almaK || 0 : 0) && e.elem) elemHit(e.elem, e); }
   }
   const es = G.enemies;
@@ -178,7 +181,8 @@ function update(dt) {
         pr.vx = Math.cos(na) * sp; pr.vy = Math.sin(na) * sp;
       }
     }
-    const lento = pr.owner === 'enemy' && tiempoCongelado() ? 0 : pr.owner === 'enemy' && G.player.halconT > 0 ? .5 : 1;   // v0.83: con el tiempo congelado las balas se quedan quietas   // v0.74: Ojo de halcón frena las balas enemigas
+    let lento = pr.owner === 'enemy' && tiempoCongelado() ? 0 : pr.owner === 'enemy' && G.player.halconT > 0 ? .5 : 1;   // v0.83: con el tiempo congelado las balas se quedan quietas   // v0.74: Ojo de halcón frena las balas enemigas
+    if (pr.owner === 'enemy') lento *= reflejos();   // v0.86: Reflejos del Asesino
     pr.x += pr.vx * dt * lento; pr.y += pr.vy * dt * lento; pr.life -= dt * lento;
     const tx = Math.floor(pr.x / TILE), ty = Math.floor(pr.y / TILE);
     if (!pr.ghost && solidAt(tx, ty)) {
