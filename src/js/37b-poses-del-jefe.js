@@ -10,6 +10,7 @@
 import { ctx } from './00-inicio.js';
 import { TAU, angTo, clamp } from './01-utilidades.js';
 import { ANIM, animKey, mobKey } from './02-pixel-art.js';
+import { BOSS_MOVES } from './01a-registro.js';
 import { BOSSES } from './03-datos-del-juego.js';
 import { G } from './07-estado.js';
 
@@ -144,6 +145,10 @@ function cuadroJefe(e, spr, P, ph2, antes = spr) {
     return c[b === undefined ? a : Math.floor(G.time * rapido) % 2 ? b : a];
   };
   if (A) {
+    // v0.80: ataques con pose propia (pose() en su archivo de 01g) y furia con su hoja _furia (El Protector)
+    if (e.st === 'enrage' && BOSSES[e.kind].poseFuria && ANIM[spr + '_furia']) return animKey(spr + '_furia', 'reposo', G.time * 3);
+    const mvP = BOSS_MOVES[e.st === 'prep' ? e.next : e.st];
+    if (mvP && mvP.pose) return mvP.pose(e, A);
     if (e.st === 'enrage') return atq('furia', 8);
     if (e.st === 'prep') return e.next === 'puas' ? atq('salto') : e.next === 'embestida' ? atq('embestida') : ATQ[e.next] ? atq(e.next, 4) : null;
     if (e.st === 'almas') return atq('almas', 7);

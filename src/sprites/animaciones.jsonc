@@ -91,6 +91,19 @@
     "herido":  { "fila": 2, "cuadros": 1 },
     "muerte":  { "fila": 2, "desde": 2, "cuadros": 2, "fps": 1.5 }
   },
+  // El Protector (v0.80, IA de Patrick): jefe opcional del santuario de Excalibur (piso 1). Cuadros de 128, pies en y=120.
+  //   protector_atq: reposo = tajo de luz, caminar = onda de luz, herido = salto volando, muerte = columnas de luz
+  //   pr_onda (media luna que vuela), pr_tajo, pr_columna (aviso y columna), pr_impacto (al caer). piedra_excalibur: la piedra de Excalibur
+  "protector": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 3 }, "caminar": { "fila": 1, "cuadros": 6, "fps": 7 },
+                 "herido": { "fila": 2, "cuadros": 1 }, "muerte": { "fila": 2, "desde": 1, "cuadros": 3, "fps": 2 } },
+  "protector_furia": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 } },
+  "protector_atq": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+                     "herido": { "fila": 2, "cuadros": 4 }, "muerte": { "fila": 3, "cuadros": 4 } },
+  "pr_onda": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 3, "fps": 10 } },
+  "pr_tajo": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2, "fps": 10 }, "muerte": { "fila": 0, "desde": 2, "cuadros": 2, "fps": 8 } },
+  "pr_columna": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "desde": 1, "cuadros": 3, "fps": 7 } },
+  "pr_impacto": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 }, "muerte": { "fila": 0, "desde": 1, "cuadros": 3, "fps": 6 } },
+  "piedra_excalibur": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 1 } },
   // Fase 2 del Guardián (ojos rojos): reposo con los brazos abajo y su cuadro de herido.
   "guardian_furia": { "cuadro": [80, 80], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2, "fps": 3 }, "herido": { "fila": 0, "desde": 2, "cuadros": 1 } },
   // Ataques del Guardián (v0.64, IA). Se usan cuadro a cuadro desde 37b-poses-del-jefe.js:

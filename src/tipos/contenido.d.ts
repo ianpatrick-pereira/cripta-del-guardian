@@ -78,6 +78,8 @@ export interface DefArma {
 export interface DefSala {
   orden: number;
   /** tipo de objeto con el que interactúa el jugador */
+  /** sala que no entra en el sorteo de salas de evento (la coloca buildFloor0) */
+  especial?: boolean;
   objeto: string;
   colocar: (r: any) => void;
   usable: (it: any) => boolean;
@@ -106,6 +108,8 @@ export interface DefJefe {
     s?: number;
     /** true si camina por el suelo (no flota como el Guardián) */
     rastrero?: boolean;
+    /** al cambiar de fase usa su hoja spr_furia en vez de la pose de furia del Guardián (v0.80) */
+    poseFuria?: boolean;
     /** true si tiene una hoja por fase: spr (fase 1), spr_f2 y spr_f3 */
     fases?: boolean;
     /** ataques en los que usa su pose de ataque dibujada (2.º cuadro de «herido») al prepararlos; sin esto, en todos */
@@ -143,4 +147,6 @@ export interface DefAtaque {
   hacer: (e: any, dt: number, c: any) => void;
   /** dibuja el aviso antes del ataque */
   aviso?: (e: any) => void;
+  /** cuadro de la hoja de ataques (A = ANIM[spr + '_atq']) al preparar y hacer este ataque (v0.80) */
+  pose?: (e: any, A: any) => string;
 }

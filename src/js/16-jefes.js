@@ -80,6 +80,18 @@ function updateBoss(e, dt) {
 }
 function bossDefeated(e) {
   G.boss = null; G.beams = []; G.darkT = 0; G.hazards = []; G.zonas = [];
+  if (e.room) {   // v0.80: jefe de una sala propia (El Protector): sin portal; la sala decide el premio
+    for (let i = 0; i < Math.ceil(BOTIN.jefe.monedas / 2); i++) dropCoin(e.x, e.y);
+    for (let i = 0; i < 3; i++) G.pickups.push({ kind: 'gem', x: e.x, y: e.y, vx: rand(-120, 120), vy: rand(-120, 120) });
+    for (const o of G.enemies) if (o !== e && !o.dead) { o.dead = true; burst(o.x, o.y, '#ece4cf', 10); }
+    G.markers.length = 0; G.proj = G.proj.filter(pr => pr.owner === 'player');
+    e.room.locked = false;
+    SAVE.kills['boss:' + e.kind] = (SAVE.kills['boss:' + e.kind] || 0) + 1;
+    const it = G.pickups.find(it => it.room === e.room && it.peleando);
+    if (it) { it.peleando = false; it.vencido = true; }
+    showBanner(BOSSES[e.kind].name + tr(' cae'), '#ffe08a', tr('Excalibur te espera en la piedra'));
+    return;
+  }
   for (let i = 0; i < BOTIN.jefe.monedas; i++) dropCoin(e.x, e.y);
   if (Math.random() < BOTIN.jefe.armadura) dropArmor(e.x + 40, e.y + 30, 'chest');
   for (let i = 0; i < Math.ceil((4 + G.floor) / 2); i++) G.pickups.push({ kind: 'gem', x: e.x, y: e.y, vx: rand(-120, 120), vy: rand(-120, 120) });

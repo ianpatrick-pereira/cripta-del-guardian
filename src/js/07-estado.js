@@ -96,7 +96,7 @@ function buildFloor0(n) {
   const extraSubs = G.fi >= 6 ? 2 : G.fi >= 3 ? 1 : 0;
   shuffle(G.rooms.filter(r => r.type === 'combat' && !r.sub && r.depth >= 1)).slice(0, extraSubs).forEach(r => { r.sub = true; r.waves = 1; r.subK = G.fi + 1; r.subExtra = true; });
   // salas de evento: 2 o 3 de las de 01d-salas/
-  const evKinds = shuffle(roomList()).slice(0, randi(2, 3));
+  const evKinds = shuffle(roomList().filter(k => !ROOM_DEFS[k].especial)).slice(0, randi(2, 3));
   const evRooms = shuffle(G.rooms.filter(r => r.type === 'combat' && !r.sub && r.depth >= 1));
   evKinds.forEach((k, i) => {
     const r = evRooms[i]; if (!r) return;
@@ -107,6 +107,12 @@ function buildFloor0(n) {
   G.dare = null;
   const dk = Object.keys(DARES).filter(k => !DARES[k].cls || DARES[k].cls === G.player.char);
   shuffle(G.rooms.filter(r => r.type === 'combat' && !r.sub && !r.ev && r.depth >= 1)).slice(0, randi(1, 2)).forEach(r => r.dare = pick(dk));
+  // v0.80: santuario del Protector (Excalibur) en el piso 1: la sala de combate más honda que quede libre (sin azar)
+  if (n === 1 && ROOM_DEFS.santuario) {
+    const libres = G.rooms.filter(r => r.type === 'combat' && !r.sub && !r.ev && r.depth >= 1).sort((a, b) => (a.dare ? 1 : 0) - (b.dare ? 1 : 0) || b.depth - a.depth);
+    const r = libres[0];   // si todas tienen desafío, el santuario le quita el suyo a una
+    if (r) { r.ev = 'santuario'; r.dare = null; ROOM_DEFS.santuario.colocar(r); }
+  }
   // pacto del piso (desde el piso 2)
   G.pact = n >= 2 ? null : '';
   G.pactIds = n >= 2 ? shuffle(Object.keys(PACTS).filter(k => k !== 'none')).slice(0, 2) : null;

@@ -117,6 +117,16 @@
   "Rey de los Caballeros": "King of Knights",
   "2 minutos: más daño, resistencia y velocidad": "2 minutes: more damage, resistance and speed",
   "Vaina de Ávalon": "Scabbard of Avalon",
+  "El Protector": "The Protector",
+  "Guardián de Excalibur": "Guardian of Excalibur",
+  "¡Excalibur!": "Excalibur!",
+  "El elegido saca la espada de la piedra": "The chosen one pulls the sword from the stone",
+  "La espada sale, pero no te reconoce como su rey": "The sword comes free, but it does not see you as its king",
+  "Sacar Excalibur": "Pull out Excalibur",
+  "La espada ya no tiene quien la proteja": "No one is left to protect the sword",
+  "Tocar Excalibur": "Touch Excalibur",
+  "Despierta El Protector: véncelo para llevarte la espada": "The Protector awakens: defeat him to take the sword",
+  "Excalibur te espera en la piedra": "Excalibur awaits you in the stone",
   "La vaina te salva: 3 s invulnerable": "The scabbard saves you: 3 s invulnerable",
 
   // src/js/01c-armas/katar.js
