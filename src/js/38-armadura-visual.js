@@ -1,4 +1,5 @@
 // ================= Armadura: el personaje cambia de color y brilla según las estrellas =================
+import { drawSilencio, veloCongelado } from './26f-silencio.js';
 import { drawGolond, enBandada } from './26d-golondrinas.js';
 import { tr } from './00b-textos.js';
 import { $, ctx, cv } from './00-inicio.js';
@@ -1022,6 +1023,7 @@ function render0() {
     for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(T.x, T.y - i * 10, 12 + i * 7, 5 + i * 2, 0, G.time * 9 + i, G.time * 9 + i + 4); ctx.stroke(); }
   }
   drawOndas();   // v0.71: ondas de las habilidades
+  drawSilencio();   // v0.83: cortes suspendidos de la Hoja del Silencio
   for (const pt of G.parts) {
     // efecto de ataque con hoja (v0.64): «pre» segundos en bucle de reposo y luego el golpe una vez
     if (pt.fx) { if (!BAJO.has(pt.fx)) drawFxPart(pt); continue; }
@@ -1053,6 +1055,7 @@ function render0() {
 
   // oscuridad alrededor del jugador
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  veloCongelado(w, h);   // v0.83: Instante eterno
   const px = (G.player.x - camX) * zoom + w / 2, py = (G.player.y - camY) * zoom + h / 2;
   let [r0, r1, al] = FLOORS[G.fi].light, lk = FLOORS[G.fi].horror ? .8 : 1;
   // en los pasillos solo ves cerca de ti y la lava apenas alumbra

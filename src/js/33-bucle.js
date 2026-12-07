@@ -1,4 +1,5 @@
 // ================= Bucle =================
+import { tiempoCongelado } from './26f-silencio.js';
 import { caeGolond, clavarGolond, guiarGolond, pegoGolond } from './26d-golondrinas.js';
 import { chispaGolpe } from './37i-pulido.js';
 import { tr } from './00b-textos.js';
@@ -149,6 +150,7 @@ function update(dt) {
   for (const e of [...G.enemies]) {
     if (e.dead) continue;
     if (e.almaT > 0) { e.almaT -= dt; if (Math.random() < dt * 6) G.parts.push({ x: e.x + rand(-6, 6), y: e.y - 10, vx: 0, vy: -30, life: .5, max: .5, color: '#c9a8ff', size: 2 }); }   // v0.70: sin alma (Grimorio)
+    if (tiempoCongelado()) continue;   // v0.83: Instante eterno: el mundo se detiene
     G.actor = e; updateEnemy(e, dt); G.actor = null;
     if (!G.over && !e.dead && !e.air && dist(e, p) < e.r + p.r - 2) { if (e.isBoss && e.st === 'charge') shredShield(); if (hurtPlayer(e.dmg, quien(e), e.almaT > 0 ? e.almaK || 0 : 0) && e.elem) elemHit(e.elem, e); }
   }
@@ -176,7 +178,7 @@ function update(dt) {
         pr.vx = Math.cos(na) * sp; pr.vy = Math.sin(na) * sp;
       }
     }
-    const lento = pr.owner === 'enemy' && G.player.halconT > 0 ? .5 : 1;   // v0.74: Ojo de halcón frena las balas enemigas
+    const lento = pr.owner === 'enemy' && tiempoCongelado() ? 0 : pr.owner === 'enemy' && G.player.halconT > 0 ? .5 : 1;   // v0.83: con el tiempo congelado las balas se quedan quietas   // v0.74: Ojo de halcón frena las balas enemigas
     pr.x += pr.vx * dt * lento; pr.y += pr.vy * dt * lento; pr.life -= dt * lento;
     const tx = Math.floor(pr.x / TILE), ty = Math.floor(pr.y / TILE);
     if (!pr.ghost && solidAt(tx, ty)) {

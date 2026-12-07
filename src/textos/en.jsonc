@@ -1586,5 +1586,21 @@
   "Tomar el arco": "Take the bow",
   "La Cazadora ya descansa": "The Huntress rests at last",
   "Tocar el arco": "Touch the bow",
-  "Despierta La Cazadora Errante: véncela para llevarte el arco": "Wakes The Wandering Huntress: defeat her to take the bow"
+  "Despierta La Cazadora Errante: véncela para llevarte el arco": "Wakes The Wandering Huntress: defeat her to take the bow",
+  "Hoja del Silencio": "Blade of Silence",
+  "La katana te espera en el santuario": "The katana awaits you in the shrine",
+  "El Rōnin sin Rostro": "The Faceless Ronin",
+  "Guardián de la Hoja del Silencio": "Guardian of the Blade of Silence",
+  "¡Hoja del Silencio!": "Blade of Silence!",
+  "La katana guarda silencio en tu mano": "The katana falls silent in your hand",
+  "La katana corta, pero no te obedece del todo": "The katana cuts, but doesn't fully obey you",
+  "Tomar la katana": "Take the katana",
+  "El Rōnin descansa en paz": "The Ronin rests in peace",
+  "Tocar la katana": "Touch the katana",
+  "Despierta El Rōnin sin Rostro: véncelo para llevarte la katana": "Wakes The Faceless Ronin: defeat him to take the katana",
+  "Los cortes quedan suspendidos; clic derecho: envainas y estallan todos (+20 % por cada corte extra). Asesino: Silencio (3 muertes al envainar = invisible 2 s) y R: Instante eterno": "Cuts hang in the air; right click: sheathe and they all burst (+20 % per extra cut). Assassin: Silence (3 kills on sheathing = invisible 2 s) and R: Eternal Instant",
+  "Silencio: invisible": "Silence: invisible",
+  "Instante eterno: {0} s": "Eternal Instant: {0} s",
+  "Instante eterno": "Eternal Instant",
+  "El tiempo se detiene: corta todo y envaina": "Time stops: cut everything and sheathe"
 }

@@ -1,4 +1,5 @@
 // ================= Jugador =================
+import { conSilencio, cortarSilencio, envainar } from './26f-silencio.js';
 import { conGolond, disparosGolond, llamadaGolond } from './26d-golondrinas.js';
 import { enBandera } from './26a-arquera.js';
 import { reyCad, reyVel } from './25b-caballero.js';
@@ -145,7 +146,7 @@ function updatePlayer(dt) {
   setWantSwap(0);
   p.cd -= dt;
   const charging = touch.on ? touch.chg : mouse.right;
-  if (conGolond(p)) { if (charging && !p.rcAntes && !G.over) llamadaGolond(p); p.charge = 0; }   // v0.82: Llamada al instante
+  if (conGolond(p) || conSilencio(p)) { if (charging && !p.rcAntes && !G.over && !llamadaGolond(p)) envainar(p); p.charge = 0; }   // v0.82: Llamada al instante; v0.83: envainar
   else if (charging && !G.over) { p.charge += dt; if (p.charge >= .55 && p.charge - dt < .55) sfx(900, .08, 'sine', .03); }
   else if (p.charge > 0) { if (p.charge >= .55 && !G.over) chargedAttack(p); p.charge = 0; }
   p.rcAntes = charging;
@@ -308,7 +309,7 @@ function meleeHit(p, w, range, arc, dmg, kb, full) {
     const d = dist(p, e);
     if (d > range + e.r) continue;
     if (!full && d > e.r + p.r + 4 && Math.abs(angDiff(p.aim, angTo(p, e))) > arc / 2) continue;
-    hurtEnemy(e, dmg, angTo(p, e), kb, { src: w, melee: true, fx: w.fx });
+    if (!cortarSilencio(e, dmg, w, angTo(p, e))) hurtEnemy(e, dmg, angTo(p, e), kb, { src: w, melee: true, fx: w.fx });   // v0.83: Hoja del Silencio: el corte queda suspendido
     impactoEspada(w, e.x, e.y - 6, angTo(p, e));   // v0.66: chispa de la espada HD
     p.en = Math.min(maxEnergy(p), p.en + 2);
   }
