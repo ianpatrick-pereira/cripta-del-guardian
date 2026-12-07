@@ -1598,7 +1598,7 @@
   "El Rōnin descansa en paz": "The Ronin rests in peace",
   "Tocar la katana": "Touch the katana",
   "Despierta El Rōnin sin Rostro: véncelo para llevarte la katana": "Wakes The Faceless Ronin: defeat him to take the katana",
-  "Los cortes quedan suspendidos; clic derecho: envainas y estallan todos (+20 % por cada corte extra). Asesino: Silencio (3 muertes al envainar = invisible 2 s) y R: Instante eterno": "Cuts hang in the air; right click: sheathe and they all burst (+20 % per extra cut). Assassin: Silence (3 kills on sheathing = invisible 2 s) and R: Eternal Instant",
+  "Clic derecho mantenido: cortas sin parar y los cortes quedan suspendidos; al soltar envainas y estallan todos (+20 % por cada corte extra). Asesino: Silencio (3 muertes al envainar = invisible 2 s) y R: Instante eterno (tiempo congelado 8 s)": "Hold right click: slash nonstop and the cuts hang in the air; release to sheathe and they all burst (+20 % per extra cut). Assassin: Silence (3 kills on sheathing = invisible 2 s) and R: Eternal Instant (time frozen 8 s)",
   "Silencio: invisible": "Silence: invisible",
   "Instante eterno: {0} s": "Eternal Instant: {0} s",
   "Instante eterno": "Eternal Instant",

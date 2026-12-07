@@ -148,7 +148,12 @@ function updatePlayer(dt) {
   p.cd -= dt;
   const charging = touch.on ? touch.chg : mouse.right;
   if (conPluma(p)) { trazarPluma(p, charging && !G.over && !touch.on); p.charge = 0; }   // v0.85: Pluma de las Runas: dibujar
-  else if (conGolond(p) || conSilencio(p)) { if (charging && !p.rcAntes && !G.over && !llamadaGolond(p)) envainar(p); p.charge = 0; }   // v0.82: Llamada al instante; v0.83: envainar
+  else if (conSilencio(p)) {   // v0.86 (Patrick): mantener el clic derecho corta sin parar dejando los cortes en espera; al soltar, envaina
+    if (charging && !G.over) { p.silAcum = true; if (p.cd <= 0) attack(p); }
+    else if (p.silAcum) { p.silAcum = false; if (!G.over) envainar(p); }
+    p.charge = 0;
+  }
+  else if (conGolond(p)) { if (charging && !p.rcAntes && !G.over) llamadaGolond(p); p.charge = 0; }   // v0.82: Llamada al instante
   else if (charging && !G.over) { p.charge += dt; if (p.charge >= .55 && p.charge - dt < .55) sfx(900, .08, 'sine', .03); }
   else if (p.charge > 0) { if (p.charge >= .55 && !G.over) chargedAttack(p); p.charge = 0; }
   p.rcAntes = charging;

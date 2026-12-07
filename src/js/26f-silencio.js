@@ -1,7 +1,8 @@
 // v0.83: Hoja del Silencio (diseño con Patrick: «cortes que esperan»). Katana única del Asesino, se gana en el
 // santuario del piso 3 venciendo a El Rōnin sin Rostro (01e-jefes/ronin.js, sala 01d-salas/dojo.js).
-// - Los golpes no hacen daño al momento: cada corte queda suspendido en el enemigo (e.cortes).
-// - Clic derecho «Envainar»: todos los cortes estallan a la vez; cada corte extra en el mismo enemigo suma CORTE_EXTRA.
+// - Clic izquierdo: cortes normales, con daño al momento.
+// - Clic derecho mantenido (v0.86, Patrick): corta sin parar y cada corte queda suspendido en el enemigo (e.cortes);
+//   al soltar «Envainar»: todos los cortes estallan a la vez; cada corte extra en el mismo enemigo suma CORTE_EXTRA.
 //   Funciona con cualquier clase.
 // - Solo el Asesino: pasiva «Silencio» (un envainado que mata a 3 o más → invisible 2 s, como la Sombra) y R «Instante
 //   eterno» (INSTANTE_T s con otra forma: el tiempo se congela INSTANTE_CONGELA s al empezar, al descongelarse envaina
@@ -17,7 +18,7 @@ import { hurtEnemy, quien } from './14-enemigos.js';
 import { hurtPlayer } from './13-armadura.js';
 
 const CORTE_EXTRA = .2, CORTES_MAX = 12, CORTE_VIDA = 8;
-const INSTANTE_T = 20, INSTANTE_CD = 90, INSTANTE_CONGELA = 3, INSTANTE_DANO = 1.3, SILENCIO_T = 2;
+const INSTANTE_T = 20, INSTANTE_CD = 90, INSTANTE_CONGELA = 8, INSTANTE_DANO = 1.3, SILENCIO_T = 2;
 const VIOLETA = '#c9a0ff';
 
 const conSilencio = p => { const w = p.slots[p.cur]; return !!(w && w.id === 'silencio'); };
@@ -27,7 +28,8 @@ const tiempoCongelado = () => (G.congeladoT || 0) > G.time;
 
 /** el golpe de la Hoja del Silencio queda suspendido en vez de pegar; true si lo guardó */
 function cortarSilencio(e, dmg, w, a) {
-  if (!w || w.id !== 'silencio' || e.dead) return false;
+  const p = G.player;
+  if (!w || w.id !== 'silencio' || e.dead || !(p.silAcum || enInstante(p))) return false;   // clic izquierdo: daño al momento
   const L = e.cortes || (e.cortes = []);
   if (L.length < CORTES_MAX) L.push({ dmg, a: a + Math.PI / 2 + (Math.random() - .5) * 1.2, t: G.time, w });
   sfx(1500 + 80 * L.length, .05, 'triangle', .02, -600);
