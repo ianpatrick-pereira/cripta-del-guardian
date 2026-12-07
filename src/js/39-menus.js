@@ -79,7 +79,7 @@ function renderMenu() {
     return `<button class="card ch${selChar === id ? ' sel' : ''}${own ? '' : ' locked'}" type="button" data-c="${id}">
       <span class="por"><img src="${sprURL(c.spr + (skinOf(id) ? '_S' + skinOf(id) : ''), 6)}" alt=""></span>
       <span class="ci"><b>${esc(c.name)}</b><span class="abil">${esc(c.role)}</span>
-      <span class="sbars">${statBar(tr('Vida'), c.hp + SAVE.upg.hp, (c.hp + SAVE.upg.hp) / 10)}${statBar(tr('Escudo'), c.sh, c.sh / 5)}${statBar(tr('Energía'), c.en + SAVE.upg.en * 15, (c.en + SAVE.upg.en * 15) / 180)}${statBar(tr('Velocidad'), c.speed, (c.speed - 140) / 80)}</span>
+      <span class="sbars">${statBar(tr('Vida'), c.hp + SAVE.upg.hp, (c.hp + SAVE.upg.hp) / 10)}${statBar(tr('Escudo'), c.sh, c.sh / 6)}${statBar(tr('Energía'), c.en + SAVE.upg.en * 15, (c.en + SAVE.upg.en * 15) / 180)}${statBar(tr('Velocidad'), c.speed, (c.speed - 140) / 80)}</span>
       ${own ? `<span class="meta">${iconImg('abil:' + id, CLS_COLOR[id], 'rico')}F · ${esc(c.abil)}${maesInfo(id).lv ? tr` · Maestría ${maesInfo(id).lv}` : ''}</span>` : tr`<span class="gems">🔒 Desbloquear · ${c.cost} gemas</span>`}</span>
     </button>`;
   }).join('');
