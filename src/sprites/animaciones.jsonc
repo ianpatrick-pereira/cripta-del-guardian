@@ -446,6 +446,32 @@
   // Hoja del Silencio (v0.84, IA de Patrick). silencio: la katana en la mano (5 cuadros, la sombra roja se enrosca)
   //   si_fx: corte suspendido; si_estallido: los cortes estallan; si_destello: anillo al envainar
   //   instante: el Asesino en «Instante eterno» (reposo, caminar, herido = corte, revés, envaina, destello); instante_trans: 8 cuadros
+  // Pluma de las Runas (v0.85, IA de Patrick). pluma: en la mano (8 cuadros, gotea tinta); pl_tinta (vuela), pl_salpica (golpe),
+  //   pl_trazo (tramo de tinta), pl_runa (destello al completar una runa); pl_hechizos: reposo = Rayo, caminar = Prisión,
+  //   herido = Tormenta, muerte = Fuego. escritura_trans: el Nigromante se transforma (8 cuadros). escritura: su forma; mientras
+  //   no llegue su hoja propia, es la misma de la transformación (los últimos cuadros)
+  "pluma": { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 8 } },
+  "pl_tinta": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "pl_salpica": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 12 } },
+  "pl_trazo": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "pl_runa": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "pl_hechizos": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+                   "herido": { "fila": 2, "cuadros": 4 }, "muerte": { "fila": 3, "cuadros": 4 } },
+  "escritura_trans": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 8 } },
+  "escritura": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "desde": 5, "cuadros": 3, "fps": 4 }, "caminar": { "fila": 0, "desde": 5, "cuadros": 3 },
+                 "herido": { "fila": 0, "desde": 4, "cuadros": 4 } },
+  // El Escriba Ciego (v0.85, jefe de la biblioteca del piso 1): cuerpo (reposo, camina 6, herido 1 + muerte 3), furia (fase 2)
+  //   escriba_atq: reposo = runa gigante, caminar = tintazo, herido = librazo, muerte = lluvia de páginas
+  //   es_runa (círculo que se llena), es_estalla (estalla), es_pagina (página que vuela). atril_pluma: el atril con la pluma
+  "escriba": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 4 }, "caminar": { "fila": 1, "cuadros": 6, "fps": 7 },
+               "herido": { "fila": 2, "cuadros": 1 }, "muerte": { "fila": 2, "desde": 1, "cuadros": 3, "fps": 3 } },
+  "escriba_furia": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 6 } },
+  "escriba_atq": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 }, "caminar": { "fila": 1, "cuadros": 4 },
+                   "herido": { "fila": 2, "cuadros": 4 }, "muerte": { "fila": 3, "cuadros": 4 } },
+  "es_runa": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
+  "es_estalla": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "es_pagina": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "atril_pluma": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2 } },
   "silencio": { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
   "si_fx": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 8 } },
   "si_estallido": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },

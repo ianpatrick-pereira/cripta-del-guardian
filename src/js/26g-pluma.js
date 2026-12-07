@@ -9,7 +9,7 @@
 //   Funciona con cualquier clase.
 // - Solo el Nigromante: R «Escritura prohibida» (ESCRITURA_T s, recarga ESCRITURA_CD): las runas no gastan energía,
 //   salen dobles y la tinta del trazo queda ardiendo en el suelo TINTA_T s.
-// Dibujo por código; si existen las hojas de Patrick (pl_tinta, pl_runa, pl_hechizos, escritura, escritura_trans) se usan.
+// Hojas de Patrick (v0.85): pluma, pl_tinta, pl_salpica, pl_runa, pl_hechizos, escritura_trans (y escritura); sin ellas, por código.
 import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
 import { TAU, rand } from './01-utilidades.js';
@@ -204,7 +204,7 @@ function drawPlumaSuelo() {
     if (r.tipo === 'tinta') { linea(r.pts, 10, PL_TINTA, .35 * k); linea(r.pts, 4, '#ff9a5a', .5 * k * (.6 + .4 * Math.sin(G.time * 12))); }
     if (r.tipo === 'prision') {
       const ap = Math.min(1, r.t / .15);
-      if (ANIM.pl_hechizos) { drawSpr('pl_hechizos~caminar~' + (r.t < .15 ? 0 : k < .15 ? 3 : 1 + Math.floor(G.time * 6) % 2), r.x, r.y, r.R / 11, { alpha: .9 }); continue; }
+      if (ANIM.pl_hechizos) { drawSpr('pl_hechizos~caminar~' + (r.t < .15 ? 0 : k < .15 ? 3 : 1 + Math.floor(G.time * 6) % 2), r.x, r.y, r.R / 9, { alpha: .9 }); continue; }
       ctx.globalAlpha = .18 * ap; ctx.fillStyle = PL_VIOLETA; ctx.beginPath(); ctx.arc(r.x, r.y, r.R, 0, TAU); ctx.fill();
       ctx.globalAlpha = .8 * ap; ctx.strokeStyle = PL_VIOLETA; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(r.x, r.y, r.R, 0, TAU); ctx.stroke();
       ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.R - 8, 0, TAU); ctx.stroke();

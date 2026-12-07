@@ -9,13 +9,14 @@ import { ANIM, animKey, drawSpr } from './02-pixel-art.js';
 import { ctx } from './00-inicio.js';
 import { G } from './07-estado.js';
 
-/** @type {Record<string, {hoja: string, libro?: boolean, vuela: string, grande?: string, impacto: string, salto?: string, cargado?: string, suelo?: string, ss: number}>} */
+/** @type {Record<string, {hoja: string, anim?: boolean, libro?: boolean, vuela: string, grande?: string, impacto: string, salto?: string, cargado?: string, suelo?: string, ss: number}>} */
 const BACULO_HD = {
   almas: { hoja: 'baculo', vuela: 'al_alma', impacto: 'al_impacto', salto: 'al_cadena', cargado: 'al_cargado', ss: .95 },
   grimorio: { hoja: 'grimorio', libro: true, vuela: 'gr_arranca', impacto: 'gr_arranca', cargado: 'gr_cosecha', ss: 1 },
   ojo: { hoja: 'ojo', vuela: 'oj_rayo', grande: 'oj_gigante', impacto: 'oj_impacto', cargado: 'oj_inicio', ss: 1 },
   linterna: { hoja: 'lint', vuela: 'li_alma', impacto: 'li_impacto', cargado: 'li_pulso', suelo: 'li_farol', ss: .8 },
   tomo: { hoja: 'tomo', libro: true, vuela: 'to_runa', impacto: 'to_impacto', cargado: 'to_rompe', ss: .7 },
+  pluma: { hoja: 'pluma', vuela: 'pl_tinta', impacto: 'pl_salpica', ss: 1, anim: true },   // v0.85: Pluma de las Runas (gotea siempre)
   vacio: { hoja: 'vacio', libro: true, vuela: 'va_esfera', impacto: '', cargado: 'va_explosion', ss: 2.2 },   // el orbe flota como los libros; el golpe es el agujero
 };
 const BAC_EL = { fire: 0, water: 1, air: 2, earth: 3 };
@@ -25,6 +26,7 @@ const hd = w => (w && BACULO_HD[w.id] && ANIM[BACULO_HD[w.id].hoja]) ? BACULO_HD
 /** clave del dibujo HD del arma, o null si se dibuja por código */
 function baculoKey(w) {
   const B = hd(w); if (!B) return null;
+  if (B.anim) return animKey(B.hoja, 'reposo', G.time);
   if (w.el && ANIM[B.hoja + '_el']) return B.hoja + '_el~reposo~' + BAC_EL[w.el];
   return B.hoja + '~reposo~' + Math.min(4, (w.stars || 1) - 1);
 }

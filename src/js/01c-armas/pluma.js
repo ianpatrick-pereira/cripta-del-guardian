@@ -5,6 +5,7 @@ import { tr } from '../00b-textos.js';
 import { defWeapon } from '../01a-registro.js';
 import { sfx } from '../05-audio.js';
 import { shootPlayer } from '../11-jugador.js';
+import { almaVuela } from '../37g-baculo-hd.js';
 defWeapon('pluma', {
   orden: 99,
   datos: { name: tr('Pluma de las Runas'), type: 'staff', style: 'pluma', shape: 'staff', gem: '#b070ff', rarity: 'epic', dmg: 4, cd: .34, speed: 520, pierce: 0, shots: 1, en: 1, chg: 'pluma', chgEn: 10 },
@@ -16,7 +17,7 @@ defWeapon('pluma', {
     esp: { n: tr('Tinta espesa'), d: tr('+10 % de daño de la tinta por nivel') },
     el: { fire: tr('Pluma de las Runas ardientes'), water: tr('Pluma de las Runas ahogadas'), air: tr('Pluma de las Runas del viento'), earth: tr('Pluma de las Runas de piedra') },
     ataque(p, w, { a, dmg }) {
-      shootPlayer(p, w, a, Math.round(dmg * (1 + .1 * ((w.up && w.up.esp) || 0))), { color: '#b070ff' });
+      shootPlayer(p, w, a, Math.round(dmg * (1 + .1 * ((w.up && w.up.esp) || 0))), { color: '#b070ff', ...almaVuela(w) });
       sfx(780, .05, 'sine', .02, -300);
     },
     // el clic derecho dibuja (26g-pluma.js); esto solo se usa si algo pide el cargado de todas formas

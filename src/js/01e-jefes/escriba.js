@@ -1,7 +1,7 @@
 // Jefe opcional (v0.85, diseño con Patrick): El Escriba Ciego. Un monje de cuatro brazos con los ojos vendados que
 // cuida la Pluma de las Runas en su biblioteca (src/js/01d-salas/biblioteca.js). Pelea dibujando runas, como la pluma.
 // Ataques propios (src/js/01g-ataques-de-jefe/): runagigante, tintazo, librazo, lluviapaginas.
-// Hojas HD «escriba» (prompt enviado); mientras no existan, se dibuja por código (aspecto).
+// Hojas HD de Patrick: escriba, escriba_furia, escriba_atq; sin ellas, se dibuja por código (aspecto).
 import { tr } from '../00b-textos.js';
 import { TAU } from '../01-utilidades.js';
 import { defBoss } from '../01a-registro.js';
