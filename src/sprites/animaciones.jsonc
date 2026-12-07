@@ -471,6 +471,7 @@
   "es_runa": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
   "es_estalla": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
   "es_pagina": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 10 } },
+  "dojo_silencio": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2 } },   // v0.85: el santuario de la Hoja del Silencio (IA de Patrick)
   "atril_pluma": { "cuadro": [128, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 2 } },
   "silencio": { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
   "si_fx": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4, "fps": 8 } },
