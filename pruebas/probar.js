@@ -127,6 +127,7 @@ escenarios.push({ grupo: 'armas', id: 'las armas a 1★, 3★ y 5★', seed: 777
     // antes hay que dejar cortes suspendidos o flechas clavadas (lo que pegan al clavarse no cuenta para el cargado)
     const vida2 = G.enemies.reduce((a, e) => a + e.hp, 0), k2 = G.kills;
     if (id === 'silencio') window.__bot(60, true);
+    if (id === 'pluma') { p.trazo = Array.from({ length: 12 }, (_, i) => ({ x: p.x - 60 + i * 8, y: p.y })); p.aim = 0; p.aimD = 40; }   // v0.85: el clic derecho de la Pluma dibuja: una línea = Rayo
     if (id === 'golondrinas') G.golond = G.enemies.map(e => ({ x: e.x + 80, y: e.y, a: 0, e: null, ox: 0, oy: 0, dmg: p.slots[p.cur].dmg, src: p.slots[p.cur], t: 0, tick: 1 }));
     window.__simR(70, { chg: true }); window.__simR(90); T.render();   // ataque cargado
     const vida3 = G.enemies.reduce((a, e) => a + (e.dead ? 0 : Math.max(0, e.hp)), 0);

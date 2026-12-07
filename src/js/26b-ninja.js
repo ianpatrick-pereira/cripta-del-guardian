@@ -376,4 +376,4 @@ function drawNinja() {
   }
 }
 
-export { NINJA, NJ_COL, castNinja, drawNinja, drawNinjaSuelo, updateNinja };
+export { NINJA, NJ_COL, castNinja, drawNinja, drawNinjaSuelo, quemar, updateNinja };

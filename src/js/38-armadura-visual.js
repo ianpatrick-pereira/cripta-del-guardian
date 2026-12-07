@@ -1,5 +1,6 @@
 // ================= Armadura: el personaje cambia de color y brilla según las estrellas =================
 import { drawSilencio, veloCongelado } from './26f-silencio.js';
+import { drawPluma, drawPlumaSuelo, enEscritura } from './26g-pluma.js';
 import { drawGolond, enBandada } from './26d-golondrinas.js';
 import { tr } from './00b-textos.js';
 import { $, ctx, cv } from './00-inicio.js';
@@ -309,7 +310,7 @@ const CON_PIES = new Set(['captain', 'elem_earth']);
 const paso = (fase, anda) => anda ? { rot: Math.sin(fase) * .07, dy: -Math.abs(Math.sin(fase)) * 2.5 } : { rot: 0, dy: 0 };
 function playerFrame(p) {
   const A = ANIM[p.spr]; if (!A) return p.spr;
-  const rey = reyCuadro(p) || bandadaCuadro(p) || instanteCuadro(p); if (rey) return rey;   // v0.80: Rey de los Caballeros; v0.82: Bandada; v0.84: Instante eterno
+  const rey = reyCuadro(p) || bandadaCuadro(p) || instanteCuadro(p) || escrituraCuadro(p); if (rey) return rey;   // v0.80: Rey de los Caballeros; v0.82: Bandada; v0.84: Instante eterno
   const g = !G.over && golpeCuadro(p); if (g) return g.key;   // v0.66: atacando con la espada HD
   const t = !G.over && tiroCuadro(p); if (t) return t.key;    // v0.68: la Arquera disparando con el arco HD
   const kc = !G.over && kusaCuadro(p); if (kc) return kc.key;  // v0.69: el Asesino lanzando el kusarigama
@@ -339,6 +340,23 @@ function hechizoCuadro(p) {
 // después de terminar, y mientras dura su hoja (rey) y sus ataques (rey_atq), con Excalibur ya dibujada en la mano
 // v0.82: la Arquera en «Bandada» (Arco de las Golondrinas, 26d-golondrinas.js): se transforma el primer segundo y
 // vuelve a ser ella el segundo después de terminar (la misma hoja al revés); dispara y llama con la fila «herido»
+// v0.85: el Nigromante en «Escritura prohibida» (hoja de Patrick, cuando llegue): transformación 1 s, flota, camina y lanza runas
+function escrituraCuadro(p) {
+  if (p.spr !== 'necro' || !ANIM.escritura || !p.escrituraT) return null;
+  const conP = p.slots[p.cur]?.id === 'pluma';
+  if (!enEscritura(p)) {
+    const tf = G.time - p.escrituraT;
+    return tf >= 0 && tf < 1 && ANIM.escritura_trans && !G.over && conP ? 'escritura_trans~reposo~' + Math.max(0, 7 - Math.floor(tf * 8)) : null;
+  }
+  if (G.over && !G.won) return null;
+  const ti = G.time - (p.escrituraIni ?? -9);
+  if (ti >= 0 && ti < 1 && ANIM.escritura_trans) return 'escritura_trans~reposo~' + Math.min(7, Math.floor(ti * 8));
+  const tr2 = G.time - (p.runaAt ?? -9);
+  if (tr2 >= 0 && tr2 < .3) return 'escritura~herido~' + (tr2 < .15 ? 2 : 3);
+  if (p.trazo) return 'escritura~herido~' + (Math.floor(G.time * 6) % 2);
+  if (p.dashT <= 0 && Math.hypot(G.pv.x, G.pv.y) > 40) { const c = ANIM.escritura.caminar.cuadros; return c[Math.floor(p.walk / TAU * c.length) % c.length]; }
+  return animKey('escritura', 'reposo', G.time);
+}
 // v0.84: el Asesino en «Instante eterno» (hoja de Patrick): se transforma 1 s al empezar y al terminar, corta y envaina
 function instanteCuadro(p) {
   if (p.spr !== 'rogue' || !ANIM.instante || !p.instanteT) return null;
@@ -461,7 +479,7 @@ function drawPlayer(p) {
   const sb = p.skin && SPR[fk + '_S' + p.skin] ? fk + '_S' + p.skin : fk;
   const spr0 = p.armor && SPR[sb + '_A' + p.armor] ? sb + '_A' + p.armor : sb;
   const spr = p.dashT > 0 || ANIM[p.spr] ? spr0 : walkKey(spr0, walkFrame(p.walk, Math.hypot(G.pv.x, G.pv.y) > 40));
-  esRey = spr.startsWith('rey') || spr.startsWith('bandada') || spr.startsWith('instante');   // la Arquera en Bandada lleva el arco en su dibujo
+  esRey = spr.startsWith('rey') || spr.startsWith('bandada') || spr.startsWith('instante') || spr.startsWith('escritura');   // la Arquera en Bandada lleva el arco en su dibujo
   if (!dead) drawRocaHD(p);   // v0.66: Piel de roca, a los pies
   if (back && !dead) drawW();
   // se estira al esquivar y se aplasta al recibir daño
@@ -1022,6 +1040,7 @@ function render0() {
     }
   }
   drawAgujeros();   // v0.70: agujeros negros del Orbe del vacío, en el suelo
+  drawPlumaSuelo();   // v0.85: tinta ardiendo y prisiones de la Pluma de las Runas
   drawMagiasSuelo();   // v0.72: santuario, raíces, grietas y avisos de las magias del Nigromante
   drawGolond();   // v0.82: flechas clavadas y golondrinas que vuelven
   for (const it of G.pickups) if (it.kind !== 'coin') drawPickup(it);
@@ -1041,6 +1060,7 @@ function render0() {
   }
   drawOndas();   // v0.71: ondas de las habilidades
   drawSilencio();   // v0.83: cortes suspendidos de la Hoja del Silencio
+  drawPluma();   // v0.85: el trazo y los hechizos de la Pluma de las Runas
   for (const pt of G.parts) {
     // efecto de ataque con hoja (v0.64): «pre» segundos en bucle de reposo y luego el golpe una vez
     if (pt.fx) { if (!BAJO.has(pt.fx)) drawFxPart(pt); continue; }

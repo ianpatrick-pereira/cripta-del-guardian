@@ -43,6 +43,7 @@ const CHG_LV = {
   grimorio: [tr('Cosecha de almas'), tr('Cosecha voraz'), tr('Cosecha profunda'), tr('Cosecha del abismo'), tr('Juicio de almas')],
   linterna: [tr('Linterna'), tr('Linterna duradera'), tr('Linterna eterna'), tr('Linterna sagrada'), tr('Faro de almas')],
   tomo:     [tr('Barrera'), tr('Barrera firme'), tr('Barrera duradera'), tr('Barrera triple'), tr('Santuario')],
+  pluma:    Array(5).fill(tr('Dibujar runas')),   // v0.85: Pluma de las Runas (el clic derecho dibuja, 26g-pluma.js)
   // armas de la Bestia (v0.77)
   garras:    [tr('Desgarro'), tr('Desgarro feroz'), tr('Tormenta de garras'), tr('Frenesí de garras'), tr('Carnicería')],
   colmillos: [tr('Mordida feroz'), tr('Mordida salvaje'), tr('Mordida sangrienta'), tr('Mordida voraz'), tr('Fauces del abismo')],
@@ -123,6 +124,7 @@ function weaponStats(w) {
   if (w.veil) parts.push(tr`al matar ${String(w.veil).replace('.', ',')} s invisible`);
   if (w.back) parts.push(tr`+${Math.round(w.back * 100)} % por la espalda`);
   if (w.starter) parts.push(tr('inicial'));
+  if (w.id === 'pluma') parts.push(tr('Clic derecho mantenido: dibuja una runa. Línea = Rayo, círculo = Prisión, zigzag = Tormenta, triángulo = Fuego (10 de energía). Nigromante: R: Escritura prohibida (20 s, runas gratis y dobles)'));
   if (w.id === 'silencio') parts.push(tr('Los cortes quedan suspendidos; clic derecho: envainas y estallan todos (+20 % por cada corte extra). Asesino: Silencio (3 muertes al envainar = invisible 2 s) y R: Instante eterno'));
   if (w.id === 'golondrinas') parts.push(tr('Las flechas se clavan; clic derecho: vuelven atravesando todo (×1,5). Arquera: Vuelo perfecto (5 enemigos en una llamada = disparo triple) y R: Bandada (25 s)'));
   if (w.id === 'excalibur') parts.push(tr('Caballero: +15 % de daño, −20 % de daño recibido, Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida) y R: Rey de los Caballeros (2 min)'));
