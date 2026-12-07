@@ -111,6 +111,10 @@
 
   // src/js/01c-armas/iron.js
   "Espada de hierro": "Iron Sword",
+  "Excalibur": "Excalibur",
+  "Caballero: +15 % de daño, −20 % de daño recibido y Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida)": "Knight: +15% damage, −20% damage taken and Scabbard of Avalon (once per room, survive with 1 HP)",
+  "Vaina de Ávalon": "Scabbard of Avalon",
+  "La vaina te salva: 3 s invulnerable": "The scabbard saves you: 3 s invulnerable",
 
   // src/js/01c-armas/katar.js
 

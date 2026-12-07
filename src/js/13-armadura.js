@@ -1,7 +1,7 @@
 // ================= Armadura =================
 // una sola armadura por ahora: su protección sube con las estrellas; no se forja ni usa cristales
 import { defensaBestia } from './25c-bestia.js';
-import { defensaCaballero } from './25b-caballero.js';
+import { defensaCaballero, vainaDeAvalon } from './25b-caballero.js';
 import { barreraRota, corazonGrisRoto } from './37g-baculo-hd.js';
 import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
@@ -152,6 +152,7 @@ function hurtPlayer(d, por, debil = G.actor && G.actor.almaT > 0 ? G.actor.almaK
   // piel de roca (poder de tierra del arma): la mitad de daño; los golpes de 1 rebotan
   if (p.earthT > 0) { d = Math.floor(d / 2); if (d <= 0) { p.inv = .5; addText(p.x, p.y - 26, tr('¡Roca!'), '#c09060', 12); sfx(300, .08, 'square', .03, -100); return false; } }
   const absorbed = Math.min(p.sh, d); p.sh -= absorbed; d -= absorbed;
+  if (vainaDeAvalon(p, d)) return false;   // v0.80: Excalibur
   p.hp -= d; p.inv = .8; p.shT = 0; p.shAcc = 0; p.sqT = .18;
   classHurt(p);
   if (G.dare && G.dare.kind === 'nohit') dareFail(tr('te golpearon'));

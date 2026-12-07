@@ -8,9 +8,9 @@ import { ANIM, drawSpr } from './02-pixel-art.js';
 import { G } from './07-estado.js';
 
 // armas con dibujo HD: su hoja y qué cuadro usan a 1★ (la de hierro y el martillo empiezan más arriba)
-const ESPADA_HD = { rusty: ['espada', 0], iron: ['espada', 1], club: ['mazo', 0], hammer: ['mazo', 2], spear: ['lanza', 0], spiked: ['escudo', 0], shortsword: ['corta', 0], night: ['katana', 0], scythe: ['guad', 0] };
+const ESPADA_HD = { rusty: ['espada', 0], iron: ['espada', 1], club: ['mazo', 0], hammer: ['mazo', 2], spear: ['lanza', 0], spiked: ['escudo', 0], shortsword: ['corta', 0], night: ['katana', 0], scythe: ['guad', 0], excalibur: ['excalibur', 0] };
 // por hoja: píxeles de la empuñadura bajo el centro del cuadro y tamaño en pantalla
-const AGARRE = { espada: [28, 1.5], mazo: [26, 1.35], lanza: [22, 1.3], escudo: [0, 1.3], corta: [30, 1.4], katana: [40, .95], guad: [30, 1.6] };
+const AGARRE = { espada: [28, 1.5], mazo: [26, 1.35], lanza: [22, 1.3], escudo: [0, 1.3], corta: [30, 1.4], katana: [40, .95], guad: [30, 1.6], excalibur: [36, 1.26] };
 /** true si el arma es un mazo HD (Garrote o Martillo de guerra) */
 const esMazo = w => !!w && ESPADA_HD[w.id]?.[0] === 'mazo' && !!ANIM.mazo;
 /** true si el arma es el escudo de púas HD */
@@ -34,6 +34,7 @@ function espadaKey(w) {
   if (!w || !(w.id in ESPADA_HD)) return null;
   const [hoja, base] = ESPADA_HD[w.id];
   if (!ANIM[hoja]) return null;
+  if (hoja === 'excalibur') return 'excalibur~reposo~' + Math.floor(G.time * 10) % 8;   // v0.80: las partículas giran siempre
   if (w.el && ANIM[hoja + '_el']) return hoja + '_el~reposo~' + EL_I[w.el];
   return hoja + '~reposo~' + Math.min(4, base + (w.stars || 1) - 1);
 }
@@ -44,7 +45,7 @@ function drawEspada(key, x, y, a, scale = 1) {
     drawSpr(key, x, y, 1.3 * scale, { sx: .65 + .35 * Math.abs(Math.sin(a)) });
     return;
   }
-  const tipo = ['mazo', 'lanza', 'corta', 'katana', 'guad'].find(t => key.startsWith(t)) || 'espada';
+  const tipo = ['mazo', 'lanza', 'corta', 'katana', 'guad', 'excalibur'].find(t => key.startsWith(t)) || 'espada';
   const [px, t] = AGARRE[tipo], s = t * scale, off = px * .25 * s;   // la empuñadura, px por debajo del centro
   const flip = tipo === 'guad' && espejo; espejo = false;
   drawSpr(key, x + Math.cos(a) * off, y + Math.sin(a) * off, s, { rot: a + Math.PI / 2, flip });

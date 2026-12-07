@@ -404,6 +404,8 @@
                   "herido": { "fila": 2, "cuadros": 4 }, "muerte": { "fila": 3, "cuadros": 4 } },
   "espada":     { "cuadro": [48, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 5 } },
   "espada_el":  { "cuadro": [48, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
+  // Excalibur (v0.80, IA de Patrick): 8 cuadros con las partículas girando alrededor de la hoja (siempre animada)
+  "excalibur":  { "cuadro": [64, 128], "detalle": 4, "reposo": { "fila": 0, "cuadros": 8 } },
   "c_tajo":     { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
   "c_reves":    { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },
   "c_estocada": { "cuadro": [96, 96], "detalle": 4, "reposo": { "fila": 0, "cuadros": 4 } },

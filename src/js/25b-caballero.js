@@ -11,7 +11,7 @@ import { noise, sfx } from './05-audio.js';
 import { REF_DPS, STAR_MUL } from './03-datos-del-juego.js';
 import { G } from './07-estado.js';
 import { hitsWall } from './08-colisiones.js';
-import { addText, burst, shake } from './09-efectos.js';
+import { addText, burst, shake, showBanner } from './09-efectos.js';
 import { hurtEnemy } from './14-enemigos.js';
 import { bestDmg } from './26-clases.js';
 
@@ -112,9 +112,23 @@ function defensaCaballero(p, d) {
     burst(p.x, p.y, '#8fb7d9', 10, 160, 3);
   }
   if (p.duelo && !p.duelo.dead) k *= .7;
+  if (conExcalibur(p)) k *= 1 - EXCALIBUR_RES;   // v0.80: Excalibur
   if (k === 1) return d;
   const v = d * k;
   return Math.floor(v) + (Math.random() < v % 1 ? 1 : 0);
+}
+
+// v0.80: Excalibur en manos del Caballero: +15 % de daño en todo (classHit), −20 % de daño recibido y la Vaina de Ávalon
+const EXCALIBUR_DANO = 1.15, EXCALIBUR_RES = .2;
+const conExcalibur = p => p.char === 'knight' && p.slots[p.cur]?.id === 'excalibur';
+/** Vaina de Ávalon: una vez por sala, un golpe que iba a matar deja al Caballero con 1 de vida y 3 s invulnerable */
+function vainaDeAvalon(p, d) {
+  if (!conExcalibur(p) || p.vainaUsada || p.hp - d > 0) return false;
+  p.vainaUsada = true; p.hp = 1; p.inv = 3;
+  showBanner(tr('Vaina de Ávalon'), '#ffd27a', tr('La vaina te salva: 3 s invulnerable'));
+  burst(p.x, p.y, '#ffd27a', 26, 200, 4); shake(6); sfx(880, .4, 'triangle', .06, 400);
+  const S = CB(); S.ondas.push({ x: p.x, y: p.y, R: 70, t: .5, max: .5, c: '#ffd27a' });
+  return true;
 }
 
 // al matar: la Furia sangrienta cura (1 cada 2 bajas; cada baja en Nv5)
@@ -249,4 +263,4 @@ function drawCaballero() {
   }
 }
 
-export { CABALLERO, CB_COL, bajaCaballero, castCaballero, defensaCaballero, drawCaballero, drawCaballeroSuelo, updateCaballero };
+export { EXCALIBUR_DANO, conExcalibur, vainaDeAvalon, CABALLERO, CB_COL, bajaCaballero, castCaballero, defensaCaballero, drawCaballero, drawCaballeroSuelo, updateCaballero };

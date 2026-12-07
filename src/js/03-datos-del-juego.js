@@ -105,8 +105,9 @@ function rollStars(src) {
 }
 function rollWeapon(src = 'chest') {
   // v0.69: la mitad de las veces el arma es de tu clase; el cofre dorado ya no quita las comunes (da más estrellas)
-  const mias = WEAPONS.filter(w => FAMILY[CUR_CHAR]?.includes(w.id));
-  const pool = mias.length && Math.random() < DATOS.botin.armaDeTuClase ? mias : WEAPONS;
+  const normales = WEAPONS.filter(w => !WEAPON_DEFS[w.id].unica);   // v0.80: las únicas (Excalibur) no salen en el botín
+  const mias = normales.filter(w => FAMILY[CUR_CHAR]?.includes(w.id));
+  const pool = mias.length && Math.random() < DATOS.botin.armaDeTuClase ? mias : normales;
   let roll = Math.random() * pool.reduce((a, w) => a + RWEIGHT[w.rarity], 0), t = pool[0];
   for (const w of pool) { roll -= RWEIGHT[w.rarity]; if (roll <= 0) { t = w; break; } }
   return mkW(t.id, rollStars(src));
@@ -122,6 +123,7 @@ function weaponStats(w) {
   if (w.veil) parts.push(tr`al matar ${String(w.veil).replace('.', ',')} s invisible`);
   if (w.back) parts.push(tr`+${Math.round(w.back * 100)} % por la espalda`);
   if (w.starter) parts.push(tr('inicial'));
+  if (w.id === 'excalibur') parts.push(tr('Caballero: +15 % de daño, −20 % de daño recibido y Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida)'));
   if (w.el) parts.push(tr`+${Math.round((w.elMul - 1) * 100)} % daño elemental`);
   if (w.el) parts.push(w.elOn ? tr`${ELEMS[w.el].n}: ${elAbName(w)} Nv${w.elLv}` : `${ELEMS[w.el].n} ${w.elC}/3`);
   if (w.fx) parts.push(FX_NAME[w.fx]);

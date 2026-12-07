@@ -27,6 +27,7 @@ function spawnWave(room) {
 }
 function startEncounter(room) {
   room.locked = true; room.wave = 0;
+  if (G.player) G.player.vainaUsada = false;   // v0.80: la Vaina de Ávalon vuelve en cada sala
   updateAdapt(true);
   sfx(110, .25, 'square', .05, -40); shake(4);
   if (room.type === 'boss') {

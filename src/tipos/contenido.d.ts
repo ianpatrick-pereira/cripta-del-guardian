@@ -61,6 +61,8 @@ export interface DefArma {
   familia: Clase | null;
   /** corrección de daño para armas que golpean varias veces o en área (1 = normal) */
   potencia?: number;
+  /** arma única: no sale en el botín normal (Excalibur) */
+  unica?: boolean;
   estilo?: {
     d: string;
     esp: { n: string; d: string };
