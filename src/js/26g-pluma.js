@@ -13,6 +13,7 @@
 //     garabato  → Borrón: rayar fuerte en un sitio borra las balas enemigas de alrededor
 //     punto     → Descarga: un toque sin mover el ratón; al rato cae del cielo una descarga enorme (PUNTO_COSTE de energía,
 //                 recarga PUNTO_CD s)
+//     T         → Reloj parado: el tiempo se detiene TIEMPO_T s (TIEMPO_COSTE de energía, recarga TIEMPO_CD s; idea de Patrick)
 //   (C, Escudo, V, espiral, garabato y punto: ideas de Patrick, v0.85)
 //   Funciona con cualquier clase.
 // - Solo el Nigromante: R «Escritura prohibida» (ESCRITURA_T s, recarga ESCRITURA_CD): las runas no gastan energía,
@@ -35,13 +36,14 @@ const RAYO_K = 4, RAYO_LARGO = 560, RAYO_ANCHO = 22;
 const PRISION_K = 2, PRISION_T = 3.5, PRISION_RMIN = 50, PRISION_RMAX = 170;
 const TORMENTA_K = 2.5, TORMENTA_N = 6, TORMENTA_R = 220, TORMENTA_AREA = 42;
 const FUEGO_K = 4, FUEGO_RMIN = 50, FUEGO_RMAX = 150;
+const TIEMPO_T = 10, TIEMPO_COSTE = 40, TIEMPO_CD = 60;
 const PUNTO_MAX = 14, PUNTO_COSTE = 25, PUNTO_CD = 6, DESCARGA_R = 170, DESCARGA_K = 7, DESCARGA_AVISO = .7;
 const VORTICE_T = 3, VORTICE_R = 180, VORTICE_K = .3, VORTICE_TIRA = 150, BORRON_R = 130, GARABATO_DENSO = 5, SALTO_MAX = 360;
 const MURO_T = 6, MURO_K = .5, MURO_ANCHO = 14, ESCUDO_T = 5, ESCUDO_N = 3;
 const ESCRITURA_T = 20, ESCRITURA_CD = 90, TINTA_T = 3, TINTA_K = .6;
 const PL_VIOLETA = '#b070ff', PL_TINTA = '#7a3cff';
 const RUNA_NOMBRE = { linea: tr('Rayo'), circulo: tr('Prisión'), zigzag: tr('Tormenta'), triangulo: tr('Fuego'), arco: tr('Muro'), escudo: tr('Escudo'),
-  salto: tr('Salto de tinta'), espiral: tr('Vórtice'), garabato: tr('Borrón'), punto: tr('Descarga') };
+  salto: tr('Salto de tinta'), espiral: tr('Vórtice'), garabato: tr('Borrón'), punto: tr('Descarga'), te: tr('Reloj parado') };
 
 const conPluma = p => { const w = p.slots[p.cur]; return !!(w && w.id === 'pluma'); };
 const enEscritura = p => (p.escrituraT || 0) > G.time && p.char === 'necro' && conPluma(p);
@@ -109,6 +111,7 @@ function reconocer(T) {
   if (esGarabato(T, L)) return { tipo: 'garabato', ...base };   // rayar fuerte en un punto
   if (giro > 8.5 && D / L > .05) return { tipo: 'espiral', ...base };
   // cerrada o casi una vuelta entera: círculo (o Escudo si te rodea) o triángulo (picos); una C gira menos y queda abierta
+  if (esTe(pts, L)) return { tipo: 'te', ...base };
   if (D / L < .18 || giro > 5.2) return circuloOTri(vueltas >= 2 ? 'triangulo' : 'circulo', base);
   if (vueltas >= 2 && giro < 3.5) return { tipo: 'zigzag', ...base };
   if (vueltas === 0 && giro > 1.8) return { tipo: 'arco', ...base, pts };   // una C
@@ -131,6 +134,29 @@ function esGarabato(T, L) {
   return vueltas >= 4;
 }
 
+/** tramos rectos de un trazo (Ramer-Douglas-Peucker): los puntos donde dobla */
+function tramosRectos(pts, tol) {
+  const sale = [pts[0]];
+  (function corta(i, j) {
+    const a = pts[i], b = pts[j], d = Math.hypot(b.x - a.x, b.y - a.y) || 1; let k = -1, mx = tol;
+    for (let m = i + 1; m < j; m++) { const h = Math.abs((b.x - a.x) * (a.y - pts[m].y) - (a.x - pts[m].x) * (b.y - a.y)) / d; if (h > mx) { mx = h; k = m; } }
+    if (k < 0) { sale.push(b); return; }
+    corta(i, k); corta(k, j);
+  })(0, pts.length - 1);
+  return sale;
+}
+/** una T de un solo trazo: tres tramos rectos, dos de ellos de ida y vuelta (la barra) y el otro en ángulo recto (el palo) */
+function esTe(pts, L) {
+  const q = tramosRectos(pts, L * .07);
+  if (q.length !== 4) return false;
+  const d = [0, 1, 2].map(i => Math.atan2(q[i + 1].y - q[i].y, q[i + 1].x - q[i].x));
+  const l = [0, 1, 2].map(i => Math.hypot(q[i + 1].x - q[i].x, q[i + 1].y - q[i].y));
+  if (Math.min(...l) < L * .15) return false;
+  const g1 = Math.abs(difAng(d[0], d[1])), g2 = Math.abs(difAng(d[1], d[2]));
+  const recto = g => g > 1.05 && g < 2.1, vuelta = g => g > 2.6;
+  return (vuelta(g1) && recto(g2)) || (recto(g1) && vuelta(g2));
+}
+
 /** un círculo que te rodea (estás dentro) es un Escudo, no una Prisión */
 function circuloOTri(tipo, base) {
   const p = G.player;
@@ -143,12 +169,14 @@ function lanzarRuna(p, T) {
   const f = reconocer(T);
   if (!f) { addText(p.x, p.y - 26, tr('Runa fallida'), '#9d95ab', 11); sfx(200, .15, 'sawtooth', .02, -80); return; }
   if ((p.runaCd || 0) > G.time) return;
+  if (f.tipo === 'te' && (p.teCdT || 0) > G.time) { addText(p.x, p.y - 26, tr`Reloj parado: ${Math.ceil(p.teCdT - G.time)} s`, '#9d95ab', 11); return; }
   if (f.tipo === 'punto' && (p.puntoCdT || 0) > G.time) { addText(p.x, p.y - 26, tr`Descarga: ${Math.ceil(p.puntoCdT - G.time)} s`, '#9d95ab', 11); return; }
   if (f.tipo === 'salto' && Math.hypot(f.px - p.x, f.py - p.y) > SALTO_MAX) { addText(p.x, p.y - 26, tr('Demasiado lejos'), '#9d95ab', 11); return; }
-  const gratis = enEscritura(p), coste = f.tipo === 'punto' ? PUNTO_COSTE : RUNA_COSTE;
+  const gratis = enEscritura(p), coste = f.tipo === 'punto' ? PUNTO_COSTE : f.tipo === 'te' ? TIEMPO_COSTE : RUNA_COSTE;
   if (!gratis && p.en < coste) { addText(p.x, p.y - 26, tr`Runa: necesitas ${coste} de energía`, '#5aa4e8', 12); return; }
   if (!gratis) p.en -= coste;
   if (f.tipo === 'punto') p.puntoCdT = G.time + PUNTO_CD;
+  if (f.tipo === 'te') p.teCdT = G.time + TIEMPO_CD;
   p.runaCd = G.time + RUNA_CD; p.runaAt = G.time;
   addText(p.x, p.y - 30, RUNA_NOMBRE[f.tipo], PL_VIOLETA, 13);
   const veces = gratis ? 2 : 1;
@@ -223,6 +251,13 @@ const RUNA_HECHIZO = {
     for (const pr of G.proj) if (pr.owner === 'enemy' && pr.life > 0 && Math.hypot(pr.x - f.cx, pr.y - f.cy) < R) { pr.life = 0; burst(pr.x, pr.y, PL_TINTA, 3, 60, 3); }
     efectos().push({ tipo: 'borron', x: f.cx, y: f.cy, R, t: 0, max: .4 });
     sfx(300, .2, 'sawtooth', .03, -200);
+  },
+  // reloj parado: el mundo se detiene (enemigos y sus balas quietos, como el Instante eterno de 26f); la copia doble no alarga
+  te(p, f, v) {
+    if (v) return;
+    G.congeladoT = Math.max(G.congeladoT || 0, G.time + TIEMPO_T);
+    showBanner(tr('Reloj parado'), PL_VIOLETA, tr('El tiempo se detiene'));
+    burst(f.cx, f.cy, PL_VIOLETA, 40, 260, 4); shake(6); sfx(120, 1, 'sine', .06, 900); noise(.4, .04, 300);
   },
   // descarga: aviso en el suelo y luego cae del cielo (la segunda copia, un poco después y al lado)
   punto(p, f, v) {

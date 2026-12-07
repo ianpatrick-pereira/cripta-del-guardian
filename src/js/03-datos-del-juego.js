@@ -124,7 +124,7 @@ function weaponStats(w) {
   if (w.veil) parts.push(tr`al matar ${String(w.veil).replace('.', ',')} s invisible`);
   if (w.back) parts.push(tr`+${Math.round(w.back * 100)} % por la espalda`);
   if (w.starter) parts.push(tr('inicial'));
-  if (w.id === 'pluma') parts.push(tr('Clic derecho mantenido: dibuja una runa. Línea = Rayo, círculo = Prisión, zigzag = Tormenta, triángulo = Fuego, C = Muro, círculo a tu alrededor = Escudo, V = Salto de tinta, espiral = Vórtice, garabato = Borrón (10 de energía); toque = Descarga (25). Nigromante: R: Escritura prohibida (20 s, runas gratis y dobles)'));
+  if (w.id === 'pluma') parts.push(tr('Clic derecho mantenido: dibuja una runa. Línea = Rayo, círculo = Prisión, zigzag = Tormenta, triángulo = Fuego, C = Muro, círculo a tu alrededor = Escudo, V = Salto de tinta, espiral = Vórtice, garabato = Borrón (10 de energía); toque = Descarga (25); T = Reloj parado (40, el tiempo se detiene 10 s). Nigromante: R: Escritura prohibida (20 s, runas gratis y dobles)'));
   if (w.id === 'silencio') parts.push(tr('Los cortes quedan suspendidos; clic derecho: envainas y estallan todos (+20 % por cada corte extra). Asesino: Silencio (3 muertes al envainar = invisible 2 s) y R: Instante eterno'));
   if (w.id === 'golondrinas') parts.push(tr('Las flechas se clavan; clic derecho: vuelven atravesando todo (×1,5). Arquera: Vuelo perfecto (5 enemigos en una llamada = disparo triple) y R: Bandada (25 s)'));
   if (w.id === 'excalibur') parts.push(tr('Caballero: +15 % de daño, −20 % de daño recibido, Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida) y R: Rey de los Caballeros (2 min)'));
