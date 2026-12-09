@@ -3,8 +3,9 @@ import { tr } from './00b-textos.js';
 import { FLOOR, MW, TILE, pick, rand, randi, shuffle } from './01-utilidades.js';
 import { ROOM_DEFS, roomList } from './01a-registro.js';
 import { CHARS, CUR_CHAR, FLOORS, RELICS, relicFor, UPG, WEAPONS, rollWeapon, setCUR_CHAR,
-  skinOf, starterW } from './03-datos-del-juego.js';
+  applyW, mkW, skinOf, starterW } from './03-datos-del-juego.js';
 import { SAVE, writeSave } from './04-guardado.js';
+import { maesBonos } from './04b-maestria.js';
 import { buildMap, generate } from './06-generacion.js';
 import { hitsWall } from './08-colisiones.js';
 import { later, showBanner } from './09-efectos.js';
@@ -31,31 +32,35 @@ function startKit(ch) {
 function newRun(charId) {
   const ch = CHARS[charId];
   setCUR_CHAR(charId);
+  const ms = maesBonos(charId);   // v0.76: Árbol de la Cripta (0 si no hay maestría)
   const p = {
     char: charId, spr: ch.spr, skin: skinOf(charId), x: 0, y: 0, r: 11,
-    hp: ch.hp + SAVE.upg.hp, maxHp: ch.hp + SAVE.upg.hp, sh: ch.sh, maxSh: ch.sh, shT: 0, shAcc: 0,
-    en: ch.en + SAVE.upg.en * 15, maxEn: ch.en + SAVE.upg.en * 15,
+    hp: ch.hp + SAVE.upg.hp + ms.hp, maxHp: ch.hp + SAVE.upg.hp + ms.hp, sh: ch.sh + ms.sh, maxSh: ch.sh + ms.sh, shT: 0, shAcc: 0,
+    en: ch.en + SAVE.upg.en * 15 + ms.en, maxEn: ch.en + SAVE.upg.en * 15 + ms.en, ms,
     inv: 0, slots: startKit(ch).map(starterW), cur: 0, cd: 0, aim: 0, charge: 0,
-    dashT: 0, dashCd: 0, dvx: 0, dvy: 0, swing: null, walk: 0, mvx: 0, mvy: 1,
+    dashT: 0, dashCd: 0, dashQ: charId === 'rogue' ? 2 : 1, dvx: 0, dvy: 0, swing: null, walk: 0, mvx: 0, mvy: 1,
     relics: [], killCount: 0, abilCd: 0, elCd: 0, bulwarkT: 0, shadowT: 0, slow: 0, noEnT: 0, flip: false,
     cu: Object.fromEntries(Object.keys(UPG).filter(k => UPG[k].cls === charId).map(k => [k, SAVE.upg[k] || 0])),
-    talents: [], spec: '', subK: 0, preK: 0, parryT: 0, parryCd: 0, revenge: 0, focus: 0, combo: 0, comboT: 0, veilT: 0, rageT: 0, backN: 0, meleeKills: 0, atkN: 0, chgN: 0,
+    talents: [], spec: '', subK: 0, preK: ms.preK, parryT: 0, parryCd: 0, revenge: 0, focus: 0, combo: 0, comboT: 0, golpeN: 0, golpeT: 0, veilT: 0, rageT: 0, backN: 0, meleeKills: 0, atkN: 0, chgN: 0,
   };
   G = {
-    floor: 1, player: p, time: 0, kills: 0, coins: SAVE.upg.coin * 10, gems: 0, petKind: SAVE.pet, keys: 0, roomsCleared: 0, rerollF: 0, guia: null, circ: Math.min(SAVE.circSel || 0, SAVE.circ || 0),
+    floor: 1, player: p, time: 0, kills: 0, coins: SAVE.upg.coin * 10 + ms.coin, gems: 0, petKind: SAVE.pet, keys: 0, roomsCleared: 0, rerollF: 0, guia: null, circ: Math.min(SAVE.circSel || 0, SAVE.circ || 0),
     over: false, endT: 0, won: false, choice: null, darkT: 0, heartT: 0, diff: SAVE.diff, pv: { x: 0, y: 0 },
     crystals: { fire: 0, water: 0, air: 0, earth: 0 },
   };
+  // hitos de maestría: la primera arma empieza con más estrellas
+  if (ms.estrellas > 1) { const w = mkW(p.slots[0].id, ms.estrellas); w.starter = true; p.slots[0] = applyW(w); }
   buildFloor(1);
 }
 
 function buildFloor0(n) {
-  const layout = generate();
+  // v0.84 (Patrick): las salas especiales (santuario, altar, dojo) van todas en el piso 1 por ahora; cada una suma una sala
+  const layout = generate(Object.values(ROOM_DEFS).filter(D => D.especial && (D.piso || 1) === n).length);
   const { tiles, doorRoom } = buildMap(layout);
   const s = layout.start;
   Object.assign(G, {
     floor: n, fi: (n - 1) % 8, cycle: Math.floor((n - 1) / 8) + 1, tiles, doorRoom, rooms: layout.list, startRoom: s, bossRoom: layout.boss,
-    enemies: [], proj: [], pickups: [], parts: [], texts: [], markers: [], props: [], timers: [], beams: [], bolts: [], hazards: [], tornados: [], allies: [], pbeams: [], cls: null, elFight: null, totems: 0,
+    enemies: [], proj: [], pickups: [], parts: [], texts: [], markers: [], props: [], timers: [], beams: [], bolts: [], hazards: [], zonas: [], tornados: [], allies: [], pbeams: [], cls: null, elFight: null, totems: 0,
     boss: null, cur: s, shake: 0, hitstop: 0, hurtFlash: 0, banner: null, waveDelay: 0, keyGiven: false, darkT: 0,
     cam: { x: s.cx, y: s.cy }, interact: null,
   });
@@ -92,7 +97,7 @@ function buildFloor0(n) {
   const extraSubs = G.fi >= 6 ? 2 : G.fi >= 3 ? 1 : 0;
   shuffle(G.rooms.filter(r => r.type === 'combat' && !r.sub && r.depth >= 1)).slice(0, extraSubs).forEach(r => { r.sub = true; r.waves = 1; r.subK = G.fi + 1; r.subExtra = true; });
   // salas de evento: 2 o 3 de las de 01d-salas/
-  const evKinds = shuffle(roomList()).slice(0, randi(2, 3));
+  const evKinds = shuffle(roomList().filter(k => !ROOM_DEFS[k].especial)).slice(0, randi(2, 3));
   const evRooms = shuffle(G.rooms.filter(r => r.type === 'combat' && !r.sub && r.depth >= 1));
   evKinds.forEach((k, i) => {
     const r = evRooms[i]; if (!r) return;
@@ -103,6 +108,15 @@ function buildFloor0(n) {
   G.dare = null;
   const dk = Object.keys(DARES).filter(k => !DARES[k].cls || DARES[k].cls === G.player.char);
   shuffle(G.rooms.filter(r => r.type === 'combat' && !r.sub && !r.ev && r.depth >= 1)).slice(0, randi(1, 2)).forEach(r => r.dare = pick(dk));
+  // v0.80: santuario del Protector (Excalibur) en el piso 1: la sala de combate más honda que quede libre (sin azar)
+  // v0.82: igual con cualquier sala especial con piso (altar de las Golondrinas en el piso 2)
+  for (const k of Object.keys(ROOM_DEFS)) {
+    const D = ROOM_DEFS[k];
+    if (!D.especial || (D.piso || 1) !== n) continue;
+    const libres = G.rooms.filter(r => r.type === 'combat' && !r.sub && !r.ev && r.depth >= 1).sort((a, b) => (a.dare ? 1 : 0) - (b.dare ? 1 : 0) || b.depth - a.depth);
+    const r = libres[0];   // si todas tienen desafío, la sala especial le quita el suyo a una
+    if (r) { r.ev = k; r.dare = null; D.colocar(r); }
+  }
   // pacto del piso (desde el piso 2)
   G.pact = n >= 2 ? null : '';
   G.pactIds = n >= 2 ? shuffle(Object.keys(PACTS).filter(k => k !== 'none')).slice(0, 2) : null;

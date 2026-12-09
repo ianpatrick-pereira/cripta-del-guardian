@@ -135,7 +135,8 @@ const holeSpr = () => radSprite('hole', [[0, 'rgba(0,0,0,.82)'], [.4, 'rgba(0,0,
 const glowSpr = c => radSprite('g' + c, [[0, hexA(c, .2)], [.4, hexA(c, .07)], [1, hexA(c, 0)]]);
 let vigCache = null;
 function drawLighting(w, h, camX, camY, px, py, r0, r1, al, lk) {
-  const LQ = gfxLevel() ? .5 : .25, lw = Math.max(1, Math.ceil(w * LQ)), lh = Math.max(1, Math.ceil(h * LQ));
+  // v0.70: la luz es un degradado suave: a 1/3 de resolución se ve igual y cuesta la mitad (antes 1/2)
+  const LQ = gfxLevel() ? .34 : .25, lw = Math.max(1, Math.ceil(w * LQ)), lh = Math.max(1, Math.ceil(h * LQ));
   if (lightCv.width !== lw || lightCv.height !== lh) { lightCv.width = lw; lightCv.height = lh; }
   const t = G.time, vis = [];
   lg.setTransform(LQ, 0, 0, LQ, 0, 0);

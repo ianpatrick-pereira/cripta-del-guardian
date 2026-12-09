@@ -22,7 +22,7 @@ const preparar = ({ seed, save }) => {
   localStorage.clear();
   if (save) localStorage.setItem('cripta-guardian-v1', JSON.stringify(save));
 };
-const SAVE_BASE = { gems: 50, chars: { knight: true, archer: true, rogue: true } };
+const SAVE_BASE = { gems: 50, chars: { knight: true, archer: true, rogue: true, necro: true, beast: true } };
 
 // ---------- funciones que corren dentro de la página ----------
 // el bot: persigue al enemigo más cercano, mantiene distancia si dispara, carga, esquiva y usa habilidades
@@ -63,7 +63,7 @@ const BOT = `window.__bot = (frames, godmode) => {
 window.__simR = (n, o = {}) => { const T = window.__cripta; T.bot(o); for (let i = 0; i < n; i++) { if (T.resolve()) T.bot(o); T.sim(1); } };`;
 
 // ---------- escenarios ----------
-const CLASES = ['knight', 'archer', 'rogue'], NOMBRE = { knight: 'Caballero', archer: 'Tirador', rogue: 'Asesino' };
+const CLASES = ['knight', 'archer', 'rogue', 'necro', 'beast'], NOMBRE = { knight: 'Caballero', archer: 'Tirador', rogue: 'Asesino', necro: 'Nigromante', beast: 'Bestia' };
 const escenarios = [];
 // 1) cada clase en cada piso: despeja las salas de combate, la del subjefe y la del jefe
 const casoClase = (ch, piso) => ({ grupo: 'clases', id: `${NOMBRE[ch]} · piso ${piso}`, seed: piso * 31 + ch.length, run: async pg => pg.evaluate(([ch, piso]) => {
@@ -121,11 +121,19 @@ escenarios.push({ grupo: 'armas', id: 'las armas a 1★, 3★ y 5★', seed: 777
     if (G.kills === k0 && vida1 >= vida0) fallos.push(`${id} ${st}★: el ataque normal no hizo daño`);
     while (T.resolve());   // cierra elecciones pendientes (subclase, talentos...)
     G.enemies.length = 0; G.proj.length = 0; p.en = 999; p.x = cx; p.y = cy; p.aim = 0;
+    p.linternaCd = p.tomoCd = 0; p.bulwarkT = 0; if (G.cls) G.cls.linternas = [];   // sin la espera entre linternas y barreras
     ['eye', 'eye'].forEach((t, i) => T.spawn(t, p.x + 60, p.y - 20 + i * 40));   // los ojos no se mueven: blanco fijo
+    // v0.83-v0.84: el clic derecho de la Hoja del Silencio envaina y el del Arco de las Golondrinas llama las flechas:
+    // antes hay que dejar cortes suspendidos o flechas clavadas (lo que pegan al clavarse no cuenta para el cargado)
     const vida2 = G.enemies.reduce((a, e) => a + e.hp, 0), k2 = G.kills;
+    if (id === 'pluma') { p.trazo = Array.from({ length: 12 }, (_, i) => ({ x: p.x - 60 + i * 8, y: p.y })); p.aim = 0; p.aimD = 40; }   // v0.85: el clic derecho de la Pluma dibuja: una línea = Rayo
+    if (id === 'golondrinas') G.golond = G.enemies.map(e => ({ x: e.x + 80, y: e.y, a: 0, e: null, ox: 0, oy: 0, dmg: p.slots[p.cur].dmg, src: p.slots[p.cur], t: 0, tick: 1 }));
     window.__simR(70, { chg: true }); window.__simR(90); T.render();   // ataque cargado
     const vida3 = G.enemies.reduce((a, e) => a + (e.dead ? 0 : Math.max(0, e.hp)), 0);
-    if (G.kills === k2 && vida3 >= vida2) fallos.push(`${id} ${st}★: el ataque cargado no hizo daño (enemigos ${G.enemies.length}, vida ${vida2}→${vida3}, energía ${Math.round(p.en)}, elección ${!!G.choice}, fin ${!!G.over})`);
+    // armas de apoyo del Nigromante: el cargado no daña, deja una linterna que cura o una barrera
+    const apoyo = id === 'linterna' ? !!(G.cls && G.cls.linternas && G.cls.linternas.length) : id === 'tomo' ? p.bulwarkT > 0 && p.barreraN > 0 : null;
+    if (apoyo === false) fallos.push(`${id} ${st}★: el ataque cargado de apoyo no hizo nada`);
+    if (apoyo === null && G.kills === k2 && vida3 >= vida2) fallos.push(`${id} ${st}★: el ataque cargado no hizo daño (enemigos ${G.enemies.length}, vida ${vida2}→${vida3}, energía ${Math.round(p.en)}, elección ${!!G.choice}, fin ${!!G.over})`);
     if (!Number.isFinite(p.x)) fallos.push(`${id} ${st}★: posición NaN`);
     huella.push(id + st + ':' + (G.kills - k0) + ':' + Math.round(vida1) + ':' + Math.round(vida3));
   }
@@ -218,7 +226,8 @@ if (require.main === module) (async () => {
       await pg.addInitScript(preparar, { seed: e.seed, save: e.save === undefined ? SAVE_BASE : e.save });
       let r;
       try {
-        await pg.goto('file://' + JUEGO); await pg.evaluate(BOT); await pg.evaluate(() => window.__frame());
+        await pg.goto('file://' + JUEGO, { timeout: 120000 });   // v0.85: la página pesa ~19 MB; en CI cargarla a veces pasa de 30 s
+        await pg.evaluate(BOT); await pg.evaluate(() => window.__frame());
         if (e.grupo !== 'guardado') await pg.click('#btnStart');
         r = await e.run(pg);
       } catch (err) { r = { fallos: ['la prueba se detuvo: ' + dondeEsta(err.message.split('\n').slice(0, 3).join(' ').replace(/\s+/g, ' '))], huella: null, info: '' }; }

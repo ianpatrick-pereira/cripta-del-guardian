@@ -7,11 +7,13 @@ import { closeForge } from './24-forja.js';
 import { gamLeave, gamPick, gamPlace } from './30-sala-de-apuestas.js';
 import { pickChoice, rerollChoice } from './32-eleccion-de-reliquia.js';
 import { setPause, togglePause } from './39-menus.js';
+import { ayudaAbierta, setAyuda, toggleAyuda } from './39b-ayuda.js';
 const keys = new Set();
 const mouse = { x: 0, y: 0, down: false, right: false, moved: false };
 const touch = { on: false, stickId: null, ox: 0, oy: 0, x: 0, y: 0, atk: false, chg: false };
 /** wantSwap: 1 = cambiar de arma, 'a' o 'b' = elegir una */
-let wantDash = false, /** @type {number | string} */ wantSwap = 0, wantUse = false, wantAbil = false, wantElem = false;
+let wantMagE = false;   // botón táctil del hechizo E (en teclado la E sirve para las dos cosas)
+let wantDash = false, /** @type {number | string} */ wantSwap = 0, wantUse = false, wantAbil = false, wantElem = false, wantQ = false;
 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -22,12 +24,15 @@ addEventListener('keydown', e => {
   if (G && G.choice && k === 'r' && !e.repeat) { rerollChoice(); return; }
   if (!started) return;
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
+  if (ayudaAbierta()) { if (['escape', 'p', 'j'].includes(k)) setAyuda(false); return; }   // v0.86: pantalla «Tu héroe»
+  if (k === 'j' && !e.repeat) { toggleAyuda(); return; }
   if (k === 'escape' || k === 'p') { togglePause(); return; }
   if (k === 'm') { setMuted(!muted); return; }
   if (e.repeat) return;
   keys.add(k);
   if (k === ' ' || k === 'shift') wantDash = true;
-  if (k === 'q') wantSwap = 1;
+  if (k === 'q') wantQ = true;   // v0.72: hechizo Q de las magias del Nigromante (sin magia, cambia de arma)
+  if (k === 'tab') { e.preventDefault(); wantSwap = 1; }
   if (k === '1') wantSwap = 'a';
   if (k === '2') wantSwap = 'b';
   if (k === 'e') wantUse = true;
@@ -78,6 +83,8 @@ holdBtn('bSwap', () => wantSwap = 1);
 holdBtn('bHab', () => wantAbil = true);
 holdBtn('bEle', () => wantElem = true);
 holdBtn('bUse', () => wantUse = true);
+holdBtn('bMagQ', () => wantQ = true);
+holdBtn('bMagE', () => wantMagE = true);
 holdBtn('bPause', () => togglePause());
 
 // Otros módulos no pueden reasignar estas variables directamente (un import es de solo lectura): usan estas funciones.
@@ -86,6 +93,8 @@ function setWantSwap(v) { return (wantSwap = v); }
 function setWantUse(v) { return (wantUse = v); }
 function setWantAbil(v) { return (wantAbil = v); }
 function setWantElem(v) { return (wantElem = v); }
+function setWantQ(v) { return (wantQ = v); }
+function setWantMagE(v) { return (wantMagE = v); }
 
-export { cssSize, keys, mouse, setWantAbil, setWantDash, setWantElem, setWantSwap, setWantUse, touch,
-  wantAbil, wantDash, wantElem, wantSwap, wantUse };
+export { cssSize, keys, mouse, setWantAbil, setWantDash, setWantElem, setWantMagE, setWantQ, setWantSwap, setWantUse, touch,
+  wantAbil, wantDash, wantElem, wantMagE, wantQ, wantSwap, wantUse };

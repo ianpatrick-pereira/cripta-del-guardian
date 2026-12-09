@@ -37,6 +37,18 @@ const CHG_LV = {
   reap:   [tr('Hoz gigante'), tr('Doble hoz'), tr('Remolino de hoces'), tr('Hoces errantes'), tr('Cosecha')],
   legion: [tr('Legión'), tr('Legión mayor'), tr('Caballero óseo'), tr('Ejército'), tr('Rey de huesos')],
   ray:    [tr('Rayo concentrado'), tr('Rayo doble'), tr('Prisma'), tr('Rayo giratorio'), tr('Aniquilación')],
+  // armas del Nigromante (v0.69)
+  almas:    [tr('Tres almas'), tr('Coro de almas'), tr('Cinco almas'), tr('Almas errantes'), tr('Éxodo de almas')],
+  vacio:    [tr('Singularidad'), tr('Gran singularidad'), tr('Horizonte de sucesos'), tr('Colapso'), tr('Fin del vacío')],
+  grimorio: [tr('Cosecha de almas'), tr('Cosecha voraz'), tr('Cosecha profunda'), tr('Cosecha del abismo'), tr('Juicio de almas')],
+  linterna: [tr('Linterna'), tr('Linterna duradera'), tr('Linterna eterna'), tr('Linterna sagrada'), tr('Faro de almas')],
+  tomo:     [tr('Barrera'), tr('Barrera firme'), tr('Barrera duradera'), tr('Barrera triple'), tr('Santuario')],
+  pluma:    Array(5).fill(tr('Dibujar runas')),   // v0.85: Pluma de las Runas (el clic derecho dibuja, 26g-pluma.js)
+  // armas de la Bestia (v0.77)
+  garras:    [tr('Desgarro'), tr('Desgarro feroz'), tr('Tormenta de garras'), tr('Frenesí de garras'), tr('Carnicería')],
+  colmillos: [tr('Mordida feroz'), tr('Mordida salvaje'), tr('Mordida sangrienta'), tr('Mordida voraz'), tr('Fauces del abismo')],
+  cuernos:   [tr('Embestida'), tr('Embestida brutal'), tr('Doble embestida'), tr('Estampida'), tr('Avalancha')],
+  cola:      [tr('Púas'), tr('Lluvia de púas'), tr('Abanico de púas'), tr('Anillo de púas'), tr('Tormenta de púas')],
 };
 const chgName = w => CHG_LV[w.chg][(w.stars || 1) - 1];
 const FX_NAME = { stun: tr('aturde'), push: tr('empuja lejos'), slow: tr('ralentiza'), burn: tr('quema'), poison: tr('envenena'), explode: tr('explota'), chain: tr('rayo en cadena'), homing: tr('teledirigido') };
@@ -55,7 +67,7 @@ for (const id in WEAPON_DEFS) if (WEAPON_DEFS[id].potencia) PW[id] = WEAPON_DEFS
 const baseDmg = b => REF_DPS[b.type] * b.cd / (b.shots || 1) * (PW[b.id] || 1);
 // cada clase domina una familia de armas: +30 % con las suyas, −30 % con las de otra clase; los bastones son neutrales
 let CUR_CHAR = 'knight';
-const FAMILY = { knight: [], archer: [], rogue: [] };
+const FAMILY = { knight: [], archer: [], rogue: [], necro: [], beast: [] };
 for (const id of weaponList()) if (WEAPON_DEFS[id].familia) FAMILY[WEAPON_DEFS[id].familia].push(id);
 function affinity(id, ch = CUR_CHAR) {
   if (FAMILY[ch] && FAMILY[ch].includes(id)) return 1;
@@ -93,7 +105,10 @@ function rollStars(src) {
   return 1;
 }
 function rollWeapon(src = 'chest') {
-  const pool = src === 'gold' ? WEAPONS.filter(w => w.rarity !== 'common') : WEAPONS;
+  // v0.69: la mitad de las veces el arma es de tu clase; el cofre dorado ya no quita las comunes (da más estrellas)
+  const normales = WEAPONS.filter(w => !WEAPON_DEFS[w.id].unica);   // v0.80: las únicas (Excalibur) no salen en el botín
+  const mias = normales.filter(w => FAMILY[CUR_CHAR]?.includes(w.id));
+  const pool = mias.length && Math.random() < DATOS.botin.armaDeTuClase ? mias : normales;
   let roll = Math.random() * pool.reduce((a, w) => a + RWEIGHT[w.rarity], 0), t = pool[0];
   for (const w of pool) { roll -= RWEIGHT[w.rarity]; if (roll <= 0) { t = w; break; } }
   return mkW(t.id, rollStars(src));
@@ -109,6 +124,10 @@ function weaponStats(w) {
   if (w.veil) parts.push(tr`al matar ${String(w.veil).replace('.', ',')} s invisible`);
   if (w.back) parts.push(tr`+${Math.round(w.back * 100)} % por la espalda`);
   if (w.starter) parts.push(tr('inicial'));
+  if (w.id === 'pluma') parts.push(tr('Clic derecho mantenido: dibuja una runa. Línea = Rayo, círculo = Prisión, zigzag = Tormenta, triángulo = Fuego, C = Muro, círculo a tu alrededor = Escudo, V = Salto de tinta, espiral = Vórtice, garabato = Borrón (10 de energía); toque = Descarga (25); T = Reloj parado (40, el tiempo se detiene 10 s). Nigromante: R: Escritura prohibida (20 s, runas gratis y dobles)'));
+  if (w.id === 'silencio') parts.push(tr('Clic derecho mantenido: cortas sin parar y los cortes quedan suspendidos; al soltar envainas y estallan todos (+20 % por cada corte extra). Asesino: Silencio (3 muertes al envainar = invisible 2 s) y R: Instante eterno (tiempo congelado 8 s)'));
+  if (w.id === 'golondrinas') parts.push(tr('Las flechas se clavan; clic derecho: vuelven atravesando todo (×1,5). Arquera: Vuelo perfecto (5 enemigos en una llamada = disparo triple) y R: Bandada (25 s)'));
+  if (w.id === 'excalibur') parts.push(tr('Caballero: +15 % de daño, −20 % de daño recibido, Vaina de Ávalon (una vez por sala, sobrevives con 1 de vida) y R: Rey de los Caballeros (2 min)'));
   if (w.el) parts.push(tr`+${Math.round((w.elMul - 1) * 100)} % daño elemental`);
   if (w.el) parts.push(w.elOn ? tr`${ELEMS[w.el].n}: ${elAbName(w)} Nv${w.elLv}` : `${ELEMS[w.el].n} ${w.elC}/3`);
   if (w.fx) parts.push(FX_NAME[w.fx]);
@@ -145,20 +164,31 @@ const RELICS = {
   capa:       { n: tr('Capa de sombras'),         d: tr('Sombra dura 1 s más.'), c: '#6b6480', cls: ['rogue'] },
   punal:      { n: tr('Puñal ritual'),            d: tr('Los golpes por la espalda hacen +50 % de daño.'), c: '#bb7cf0', cls: ['rogue'] },
   brazalete:  { n: tr('Brazalete del duelista'),  d: tr('El combo suma +2 % más por golpe y dura un 50 % más.'), c: '#e05ab0', cls: ['rogue'] },
+  craneo:     { n: tr('Cráneo del liche'),        d: tr('El hechizo potenciado sale un hechizo antes.'), c: '#b98cff', u: 1, cls: ['necro'] },
+  filacteria: { n: tr('Filacteria'),              d: tr('La Nova de almas recarga un 30 % más rápido.'), c: '#9be0a0', u: 1, cls: ['necro'] },
+  cirio:      { n: tr('Cirio negro'),             d: tr('Cada enemigo que matas te devuelve 2 de energía.'), c: '#ffd27a', cls: ['necro'] },
 };
 // ¿puede salirle esta reliquia a esta clase? (las de clase solo a la suya)
 const relicFor = (id, ch) => !RELICS[id].cls || RELICS[id].cls.includes(ch);
 
 const CHARS = {
-  knight: { name: tr('Caballero'), spr: 'knight', hp: 8, sh: 3, speed: 175, en: 100, start: ['rusty', 'club'], abil: tr('Baluarte'), abilDesc: tr('2,5 s invulnerable; las balas que te tocan rebotan.'), cd: 14, cost: 0,
+  knight: { name: tr('Caballero'), spr: 'knight', hp: 8, sh: 6, speed: 175, en: 100, start: ['rusty', 'club'], abil: tr('Baluarte'), abilDesc: tr('2,5 s invulnerable; las balas que te tocan rebotan.'), cd: 14, cost: 0,
             role: tr('Aguanta y castiga de cerca'), fam: tr('espadas, mazas, lanzas y escudo'),
             mech: tr('Desvío: si te golpean justo después de atacar, anulas el golpe y contraatacas. Represalia: tras recibir daño, tu siguiente golpe hace +50 %. Esquiva: carga con escudo que daña y empuja.') },
   archer: { name: tr('Tirador'),   spr: 'archer', hp: 6, sh: 3, speed: 190, en: 140, start: ['short', 'sling'], abil: tr('Lluvia de flechas'), abilDesc: tr('3 oleadas de flechas en todas direcciones.'), cd: 10, cost: 10,
-            role: tr('Mantén la distancia y apunta'), fam: tr('arcos, honda, ballesta, mosquete y bumerán'),
+            role: tr('Mantén la distancia y apunta'), fam: tr('arcos, honda, ballesta y mosquete'),
             mech: tr('Concentración: cada disparo la carga; llena, lanzas una flecha dorada ×3 que lo atraviesa todo. Recibir daño la vacía. Esquiva: voltereta larga.') },
-  rogue:  { name: tr('Asesino'),   spr: 'rogue',  hp: 5, sh: 4, speed: 205, en: 100, start: ['dagger', 'wand'], abil: tr('Sombra'), abilDesc: tr('3 s invisible, más rápido y todo golpe es crítico.'), cd: 12, cost: 20,
-            role: tr('Entra, golpea por la espalda y sal'), fam: tr('dagas, katar, garras, kunais, shurikens, cerbatana, látigo, guadaña, hoz, arco sombrío y bastón de veneno'),
-            mech: tr('Por la espalda: ×2 a quien no te mira. Combo: cada golpe seguido suma +5 % (hasta +50 %). Matar recarga la esquiva. Esquiva: parpadeo que te vuelve invisible un instante.') },
+  rogue:  { name: tr('Asesino'),   spr: 'rogue',  hp: 5, sh: 4, speed: 205, en: 100, start: ['night', 'shuriken'], abil: tr('Sombra'), abilDesc: tr('5 s invisible: ningún enemigo te ve, ni los jefes. Más rápido y todo golpe es crítico.'), cd: 12, cost: 20,
+            role: tr('Entra, golpea por la espalda y sal'), fam: tr('katana, estrellas ninja, kusarigama y guadaña'),
+            mech: tr('Crítico: 35 % de golpes críticos. Por la espalda: ×2 a quien no te mira. Combo: cada golpe seguido suma +5 % (hasta +50 %). Matar recarga una esquiva. Esquiva: 2 parpadeos seguidos que te vuelven invisible un instante. Reflejos: los enemigos, sus ataques y sus balas van un 20 % más lentos.') },
+  // v0.69: el Nigromante (dibujo provisional: el del Asesino hasta que llegue su hoja HD)
+  necro:  { name: tr('Nigromante'), spr: 'necro',  hp: 5, sh: 3, speed: 185, en: 180, start: ['almas', 'linterna'], abil: tr('Nova de almas'), abilDesc: tr('Una explosión de almas a tu alrededor que daña, empuja y congela a los enemigos un momento.'), cd: 11, cost: 25,
+            role: tr('Hechizos a distancia y magia de soporte'), fam: tr('báculo, orbe, grimorio, ojo, linterna y tomo'),
+            mech: tr('Hechizo potenciado: cada 4 hechizos, el siguiente sale gratis, más grande, con +50 % de daño y atravesando 3 enemigos. Mucha energía y poca vida. Armas de soporte: la Linterna te cura y el Tomo te protege.') },
+  // v0.77: la Bestia (pelea con su cuerpo: garras, colmillos, cuernos y cola)
+  beast:  { name: tr('Bestia'), spr: 'beast', hp: 10, sh: 3, speed: 195, en: 80, start: ['garras', 'colmillos'], abil: tr('Rugido'), abilDesc: tr('Un rugido que aturde a los enemigos cercanos y te da +25 % de daño durante 4 s.'), cd: 12, cost: 25,
+            role: tr('Una criatura que pelea con su propio cuerpo'), fam: tr('garras, colmillos, cuernos y cola'),
+            mech: tr('Instinto salvaje: con la mitad de la vida o menos haces +30 % de daño y corres más. Sed de sangre: cada 10 golpes que aciertas te curan 1. Esquiva: un salto que araña a todo lo que atraviesas. Fuerza bestial: +15 % de daño. Piel gruesa: recibes un 15 % menos de daño. Frenesí: cada baja te da +6 % de daño y velocidad durante 5 s (hasta 5 veces).') },
 };
 const UPG = {
   hp:   { name: tr('Vitalidad'),      desc: tr('+1 de vida máxima por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
@@ -171,6 +201,10 @@ const UPG = {
   a_gold:  { cls: 'archer', name: tr('Flecha dorada'),   desc: tr('El disparo concentrado hace +0,4× de daño por nivel (×3 → ×5)'), max: 5, cost: [2, 3, 4, 5, 6] },
   r_back:  { cls: 'rogue',  name: tr('Instinto letal'),  desc: tr('+20 % de daño por la espalda por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
   r_veil:  { cls: 'rogue',  name: tr('Pasos ligeros'),   desc: tr('+0,1 s de invisibilidad al esquivar y +3 % de velocidad por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
+  n_alma:  { cls: 'necro',  name: tr('Almas hambrientas'), desc: tr('El hechizo potenciado hace +15 % de daño por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
+  b_ruge:  { cls: 'beast',  name: tr('Rugido atronador'), desc: tr('El Rugido llega 15 px más lejos y aturde 0,2 s más por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
+  b_sed:   { cls: 'beast',  name: tr('Sed insaciable'), desc: tr('La Sed de sangre cura con 1 golpe menos por nivel (10 → 5)'), max: 5, cost: [2, 3, 4, 5, 6] },
+  n_nova:  { cls: 'necro',  name: tr('Nova profunda'),   desc: tr('La Nova de almas llega 15 px más lejos y congela 0,2 s más por nivel'), max: 5, cost: [2, 3, 4, 5, 6] },
 };
 // nivel de una mejora de clase comprada para esta partida
 const cu = id => (G && G.player && G.player.cu && G.player.cu[id]) || 0;
@@ -226,4 +260,4 @@ for (const id of bossList()) BOSSES[id] = BOSS_DEFS[id].datos;
 // Otros módulos no pueden reasignar estas variables directamente (un import es de solo lectura): usan estas funciones.
 function setCUR_CHAR(v) { return (CUR_CHAR = v); }
 
-export { relicFor, wPower, applyW, BOSSES, BOTIN, CHARS, chgName, circ, CIRC_MAX, CIRCLES, circMod, cu, CUR_CHAR, D, DIFFS, ENEMY, FLOORS, mkW, OLEADAS, potMul, RARITY, RELICS, rollStars, rollWeapon, RORDER, setCUR_CHAR, skinOf, SKINS, STAR_MUL, START_COST, starterW, UPG, W, WEAPONS, weaponStats };
+export { REF_DPS, relicFor, wPower, applyW, BOSSES, BOTIN, CHARS, chgName, circ, CIRC_MAX, CIRCLES, circMod, cu, CUR_CHAR, D, DIFFS, ENEMY, FLOORS, mkW, OLEADAS, potMul, RARITY, RELICS, rollStars, rollWeapon, RORDER, setCUR_CHAR, skinOf, SKINS, STAR_MUL, START_COST, starterW, UPG, W, WEAPONS, weaponStats };
