@@ -7,7 +7,7 @@ import { tr } from './00b-textos.js';
 import { ctx } from './00-inicio.js';
 import { TAU, rand, randi } from './01-utilidades.js';
 import { ROOM_OBJ } from './01a-registro.js';
-import { BOTIN, RARITY, potMul, RELICS, rollStars, rollWeapon } from './03-datos-del-juego.js';
+import { BOSSES, BOTIN, RARITY, potMul, RELICS, rollStars, rollWeapon } from './03-datos-del-juego.js';
 import { SAVE } from './04-guardado.js';
 import { noise, sfx } from './05-audio.js';
 import { G, randomRelics, rc } from './07-estado.js';
@@ -140,6 +140,8 @@ function hurtPlayer(d, por, debil = G.actor && G.actor.almaT > 0 ? G.actor.almaK
   if (p.grisN > 0) { p.grisN--; p.inv = .6; addText(p.x, p.y - 26, tr('Corazón gris'), '#cfcfd8', 12); sfx(500, .12, 'triangle', .04, -250); corazonGrisRoto(p); return false; }
   d += G.floor >= 11 ? 3 : G.floor >= 7 ? 2 : G.floor >= 3 ? 1 : 0;
   if (pact('fragile')) d += 1;
+  // v0.86 (Patrick): los jefes de las armas legendarias pegan un 25 % menos (la parte suelta se redondea al azar)
+  { const jb = por && Object.values(BOSSES).find(b => b.name === por); if (jb && jb.golpeK) { d *= jb.golpeK; d = Math.max(1, Math.floor(d) + (Math.random() < d % 1 ? 1 : 0)); } }
   d = defensaBestia(p, d, por); if (d <= 0) { p.inv = .3; return false; }   // v0.77: Forma Inmutable
   { const r = defensaCaballero(p, d); if (r === false) return false; if (r !== d && r <= 0) { p.inv = .4; return false; } d = r; }   // v0.75: Contraataque, Provocar y Desafío
   // v0.70: quien no tiene alma (Grimorio) pega menos; la parte suelta se redondea al azar

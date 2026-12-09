@@ -114,6 +114,8 @@ export interface DefJefe {
     rastrero?: boolean;
     /** al cambiar de fase usa su hoja spr_furia en vez de la pose de furia del Guardián (v0.80) */
     poseFuria?: boolean;
+    /** multiplica el daño que hace al jugador (con redondeo al azar); jefes de armas legendarias .75 (v0.86) */
+    golpeK?: number;
     /** true si tiene una hoja por fase: spr (fase 1), spr_f2 y spr_f3 */
     fases?: boolean;
     /** ataques en los que usa su pose de ataque dibujada (2.º cuadro de «herido») al prepararlos; sin esto, en todos */

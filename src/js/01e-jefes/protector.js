@@ -7,7 +7,7 @@ import { TAU } from '../01-utilidades.js';
 import { defBoss } from '../01a-registro.js';
 defBoss('protector', {
   orden: 9,
-  datos: { name: tr('El Protector'), spr: 'protector', s: 2.4, hp: 546, r: 26, minion: 'bat', col: '#ffe08a', want: 150, rastrero: true, poseFuria: true,
+  datos: { name: tr('El Protector'), spr: 'protector', s: 2.4, hp: 410, golpeK: .75, r: 26, minion: 'bat', col: '#ffe08a', want: 150, rastrero: true, poseFuria: true,
            p1: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'vuelo'], p2: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'giro', 'vuelo', 'columnas'],
            p3: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'giro', 'vuelo', 'columnas'] },
   // retrato y respaldo si faltara la hoja: armadura blanca con alas

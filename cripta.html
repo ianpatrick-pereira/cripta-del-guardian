@@ -2506,7 +2506,7 @@ defBoss('bishop', {
 
 defBoss('cazadora', {
   orden: 10,
-  datos: { name: tr('La Cazadora Errante'), spr: 'cazadora', s: 2.4, hp: 1040, r: 24, minion: 'bat', col: '#9ff0ff', want: 230, poseFuria: true,
+  datos: { name: tr('La Cazadora Errante'), spr: 'cazadora', s: 2.4, hp: 780, golpeK: .75, r: 24, minion: 'bat', col: '#9ff0ff', want: 230, poseFuria: true,
            p1: ['tiroespectral', 'bumeran', 'lluviaflechas', 'voltereta'], p2: ['tiroespectral', 'bumeran', 'lluviaflechas', 'voltereta'],
            p3: ['tiroespectral', 'bumeran', 'lluviaflechas', 'voltereta'] },
   // fantasma con capucha, capa que se deshace en niebla y arco
@@ -2564,7 +2564,7 @@ defBoss('elena', {
 
 defBoss('escriba', {
   orden: 12,
-  datos: { name: tr('El Escriba Ciego'), spr: 'escriba', s: 2.4, hp: 520, r: 26, minion: 'bat', col: '#b070ff', want: 200, poseFuria: true,
+  datos: { name: tr('El Escriba Ciego'), spr: 'escriba', s: 2.4, hp: 390, golpeK: .75, r: 26, minion: 'bat', col: '#b070ff', want: 200, poseFuria: true,
            p1: ['runagigante', 'tintazo', 'librazo'], p2: ['runagigante', 'tintazo', 'librazo', 'lluviapaginas'], p3: ['runagigante', 'tintazo', 'librazo', 'lluviapaginas'] },
   // monje alto con túnica, venda con runas, cuatro brazos con plumas y libros flotando
   aspecto(g, e, fill, ph2) {
@@ -2626,7 +2626,7 @@ defBoss('ossuary', {
 
 defBoss('protector', {
   orden: 9,
-  datos: { name: tr('El Protector'), spr: 'protector', s: 2.4, hp: 546, r: 26, minion: 'bat', col: '#ffe08a', want: 150, rastrero: true, poseFuria: true,
+  datos: { name: tr('El Protector'), spr: 'protector', s: 2.4, hp: 410, golpeK: .75, r: 26, minion: 'bat', col: '#ffe08a', want: 150, rastrero: true, poseFuria: true,
            p1: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'vuelo'], p2: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'giro', 'vuelo', 'columnas'],
            p3: ['espadazo', 'tajoluz', 'ondaluz', 'arcos', 'giro', 'vuelo', 'columnas'] },
   // retrato y respaldo si faltara la hoja: armadura blanca con alas
@@ -2672,7 +2672,7 @@ defBoss('queen', {
 
 defBoss('ronin', {
   orden: 11,
-  datos: { name: tr('El Rōnin sin Rostro'), spr: 'ronin', s: 2.4, hp: 1365, r: 26, minion: 'wraith', col: '#c9a0ff', want: 140, rastrero: true, poseFuria: true,
+  datos: { name: tr('El Rōnin sin Rostro'), spr: 'ronin', s: 2.4, hp: 1024, golpeK: .75, r: 26, minion: 'wraith', col: '#c9a0ff', want: 140, rastrero: true, poseFuria: true,
            p1: ['iaido', 'cruzado', 'caida'], p2: ['iaido', 'cruzado', 'torbellino', 'caida'], p3: ['iaido', 'cruzado', 'torbellino', 'caida'] },
   // armadura oscura, sombrero de paja y dos luces violetas en la sombra
   aspecto(g, e, fill, ph2) {
@@ -6843,6 +6843,8 @@ function hurtPlayer(d, por, debil = G.actor && G.actor.almaT > 0 ? G.actor.almaK
   if (p.grisN > 0) { p.grisN--; p.inv = .6; addText(p.x, p.y - 26, tr('Corazón gris'), '#cfcfd8', 12); sfx(500, .12, 'triangle', .04, -250); corazonGrisRoto(p); return false; }
   d += G.floor >= 11 ? 3 : G.floor >= 7 ? 2 : G.floor >= 3 ? 1 : 0;
   if (pact('fragile')) d += 1;
+  // v0.86 (Patrick): los jefes de las armas legendarias pegan un 25 % menos (la parte suelta se redondea al azar)
+  { const jb = por && Object.values(BOSSES).find(b => b.name === por); if (jb && jb.golpeK) { d *= jb.golpeK; d = Math.max(1, Math.floor(d) + (Math.random() < d % 1 ? 1 : 0)); } }
   d = defensaBestia(p, d, por); if (d <= 0) { p.inv = .3; return false; }   // v0.77: Forma Inmutable
   { const r = defensaCaballero(p, d); if (r === false) return false; if (r !== d && r <= 0) { p.inv = .4; return false; } d = r; }   // v0.75: Contraataque, Provocar y Desafío
   // v0.70: quien no tiene alma (Grimorio) pega menos; la parte suelta se redondea al azar

@@ -8,7 +8,7 @@ import { TAU } from '../01-utilidades.js';
 import { defBoss } from '../01a-registro.js';
 defBoss('ronin', {
   orden: 11,
-  datos: { name: tr('El Rōnin sin Rostro'), spr: 'ronin', s: 2.4, hp: 1365, r: 26, minion: 'wraith', col: '#c9a0ff', want: 140, rastrero: true, poseFuria: true,
+  datos: { name: tr('El Rōnin sin Rostro'), spr: 'ronin', s: 2.4, hp: 1024, golpeK: .75, r: 26, minion: 'wraith', col: '#c9a0ff', want: 140, rastrero: true, poseFuria: true,
            p1: ['iaido', 'cruzado', 'caida'], p2: ['iaido', 'cruzado', 'torbellino', 'caida'], p3: ['iaido', 'cruzado', 'torbellino', 'caida'] },
   // armadura oscura, sombrero de paja y dos luces violetas en la sombra
   aspecto(g, e, fill, ph2) {

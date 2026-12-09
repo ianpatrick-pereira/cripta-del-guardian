@@ -8,7 +8,7 @@ import { defBoss } from '../01a-registro.js';
 import { G } from '../07-estado.js';
 defBoss('escriba', {
   orden: 12,
-  datos: { name: tr('El Escriba Ciego'), spr: 'escriba', s: 2.4, hp: 520, r: 26, minion: 'bat', col: '#b070ff', want: 200, poseFuria: true,
+  datos: { name: tr('El Escriba Ciego'), spr: 'escriba', s: 2.4, hp: 390, golpeK: .75, r: 26, minion: 'bat', col: '#b070ff', want: 200, poseFuria: true,
            p1: ['runagigante', 'tintazo', 'librazo'], p2: ['runagigante', 'tintazo', 'librazo', 'lluviapaginas'], p3: ['runagigante', 'tintazo', 'librazo', 'lluviapaginas'] },
   // monje alto con túnica, venda con runas, cuatro brazos con plumas y libros flotando
   aspecto(g, e, fill, ph2) {

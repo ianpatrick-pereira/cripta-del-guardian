@@ -9,7 +9,7 @@ import { defBoss } from '../01a-registro.js';
 import { G } from '../07-estado.js';
 defBoss('cazadora', {
   orden: 10,
-  datos: { name: tr('La Cazadora Errante'), spr: 'cazadora', s: 2.4, hp: 1040, r: 24, minion: 'bat', col: '#9ff0ff', want: 230, poseFuria: true,
+  datos: { name: tr('La Cazadora Errante'), spr: 'cazadora', s: 2.4, hp: 780, golpeK: .75, r: 24, minion: 'bat', col: '#9ff0ff', want: 230, poseFuria: true,
            p1: ['tiroespectral', 'bumeran', 'lluviaflechas', 'voltereta'], p2: ['tiroespectral', 'bumeran', 'lluviaflechas', 'voltereta'],
            p3: ['tiroespectral', 'bumeran', 'lluviaflechas', 'voltereta'] },
   // fantasma con capucha, capa que se deshace en niebla y arco
