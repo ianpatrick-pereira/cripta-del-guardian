@@ -2,6 +2,7 @@
 import { conSilencio, cortarSilencio, envainar } from './26f-silencio.js';
 import { conGolond, disparosGolond, llamadaGolond } from './26d-golondrinas.js';
 import { conPluma, trazarPluma } from './26g-pluma.js';
+import { avisoLegendaria } from './39b-ayuda.js';
 import { enBandera } from './26a-arquera.js';
 import { reyCad, reyVel } from './25b-caballero.js';
 import { bestiaVel, golpazoInmutable, punoInmutable, rugido } from './25c-bestia.js';
@@ -58,6 +59,7 @@ const maxEnergy = p => p.maxEn + 40 * rc('bateria');
 
 function updatePlayer(dt) {
   const p = G.player, ch = CHARS[p.char];
+  avisoLegendaria(p);   // v0.86: «pulsa J» la primera vez que llevas un arma legendaria
   let mx = 0, my = 0;
   if (keys.has('w') || keys.has('arrowup')) my -= 1;
   if (keys.has('s') || keys.has('arrowdown')) my += 1;

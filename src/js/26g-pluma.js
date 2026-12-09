@@ -425,4 +425,4 @@ function drawPluma() {
   }
 }
 
-export { conPluma, drawPluma, drawPlumaSuelo, enEscritura, escrituraR, reconocer, trazarPluma, updatePluma };
+export { RUNA_NOMBRE, conPluma, drawPluma, drawPlumaSuelo, enEscritura, escrituraR, reconocer, trazarPluma, updatePluma };

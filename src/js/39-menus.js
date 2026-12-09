@@ -31,6 +31,7 @@ import { openChoice, pickChoice } from './32-eleccion-de-reliquia.js';
 import { relicChips, update } from './33-bucle.js';
 import { GFX_NAME, QL, QL0, resize, setQL, setSlowT, slowT } from './34-dibujo.js';
 import { render } from './38-armadura-visual.js';
+import { setAyuda } from './39b-ayuda.js';
 import { renderHistory } from './38b-historial.js';
 import { CLS_COLOR, iconImg } from './31b-iconos.js';
 // color del icono de las mejoras generales del altar
@@ -251,6 +252,7 @@ $('btnDaily').addEventListener('click', () => {
   SAVE.run = G.snap; writeSave();
 });
 $('btnResume').addEventListener('click', () => setPause(false));
+$('btnAyuda').addEventListener('click', () => { setPause(false); setAyuda(true); });   // v0.86
 $('btnMenu').addEventListener('click', toMenu);
 $('btnSaveQuit').addEventListener('click', () => { if (!G || !G.snap) return; SAVE.run = G.snap; G.keepRun = true; G.gemsBanked = true; writeSave(); toMenu(); });
 $('btnContinue').addEventListener('click', () => {

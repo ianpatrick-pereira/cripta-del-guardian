@@ -315,3 +315,30 @@ details.codex[open]{padding-bottom:12px}
 .mhitos{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .mhitos .on{color:var(--ink)}
 .mhitos .on b{color:var(--ember)}
+
+/* v0.86: pantalla «Tu héroe» (tecla J) */
+.ayuda{max-width:820px}
+.ayuda section{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.ayuda h4{margin:6px 0 0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ay-datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ay-dato{background:var(--stone);border:1px solid var(--line);border-radius:4px;padding:5px 8px;display:flex;flex-direction:column}
+.ay-dato span{font-size:11px;color:var(--muted)}
+.ay-dato b{font-size:14px;color:var(--ink)}
+.ay-fila{display:flex;gap:10px;align-items:flex-start}
+.ay-fila kbd{min-width:52px;text-align:center;background:var(--stone2);border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:2px 6px;font:700 12px var(--ui);color:var(--ember)}
+.ay-fila div{display:flex;flex-direction:column;font-size:13px;line-height:1.4}
+.ay-fila span{color:var(--ink);opacity:.85}
+.ay-arma{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;background:rgba(26,24,35,.6)}
+.ay-arma.activa{border-color:var(--ember)}
+.ay-titulo{display:flex;gap:10px;align-items:baseline}
+.ay-titulo b{font-size:17px}
+.ay-titulo .estrellas{color:#ffd27a;letter-spacing:2px}
+.ay-titulo em{font-size:11px;color:var(--ember);font-style:normal;margin-left:auto}
+.ay-leyenda{color:#ffd27a}
+.ay-runas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.ay-runa{display:flex;gap:10px;align-items:center;background:var(--stone);border:1px solid var(--line);border-radius:6px;padding:8px}
+.ay-runa svg{width:44px;height:44px;flex:none;fill:none;stroke:#c9a0ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ay-runa svg .lleno{fill:#c9a0ff}
+.ay-runa div{display:flex;flex-direction:column;font-size:12px;line-height:1.35}
+.ay-runa b{color:#c9a0ff;font-size:14px}
+.ay-runa em{color:var(--muted);font-style:normal;font-size:11px}

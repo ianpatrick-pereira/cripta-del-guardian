@@ -7,6 +7,7 @@ import { closeForge } from './24-forja.js';
 import { gamLeave, gamPick, gamPlace } from './30-sala-de-apuestas.js';
 import { pickChoice, rerollChoice } from './32-eleccion-de-reliquia.js';
 import { setPause, togglePause } from './39-menus.js';
+import { ayudaAbierta, setAyuda, toggleAyuda } from './39b-ayuda.js';
 const keys = new Set();
 const mouse = { x: 0, y: 0, down: false, right: false, moved: false };
 const touch = { on: false, stickId: null, ox: 0, oy: 0, x: 0, y: 0, atk: false, chg: false };
@@ -23,6 +24,8 @@ addEventListener('keydown', e => {
   if (G && G.choice && k === 'r' && !e.repeat) { rerollChoice(); return; }
   if (!started) return;
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
+  if (ayudaAbierta()) { if (['escape', 'p', 'j'].includes(k)) setAyuda(false); return; }   // v0.86: pantalla «Tu héroe»
+  if (k === 'j' && !e.repeat) { toggleAyuda(); return; }
   if (k === 'escape' || k === 'p') { togglePause(); return; }
   if (k === 'm') { setMuted(!muted); return; }
   if (e.repeat) return;

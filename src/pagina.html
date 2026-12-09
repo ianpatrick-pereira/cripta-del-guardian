@@ -93,6 +93,14 @@
     </div>
   </div>
 
+  <div class="overlay" id="ovAyuda" hidden>
+    <div class="panel ayuda">
+      <p class="eyebrow">Pausa · J o Esc para volver</p>
+      <h2>Tu héroe</h2>
+      <div id="ayudaCuerpo"></div>
+      <div class="row"><button class="primary" id="btnAyudaCerrar" type="button">Volver al juego</button></div>
+    </div>
+  </div>
   <div class="overlay" id="ovPause" hidden>
     <div class="panel">
       <h2>Pausa</h2>
@@ -103,6 +111,7 @@
       <p class="hint">«Guardar y salir» te deja continuar desde el inicio de este piso con el equipo que tenías al llegar.</p>
       <div class="row">
         <button class="primary" id="btnResume" type="button">Continuar</button>
+        <button class="ghost" id="btnAyuda" type="button">Tu héroe (J)</button>
         <button class="ghost" id="btnSaveQuit" type="button">Guardar y salir</button>
         <button class="ghost" id="btnMenu" type="button">Abandonar al menú</button>
       </div>
